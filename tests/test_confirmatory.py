@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -19,6 +20,7 @@ from fraudgnn.metrics import paired_block_bootstrap
 from fraudgnn.models import GraphNet, RelationMessages, tensor_batch
 from fraudgnn.relation_study import prefix_risks
 from fraudgnn.synthetic import generate
+from fraudgnn import training
 from fraudgnn.training import _infer_torch
 
 
@@ -160,6 +162,39 @@ class TwoStagePreprocessingTests(unittest.TestCase):
         score, _ = _infer_torch(SaturatingModel(), study.dataset, None, config, rows, None)
         np.testing.assert_array_equal(raw, [22., 22.])
         np.testing.assert_array_equal(score, [1., 1.])
+
+
+class ReproducibilityTests(unittest.TestCase):
+    def test_hash_changes_when_an_experiment_script_changes(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(training, "ROOT", Path(work)):
+            script_dir = Path(work)/"scripts"
+            script_dir.mkdir()
+            script_file = script_dir/"runner.py"
+            script_file.write_text("train_epochs = 2\n")
+            original = training._source_hash()
+            script_file.write_text("train_epochs = 3\n")
+            self.assertNotEqual(training._source_hash(), original)
+
+    def test_ieee_run_rejects_uncommitted_source(self):
+        config = {"data": {"name": "ieee-cis"}}
+        with patch.object(training, "_environment", return_value={"commit": "deadb33f", "dirty": True}):
+            with self.assertRaisesRegex(ValueError, "clean Git checkout"):
+                training.run_environment(config, "cpu")
+
+    def test_seed_aggregation_refuses_duplicates_and_keeps_code_versions(self):
+        sys.path.insert(0, str(ROOT/"scripts"))
+        self.addCleanup(sys.path.remove, str(ROOT/"scripts"))
+        from research_report import FIELDS, hybrid_seed_summary
+
+        base = {"dataset": "ieee-cis", "model": "model", "split": "test", "train_a": 1,
+                "train_b": 1, "targets": 2, "cohort_hash": "test-cohort", "training_configuration": "config",
+                "commit": "commit1", "code_sha256": "sha1", "gpu": None, "seed": 42,
+                "run_id": "first", "total_train_s": 1., "inference_wall_s": 1., **dict.fromkeys(FIELDS, .5)}
+        with self.assertRaisesRegex(ValueError, "Duplicate seed"):
+            hybrid_seed_summary([base, {**base, "run_id": "second"}])
+        result = hybrid_seed_summary([base, {**base, "run_id": "second", "commit": "commit2"}])
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all(row["n_seeds"] == 1 for row in result))
 
 
 if __name__ == "__main__":

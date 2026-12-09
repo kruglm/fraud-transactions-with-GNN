@@ -1,0 +1,12 @@
+\begin{tabular}{lrrr}
+\toprule Модель & Средняя AP & SD & Инференс, с \\
+\midrule
+LightGBM на B & 0,4020 & 0,0116 & 2,09 \\
+LightGBM на A+B & 0,4004 & 0,0102 & 2,33 \\
+LightGBM с историей на A+B & 0,4125 & 0,0054 & 2,17 \\
+MLP на A+B & 0,3630 & 0,0096 & 0,99 \\
+MLP $\to$ LightGBM & 0,4050 & 0,0053 & 3,10 \\
+GraphSAGE $\to$ LightGBM & 0,4083 & 0,0041 & 12,56 \\
+Энкодер без сообщений $\to$ LightGBM & 0,4077 & 0,0087 & 3,77 \\
+\bottomrule
+\end{tabular}
