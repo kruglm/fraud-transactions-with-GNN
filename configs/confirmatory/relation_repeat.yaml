@@ -1,0 +1,6 @@
+extends: relation_gating.yaml
+study: confirmatory_relation_repeat
+evaluation:
+  fixed_finalists: [plain_gnn, risk_edges_gnn, learned_gate, mlp_risk_history]
+hybrid:
+  gate_variants: [plain_gnn, risk_edges_gnn, learned_gate, mlp_risk_history]
