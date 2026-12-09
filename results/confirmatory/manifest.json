@@ -670,6 +670,291 @@
     "time_bounds": null
   },
   {
+    "directory": "graph-final/20261209T230554.787304Z_relational_gin_low_dropout_final_s42",
+    "study": "confirmatory_graph_final",
+    "seed": 42,
+    "data_sha256": {
+      "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    },
+    "environment": {
+      "commit": "be2303ec2678ae75abeae4facd214d2879aca099",
+      "dirty": false,
+      "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+      "python": "3.13.18",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "libraries": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "scipy": "1.16.3",
+        "scikit-learn": "1.6.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.6.1",
+        "lightgbm": "4.6.0",
+        "xgboost": "3.4.1",
+        "matplotlib": "3.10.0",
+        "psutil": "5.9.5",
+        "filelock": "4.3.2",
+        "joblib": "1.6.0",
+        "PyYAML": "6.0.4",
+        "threadpoolctl": "3.8.0",
+        "numba": "0.64.0"
+      },
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "cpu_count": 2,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "ram_bytes": 13605818368,
+      "torch_threads": 2,
+      "cuda_version": "13.0",
+      "gpu": "Tesla T4",
+      "gpu_total_bytes": 15637086208
+    },
+    "files_sha256": {
+      "config.yaml": "3a124e589c7fe02d17fead54223c4885965c4c3f4ae37900fe2d8d4ec0c0468e",
+      "environment.json": "bce65abea75f8e50f24242bae807f13f1682fbda0390ec0c713bd38a8fb33433",
+      "test_predictions.csv.gz": "76e04579b9f678f0f84a2da87006929e1a5565fc27bfc4b65187cebdf710c3f6",
+      "transaction_ids.npz": "01f6be3f7bf51bd662980e9cb025ecc6e33e85f29017ec8dc62485f02b8e552c",
+      "val_predictions.csv.gz": "c9173ecddd33feced08c9e0be178c27b311903186202118f52a2f1976740860a"
+    },
+    "cohorts": {
+      "train": {
+        "n_unique": 354324,
+        "sha256_ordered_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d",
+        "sha256_sorted_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d"
+      },
+      "val": {
+        "n_unique": 16384,
+        "sha256_ordered_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974",
+        "sha256_sorted_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974"
+      },
+      "test": {
+        "n_unique": 118108,
+        "sha256_ordered_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+        "sha256_sorted_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed"
+      }
+    },
+    "stage_fit_end": null,
+    "time_bounds": {
+      "train": {
+        "rows": [
+          0,
+          354324
+        ],
+        "first_time": 86400.0,
+        "last_time": 8745772.0
+      },
+      "val": {
+        "rows": [
+          354324,
+          472432
+        ],
+        "first_time": 8745798.0,
+        "last_time": 12192842.0
+      },
+      "test": {
+        "rows": [
+          472432,
+          590540
+        ],
+        "first_time": 12192900.0,
+        "last_time": 15811131.0
+      }
+    }
+  },
+  {
+    "directory": "graph-final/20261209T232022.795923Z_homo_gatv2_reference_final_s42",
+    "study": "confirmatory_graph_final",
+    "seed": 42,
+    "data_sha256": {
+      "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    },
+    "environment": {
+      "commit": "be2303ec2678ae75abeae4facd214d2879aca099",
+      "dirty": false,
+      "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+      "python": "3.13.18",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "libraries": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "scipy": "1.16.3",
+        "scikit-learn": "1.6.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.6.1",
+        "lightgbm": "4.6.0",
+        "xgboost": "3.4.1",
+        "matplotlib": "3.10.0",
+        "psutil": "5.9.5",
+        "filelock": "4.3.2",
+        "joblib": "1.6.0",
+        "PyYAML": "6.0.4",
+        "threadpoolctl": "3.8.0",
+        "numba": "0.64.0"
+      },
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "cpu_count": 2,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "ram_bytes": 13605818368,
+      "torch_threads": 2,
+      "cuda_version": "13.0",
+      "gpu": "Tesla T4",
+      "gpu_total_bytes": 15637086208
+    },
+    "files_sha256": {
+      "config.yaml": "bc4834bdab3ded1538fea0970aa468200bdbf022bebdb3163cea6b3ac444ac0c",
+      "environment.json": "bce65abea75f8e50f24242bae807f13f1682fbda0390ec0c713bd38a8fb33433",
+      "test_predictions.csv.gz": "8cebb94ea1f9d0feb24b532f688deaf84b0822299fd5c362e73054d1ccbab36f",
+      "transaction_ids.npz": "01f6be3f7bf51bd662980e9cb025ecc6e33e85f29017ec8dc62485f02b8e552c",
+      "val_predictions.csv.gz": "64516705952287248ea75e772a48cfcb79ec047dc5bf6795997a7b454a55d170"
+    },
+    "cohorts": {
+      "train": {
+        "n_unique": 354324,
+        "sha256_ordered_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d",
+        "sha256_sorted_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d"
+      },
+      "val": {
+        "n_unique": 16384,
+        "sha256_ordered_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974",
+        "sha256_sorted_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974"
+      },
+      "test": {
+        "n_unique": 118108,
+        "sha256_ordered_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+        "sha256_sorted_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed"
+      }
+    },
+    "stage_fit_end": null,
+    "time_bounds": {
+      "train": {
+        "rows": [
+          0,
+          354324
+        ],
+        "first_time": 86400.0,
+        "last_time": 8745772.0
+      },
+      "val": {
+        "rows": [
+          354324,
+          472432
+        ],
+        "first_time": 8745798.0,
+        "last_time": 12192842.0
+      },
+      "test": {
+        "rows": [
+          472432,
+          590540
+        ],
+        "first_time": 12192900.0,
+        "last_time": 15811131.0
+      }
+    }
+  },
+  {
+    "directory": "graph-final/20261209T232554.072900Z_homo_sage_two_layers_final_s42",
+    "study": "confirmatory_graph_final",
+    "seed": 42,
+    "data_sha256": {
+      "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    },
+    "environment": {
+      "commit": "be2303ec2678ae75abeae4facd214d2879aca099",
+      "dirty": false,
+      "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+      "python": "3.13.18",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "libraries": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "scipy": "1.16.3",
+        "scikit-learn": "1.6.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.6.1",
+        "lightgbm": "4.6.0",
+        "xgboost": "3.4.1",
+        "matplotlib": "3.10.0",
+        "psutil": "5.9.5",
+        "filelock": "4.3.2",
+        "joblib": "1.6.0",
+        "PyYAML": "6.0.4",
+        "threadpoolctl": "3.8.0",
+        "numba": "0.64.0"
+      },
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "cpu_count": 2,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "ram_bytes": 13605818368,
+      "torch_threads": 2,
+      "cuda_version": "13.0",
+      "gpu": "Tesla T4",
+      "gpu_total_bytes": 15637086208
+    },
+    "files_sha256": {
+      "config.yaml": "46a452c4ffe7d4d7fd4f526f5c2b7476b8d48fa14851d68f5f47d5756ad61472",
+      "environment.json": "bce65abea75f8e50f24242bae807f13f1682fbda0390ec0c713bd38a8fb33433",
+      "test_predictions.csv.gz": "426a7ea40c29c95c68bba3377572d1381ea2b21d4a2d897d69a3782312bf1407",
+      "transaction_ids.npz": "01f6be3f7bf51bd662980e9cb025ecc6e33e85f29017ec8dc62485f02b8e552c",
+      "val_predictions.csv.gz": "3bc160859e49f88d7dc20962693fec0167febd20eb676bac35eab181e0197a0b"
+    },
+    "cohorts": {
+      "train": {
+        "n_unique": 354324,
+        "sha256_ordered_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d",
+        "sha256_sorted_ids_int64_le": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d"
+      },
+      "val": {
+        "n_unique": 16384,
+        "sha256_ordered_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974",
+        "sha256_sorted_ids_int64_le": "42ce6860709bd9335755834f669f0a28b3276845aae005f0999f2c3b63f31974"
+      },
+      "test": {
+        "n_unique": 118108,
+        "sha256_ordered_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+        "sha256_sorted_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed"
+      }
+    },
+    "stage_fit_end": null,
+    "time_bounds": {
+      "train": {
+        "rows": [
+          0,
+          354324
+        ],
+        "first_time": 86400.0,
+        "last_time": 8745772.0
+      },
+      "val": {
+        "rows": [
+          354324,
+          472432
+        ],
+        "first_time": 8745798.0,
+        "last_time": 12192842.0
+      },
+      "test": {
+        "rows": [
+          472432,
+          590540
+        ],
+        "first_time": 12192900.0,
+        "last_time": 15811131.0
+      }
+    }
+  },
+  {
     "directory": "graph-tuning/20261209T230035.516977Z_homo_gatv2_reference_s42",
     "study": "confirmatory_graph_tuning",
     "seed": 42,

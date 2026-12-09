@@ -101,6 +101,9 @@ python scripts/research_report.py --runs results/runs --out artifacts/research
 ```bash
 python run.py --plan configs/confirmatory/features.yaml --output results/runs/confirmatory/features
 python run.py --plan configs/confirmatory/convergence.yaml --set evaluation.test=true --output results/runs/confirmatory/convergence
+python run.py --config configs/confirmatory/profile.yaml --set study=confirmatory_convergence \
+  --set name=mlp_extended --set model.name=mlp --set train.epochs=20 --set evaluation.test=true \
+  --output results/runs/confirmatory/convergence-extended
 
 folds=('[0.35,0.45,0.55]' '[0.45,0.55,0.65]' '[0.55,0.65,0.75]')
 for i in "${!folds[@]}"; do
@@ -108,6 +111,10 @@ for i in "${!folds[@]}"; do
     --output "results/runs/confirmatory/walk-$((i+1))" --set "data.split.boundaries=${folds[i]}"
 done
 
+python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml \
+  --set evaluation.test=false --set train.epochs=2 --set train.max_targets=8192 \
+  --set 'hybrid.gate_variants=[plain_gnn,risk_edges_gnn,learned_gate,mlp_risk_history]' \
+  --output results/runs/confirmatory/gate-pilot
 python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml --output results/runs/confirmatory/gate
 python scripts/run_alternating_study.py --output results/runs/confirmatory/alternating
 python scripts/run_hybrids.py --config configs/confirmatory/relation_repeat.yaml \

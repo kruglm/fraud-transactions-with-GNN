@@ -262,8 +262,9 @@ def walk_forward(rows, out):
         return
     write_csv(out/"walk_forward.csv", rows)
     fig, axis = plt.subplots(figsize=(7,4.2), layout="constrained")
-    methods = {"boost_union": "LightGBM on A+B", "raw_embeddings": "GraphSAGE → LightGBM",
-               "raw_mlp_embeddings": "MLP → LightGBM", "raw_root_only_embeddings": "Root only → LightGBM"}
+    methods = {"boost_union": "LightGBM on A+B", "history_boost_union": "LightGBM + history on A+B",
+               "raw_embeddings": "GraphSAGE → LightGBM", "raw_mlp_embeddings": "MLP → LightGBM",
+               "raw_root_only_embeddings": "Root only → LightGBM"}
     for model, label in methods.items():
         points = sorted((r for r in rows if r["model"] == model), key=lambda r: r["run"])
         axis.plot([r["run"].split("/")[0] for r in points], [r["average_precision"] for r in points], "o-", label=label)
