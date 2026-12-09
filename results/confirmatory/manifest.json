@@ -670,6 +670,114 @@
     "time_bounds": null
   },
   {
+    "directory": "gate-pilot/seed_42",
+    "study": "confirmatory_relation_gating",
+    "seed": 42,
+    "data_sha256": {
+      "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+      "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    },
+    "environment": {
+      "commit": "1b01bd832015b04210e23dc5447113c5c73bdd4b",
+      "dirty": false,
+      "code_sha256": "ac1195c6e55e094f995386b9c986da36ef975d9420d7f25c0a6ed8889220f6ad",
+      "python": "3.13.18",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "libraries": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "scipy": "1.16.3",
+        "scikit-learn": "1.6.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.6.1",
+        "lightgbm": "4.6.0",
+        "xgboost": "3.4.1",
+        "matplotlib": "3.10.0",
+        "psutil": "5.9.5",
+        "filelock": "4.3.2",
+        "joblib": "1.6.0",
+        "PyYAML": "6.0.4",
+        "threadpoolctl": "3.8.0",
+        "numba": "0.64.0"
+      },
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "cpu_count": 2,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "ram_bytes": 13605818368,
+      "torch_threads": 2,
+      "cuda_version": "13.0",
+      "gpu": "Tesla T4",
+      "gpu_total_bytes": 15637086208
+    },
+    "files_sha256": {
+      "config.yaml": "364bfb8ba23205bb782273d8ef85d91cab05a6095fb66b4ae7bf2f96f3571c1d",
+      "environment.json": "c9473ffc3e2a34de9a682a300a1cd508b26ef7801004f35330ba8034dc1002a7",
+      "learned_gate_val_predictions.csv.gz": "f35cab65ce1d549b62ea41d9c935c37ebeeda08ec54f619f22395f1d78d9b5a9",
+      "mlp_risk_history_val_predictions.csv.gz": "398abb650ecfd513d3336e3833ce2a932b69365a3eee8facb22fadc12b1f2232",
+      "plain_gnn_val_predictions.csv.gz": "64c886cdaa27b63abdf1bfe8171fc02b44f6ea80db6cedc541a3b6e9e490e99d",
+      "prefix_risks.npz": "186567f921e445e15f2c2c6d40ddf9f72dfe4491ceae54c36c4894eb1b6c88ec",
+      "risk_audit.json": "a0081437d8f3bbc315626630494c47456d23527c4c1397516b6f07c4a5cdf812",
+      "risk_edges_gnn_val_predictions.csv.gz": "a192c4cd6a5df39c6effeb8f0cc849fa145a09d00a2762595d10f478e8925178",
+      "transaction_ids.npz": "df5fc0ee974c2f291f032d4e1870d6c9fd278df832e11a5a0125c6e034437307",
+      "val_relation_context.npz": "2fae0ba6609a36f8d9d5b39d15ba63a2cd312a9201afa0888dd275a3e8ca7017"
+    },
+    "cohorts": {
+      "A": {
+        "n_unique": 8192,
+        "sha256_ordered_ids_int64_le": "cbac020198eeae0bd1b005305bb6215dbc4449f61c2bb88c27ea242b80b281a6",
+        "sha256_sorted_ids_int64_le": "cbac020198eeae0bd1b005305bb6215dbc4449f61c2bb88c27ea242b80b281a6"
+      },
+      "B": {
+        "n_unique": 8192,
+        "sha256_ordered_ids_int64_le": "e9fde84a301477bb6e6f9d405242a71b3a1a6c5d8277edadce7fe6eda3126ec5",
+        "sha256_sorted_ids_int64_le": "e9fde84a301477bb6e6f9d405242a71b3a1a6c5d8277edadce7fe6eda3126ec5"
+      },
+      "union": {
+        "n_unique": 16384,
+        "sha256_ordered_ids_int64_le": "d16b3b42c798692a970a4af9cc6920de7d7d824c3c313a2311695aa17364ebd3",
+        "sha256_sorted_ids_int64_le": "d16b3b42c798692a970a4af9cc6920de7d7d824c3c313a2311695aa17364ebd3"
+      },
+      "val": {
+        "n_unique": 8192,
+        "sha256_ordered_ids_int64_le": "014d7e5643ef54e20f2c7ec7c2f10b11a942bc3392c56433b210f690bc03187c",
+        "sha256_sorted_ids_int64_le": "014d7e5643ef54e20f2c7ec7c2f10b11a942bc3392c56433b210f690bc03187c"
+      }
+    },
+    "stage_fit_end": {
+      "A": 212594,
+      "B": 354324
+    },
+    "time_bounds": {
+      "train": {
+        "rows": [
+          0,
+          354324
+        ],
+        "first_time": 86400.0,
+        "last_time": 8745772.0
+      },
+      "val": {
+        "rows": [
+          354324,
+          472432
+        ],
+        "first_time": 8745798.0,
+        "last_time": 12192842.0
+      },
+      "test": {
+        "rows": [
+          472432,
+          590540
+        ],
+        "first_time": 12192900.0,
+        "last_time": 15811131.0
+      }
+    }
+  },
+  {
     "directory": "graph-final/20261209T230554.787304Z_relational_gin_low_dropout_final_s42",
     "study": "confirmatory_graph_final",
     "seed": 42,

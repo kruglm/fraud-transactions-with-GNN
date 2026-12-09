@@ -122,6 +122,29 @@ def inference(records, repeats):
                        "block_days": days, "lo_95": bound[0], "hi_95": bound[1], **result}
 
 
+def block_interval_plot(interval_file, out):
+    if not interval_file.exists():
+        return
+    intervals = pd.read_csv(interval_file)
+    contrasts = (("raw_embeddings", "history_boost_union", "GraphSAGE hybrid vs LightGBM + history"),
+                 ("learned_gate", "mlp_risk_history", "Relation gate vs MLP + risk + history"))
+    fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 4.1), layout="constrained")
+    sizes = (.5, 1, 2, 7)
+    colors = ("#305B82", "#00767C", "#B05739", "#785179")
+    for axis, (model, reference, title) in zip(axes, contrasts):
+        compared = intervals.loc[intervals.model.eq(model) & intervals.reference.eq(reference)]
+        axis.set(title=title, xlabel="Test AP difference")
+        axis.axvline(0, color="#636D73", linewidth=1)
+        for offset, size, color in zip(np.linspace(-.24, .24, len(sizes)), sizes, colors):
+            block = compared.loc[compared.block_days.eq(size)].dropna(subset=["lo_95", "hi_95"])
+            axis.hlines(block.seed + offset, block.lo_95, block.hi_95, color=color, label=f"{size:g} days")
+        estimate = compared.drop_duplicates(subset="seed")
+        axis.scatter(estimate.ap_delta, estimate.seed, color="#172D3B", s=17, zorder=3)
+    axes[0].set(ylabel="Training seed", yticks=sorted(intervals.seed.unique()))
+    axes[1].legend(loc="best", fontsize=8, title="Block length", title_fontsize=8)
+    save(fig, out/"block_intervals")
+
+
 def week_and_alert_tables(records, out):
     weeks, overlaps = [], []
     for path, data, config, _ in records:
@@ -356,8 +379,10 @@ def main():
     risk_snapshot_audit(args.runs, records, args.out)
     relation_slices(records, args.out)
     week_and_alert_tables(records, args.out)
+    interval_file = args.out/"time_block_intervals.csv"
     if args.bootstrap_repeats:
-        write_csv(args.out/"time_block_intervals.csv", list(inference(records, args.bootstrap_repeats)))
+        write_csv(interval_file, list(inference(records, args.bootstrap_repeats)))
+    block_interval_plot(interval_file, args.out)
 
 
 if __name__ == "__main__":
