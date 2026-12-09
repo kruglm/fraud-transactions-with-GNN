@@ -1,0 +1,7 @@
+base: research_scaling_profile.yaml
+study: temporal_ablation
+runs:
+  - name: card1_only
+    graph: {relations: [card1]}
+  - name: payer_domain_only
+    graph: {relations: [P_emaildomain]}
