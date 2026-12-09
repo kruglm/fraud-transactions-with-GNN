@@ -127,7 +127,7 @@ def week_and_alert_tables(records, out):
     for path, data, config, _ in records:
         if config.get("study") != "confirmatory_matched" or "test" not in data["models"]["boost_union"]:
             continue
-        methods = ("boost_union", "raw_embeddings", "raw_mlp_embeddings", "raw_root_only_embeddings")
+        methods = ("boost_union", "history_boost_union", "raw_embeddings", "raw_mlp_embeddings", "raw_root_only_embeddings")
         meta, scores = aligned_predictions(path, methods)
         labels, times = meta.isFraud.to_numpy(), meta.TransactionDT.to_numpy()
         period = np.floor((times-times.min())/(7*86400)).astype(int)
@@ -138,12 +138,13 @@ def week_and_alert_tables(records, out):
                               "positive": int(labels[mask].sum()), **ranking(labels[mask], scores[name][mask])})
         for k in (100, 500, 1000):
             truth = labels.astype(bool)
-            boost = set(np.argsort(-scores["boost_union"], kind="stable")[:k])
             graph = set(np.argsort(-scores["raw_embeddings"], kind="stable")[:k])
-            overlaps.append({"seed": data["seed"], "budget": k, "positive": int(labels.sum()),
-                             "both": int(truth[list(boost & graph)].sum()),
-                             "only_boost": int(truth[list(boost - graph)].sum()),
-                             "only_graph": int(truth[list(graph - boost)].sum())})
+            for name in ("boost_union", "history_boost_union"):
+                reference = set(np.argsort(-scores[name], kind="stable")[:k])
+                overlaps.append({"seed": data["seed"], "budget": k, "positive": int(labels.sum()), "reference": name,
+                                 "both": int(truth[list(reference & graph)].sum()),
+                                 "only_reference": int(truth[list(reference - graph)].sum()),
+                                 "only_graph": int(truth[list(graph - reference)].sum())})
     write_csv(out/"matched_test_weeks.csv", weeks)
     write_csv(out/"matched_alert_overlap.csv", overlaps)
 
