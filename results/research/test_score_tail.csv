@@ -1,0 +1,7 @@
+model,fraud_at_100,fraud_at_500,legitimate_with_score_gt_0_99
+boost_A,91,218,2
+boost_B,91,218,0
+mlp_B,19,184,183
+stack_mlp,92,222,2
+raw_embeddings,90,249,0
+alternating_residual,1,189,236

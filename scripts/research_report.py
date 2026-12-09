@@ -8,6 +8,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, LogLocator
 import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyBboxPatch
@@ -36,6 +37,7 @@ def flatten(records):
     rows = []
     for path, summary in records:
         config = json.loads((path/"config.json").read_text())
+        environment = json.loads((path/"environment.json").read_text())
         common = {key: config[key] for key in ("data", "graph", "model", "train")}
         common["tree"] = config["hybrid"]["tree"]
         common["embedding_width"] = config["hybrid"].get("embedding_width")
@@ -51,7 +53,8 @@ def flatten(records):
                 operating = evaluation["recall_at_validation_precision"]
                 row = {
                     "dataset": summary["dataset"], "seed": summary["seed"], "model": name, "group": result["group"],
-                    "training_configuration": signature,
+                    "training_configuration": signature, "code_sha256": environment["code_sha256"],
+                    "commit": environment["commit"], "gpu": environment["gpu"],
                     "split": split, "targets": evaluation["n"], "train_a": summary["first_stage_targets"],
                     "train_b": summary["second_stage_targets"], **{key: metric[key] for key in FIELDS},
                     "f1_at_locked_threshold": metric["at_validation_threshold"]["f1"],
@@ -159,6 +162,8 @@ def quality_frontier(rows, out):
                       arrowprops={"arrowstyle": "-", "color": "#007c83", "lw": .7})
     axis.margins(x=.17, y=.12)
     axis.set(xscale="log", xlabel="Validation inference, including input preparation (s)", ylabel="Average precision")
+    axis.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5)))
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
     write_csv(out/"pareto.csv", frontier)
     save(fig, out/"quality_latency")
 
@@ -175,6 +180,27 @@ def pr_curves(path, summary, out):
     axis.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1))
     axis.legend(fontsize=8)
     save(fig, out/"precision_recall")
+
+
+def test_curves(path, summary, out):
+    chosen = [name for name, result in summary["models"].items() if "test" in result]
+    if not chosen:
+        return
+    fig, axis = plt.subplots(figsize=(7, 5), layout="constrained")
+    tails = []
+    for name in chosen:
+        table = pd.read_csv(path/f"{name}_test_predictions.csv.gz").sort_values("probability", ascending=False, kind="stable")
+        precision, recall, _ = precision_recall_curve(table["isFraud"], table["probability"])
+        axis.plot(recall, precision, label=name.replace("_"," "))
+        tails.append({
+            "model": name, "fraud_at_100": int(table["isFraud"].iloc[:100].sum()),
+            "fraud_at_500": int(table["isFraud"].iloc[:500].sum()),
+            "legitimate_with_score_gt_0_99": int(((table["isFraud"] == 0) & (table["probability"] > .99)).sum()),
+        })
+    axis.set(xlabel="Recall on held-out test", ylabel="Precision", xlim=(0, 1), ylim=(0, 1))
+    axis.legend(fontsize=8)
+    save(fig, out/"precision_recall_test")
+    write_csv(out/"test_score_tail.csv", tails)
 
 
 def ensemble(path, out):
@@ -230,6 +256,27 @@ def cascade(path, out):
     axes[0].legend(fontsize=8)
     save(fig, out/"cascade")
     write_csv(out/"cascade.csv", rows)
+    online = [r for r in rows if r["wall_s"] is not None]
+    frontier = [r for r in online if not any(
+        o["wall_s"] <= r["wall_s"] and o["average_precision"] >= r["average_precision"]
+        and (o["wall_s"] < r["wall_s"] or o["average_precision"] > r["average_precision"]) for o in online)]
+    if not online:
+        return
+    fig, axis = plt.subplots(figsize=(7, 4), layout="constrained")
+    axis.scatter([r["wall_s"] for r in online], [r["average_precision"] for r in online], c="#99aab7", s=18)
+    frontier.sort(key=lambda r:r["wall_s"])
+    axis.plot([r["wall_s"] for r in frontier], [r["average_precision"] for r in frontier], "o-", color="#007c83")
+    for i, row in enumerate(frontier):
+        label = f"{row['policy']} {row['budget']:.0%}" if row["budget"] else "boosting only"
+        dx = -5 if row["budget"] == 1 else 5
+        axis.annotate(label, (row["wall_s"], row["average_precision"]),
+                      xytext=(dx, 10 if i%2 == 0 else -16), textcoords="offset points",
+                      ha="right" if dx < 0 else "left", fontsize=8)
+    axis.margins(x=.15, y=.15)
+    axis.set(xlabel="End-to-end inference (s)", ylabel="Validation average precision")
+    write_csv(out/"cascade_pareto.csv", frontier)
+    save(fig, out/"cascade_frontier")
+
 
 
 def training_curves(path, summary, out):
@@ -335,6 +382,7 @@ def main():
         target.mkdir(exist_ok=True)
         quality_frontier(flatten([(path, summary)]), target)
         pr_curves(path, summary, target)
+        test_curves(path, summary, target)
         ensemble(path, target)
         complementarity(path, target)
         cascade(path, target)

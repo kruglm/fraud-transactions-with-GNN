@@ -1,0 +1,4 @@
+budget,n_fraud,both,boost_only,gnn_only,missed_both,alert_overlap,false_positives_boost,false_positives_gnn
+100,627,56,32,28,511,65,12,16
+500,627,214,54,42,317,287,232,244
+1000,627,264,69,56,238,499,667,680

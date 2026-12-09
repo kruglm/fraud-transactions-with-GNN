@@ -1,0 +1,55 @@
+{
+  "reference": "boost_B",
+  "comparisons": {
+    "boost_A": {
+      "ap_delta": -0.020854020449128208,
+      "interval_95": [
+        -0.052565090473485315,
+        0.008808842713827368
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    },
+    "mlp_B": {
+      "ap_delta": -0.19732182149144636,
+      "interval_95": [
+        -0.26219242710851987,
+        -0.06664541840120877
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    },
+    "stack_mlp": {
+      "ap_delta": 0.0053797757300850235,
+      "interval_95": [
+        -0.02872582920860584,
+        0.03606540917019916
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    },
+    "raw_embeddings": {
+      "ap_delta": 0.03601916457490928,
+      "interval_95": [
+        0.01912646536224624,
+        0.05511417032925334
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    },
+    "alternating_residual": {
+      "ap_delta": -0.20069571014089244,
+      "interval_95": [
+        -0.2632348066633048,
+        -0.06951459924323511
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    }
+  }
+}
