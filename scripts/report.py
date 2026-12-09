@@ -68,6 +68,7 @@ def all_rows(records):
                 "config_key": config_key(config), "code_sha256": env["code_sha256"], "cpu": env["cpu"], "gpu": env["gpu"],
                 **measurements(result, summary["performance"]),
                 "parameters": summary["performance"].get("parameters"),
+                "fitted_trees": summary["performance"].get("fitted_trees"),
                 "fitted_tree_leaves": summary["performance"].get("fitted_tree_leaves"),
                 "peak_rss_bytes": summary["performance"].get("peak_rss_bytes"),
                 "peak_torch_gpu_bytes": summary["performance"].get("peak_torch_gpu_bytes"),

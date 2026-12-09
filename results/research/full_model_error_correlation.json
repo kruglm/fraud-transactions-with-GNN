@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 42,
+    "split": "val",
+    "boost": "catboost",
+    "gnn": "homo_sage",
+    "selection": "maximum AP on validation within each family",
+    "pearson": 0.43019422787632605,
+    "spearman": 0.6137190375394787
+  },
+  {
+    "seed": 42,
+    "split": "test",
+    "boost": "catboost",
+    "gnn": "homo_sage",
+    "selection": "maximum AP on validation within each family",
+    "pearson": 0.3576114835394459,
+    "spearman": 0.5752501090704675
+  }
+]

@@ -18,13 +18,14 @@ from report import all_rows, comparison, load_runs, seed_groups, write_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"code"))
-from fraudgnn.metrics import evaluate, evaluate_operating_points, precision_operating_points, validation_threshold
+from fraudgnn.metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, validation_threshold
+from fraudgnn.research_analysis import error_overlap
 FIELDS = ("roc_auc", "average_precision", "pr_auc_trapezoid")
 
 
 def save(fig, destination):
-    for extension in ("png", "pdf"):
-        fig.savefig(destination.with_suffix(f".{extension}"), dpi=160)
+    fig.savefig(destination.with_suffix(".png"), dpi=160)
+    fig.savefig(destination.with_suffix(".pdf"), metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 
@@ -40,6 +41,7 @@ def flatten(records):
         environment = json.loads((path/"environment.json").read_text())
         common = {key: config[key] for key in ("data", "graph", "model", "train")}
         common["tree"] = config["hybrid"]["tree"]
+        common["data_sha256"] = summary["data_sha256"]
         common["embedding_width"] = config["hybrid"].get("embedding_width")
         signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
         for name, result in summary["models"].items():
@@ -60,9 +62,17 @@ def flatten(records):
                     "f1_at_locked_threshold": metric["at_validation_threshold"]["f1"],
                     "total_train_s": options.get("total_train_s"), "inference_wall_s": timing["pipeline_wall_s"],
                     "throughput_per_s": timing["wall_throughput_per_s"],
+                    "training_peak_rss_bytes": options.get("peak_rss_bytes"),
+                    "study_peak_rss_bytes": summary.get("peak_process_rss_bytes"),
                     "gpu_allocated_bytes": options.get("peak_gpu_allocated_bytes"),
                     "neural_parameters": options.get("parameters"), "trees": options.get("trees") or options.get("trees_added"),
                     "tree_leaves": options.get("leaves"), "feature_snapshot_s": options.get("snapshot_features_s"),
+                    "upstream_train_s": options.get("upstream_train_s"),
+                    "tree_train_s": options.get("tree_train_s"), "neural_train_s": options.get("neural_train_s"),
+                    "tree_forward_s": timing.get("tree_forward_s"), "input_s": timing.get("input_s"),
+                    "neural_forward_s": timing.get("forward_s"), "sampling_s": timing.get("sampling_s"),
+                    "features_to_device_s": timing.get("feature_upload_s"), "boost_component_s": timing.get("boost_s"),
+                    "graph_component_s": timing.get("gnn_s"), "meta_forward_s": timing.get("meta_forward_s"),
                     "online_input_cost_measured": options.get("online_tree_cost_included", True),
                 }
                 for target, point in operating.items():
@@ -93,8 +103,34 @@ def hybrid_seed_summary(rows):
     return statistics
 
 
+def repeated_representations(records, out):
+    methods = {
+        "boost_B": ("LightGBM on B", "#6e536d"),
+        "raw_embeddings": ("GraphSAGE → LightGBM", "#007c83"),
+        "raw_mlp_embeddings": ("MLP → LightGBM", "#a55831"),
+    }
+    repeated = [(path, summary) for path, summary in records
+                if all("test" in summary["models"].get(name, {}) for name in methods)]
+    if not repeated:
+        return
+    rows = [r for r in flatten(repeated) if r["split"] == "test" and r["model"] in methods]
+    fig, (paired, latency) = plt.subplots(1, 2, sharey=True, figsize=(10, 4), layout="constrained")
+    for model, (label, color) in methods.items():
+        points = sorted((r for r in rows if r["model"] == model), key=lambda r: r["seed"])
+        ap = [r["average_precision"] for r in points]
+        paired.plot([r["seed"] for r in points], ap, "o-", label=label, color=color)
+        latency.scatter([r["inference_wall_s"] for r in points], ap, color=color)
+    paired.set(xlabel="Training seed", ylabel="Test average precision", xticks=sorted({r["seed"] for r in rows}))
+    paired.legend(fontsize=8, loc="lower left")
+    latency.set(xlabel="End-to-end inference (s)", xscale="log")
+    latency.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 3)))
+    latency.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+    save(fig, out/"representation_repeats")
+
+
 def aligned_full_baselines(baselines, records):
     result = []
+    seen = set()
     for path, summary in records:
         matched = {}
         template = path/"boost_A_val_predictions.csv.gz"
@@ -104,6 +140,12 @@ def aligned_full_baselines(baselines, records):
         selected = json.loads((path/"locked_selection.json").read_text())["models"] if (path/"locked_selection.json").exists() else []
         if selected:
             matched["test"] = pd.read_csv(path/f"{selected[0]}_test_predictions.csv.gz")
+        cohorts = tuple(hashlib.sha256(cohort["TransactionID"].to_numpy(dtype=np.int64).tobytes()).hexdigest()
+                        for cohort in matched.values())
+        key = summary["seed"], tuple(sorted(summary["data_sha256"].items())), cohorts
+        if key in seen:
+            continue
+        seen.add(key)
         for model_path, run, cfg, _ in baselines:
             if (cfg.get("study") != "research_full" or run["protocol"] != "temporal"
                     or run["seed"] != summary["seed"] or run["data_sha256"] != summary["data_sha256"]):
@@ -132,10 +174,98 @@ def aligned_full_baselines(baselines, records):
                     "training_targets": run["training_targets"], **{key: scores[key] for key in FIELDS},
                     "f1_at_locked_threshold": scores["at_validation_threshold"]["f1"],
                     **{f"recall_at_val_precision_{target}": values["recall"] for target, values in op.items()},
+                    **{f"realized_precision_at_val_precision_{target}": values["precision"] for target, values in op.items()},
                     **{f"precision@{k}": values["precision"] for k, values in scores["top_k"].items()},
                     **{f"recall@{k}": values["recall"] for k, values in scores["top_k"].items()},
                 })
     return result
+
+
+def full_model_errors(baselines, out):
+    full = [run for run in baselines if run[2].get("study") == "research_full" and run[1]["protocol"] == "temporal"]
+    by_seed = {}
+    for run in full:
+        by_seed.setdefault(run[1]["seed"], []).append(run)
+    report = []
+    decisions = []
+    for seed, runs in by_seed.items():
+        boosts = [r for r in runs if r[2]["model"]["name"] in {"catboost", "lightgbm", "history_boost", "xgboost"}]
+        graphs = [r for r in runs if r[2]["model"]["name"] == "gnn"]
+        if not boosts or not graphs:
+            continue
+        ap = lambda r: r[1]["splits"]["val"]["quality"]["average_precision"]
+        tree, graph = max(boosts, key=ap), max(graphs, key=ap)
+        tree_path, tree_result, _, _ = tree
+        graph_path, graph_result, _, _ = graph
+        if tree_result["data_sha256"] != graph_result["data_sha256"]:
+            raise ValueError("Selected full baselines have differing data fingerprints")
+        for split in ("val", "test"):
+            tree_file, graph_file = (path/f"{split}_predictions.csv.gz" for path in (tree_path, graph_path))
+            if not tree_file.exists() or not graph_file.exists():
+                continue
+            left, right = pd.read_csv(tree_file), pd.read_csv(graph_file)
+            columns = ["TransactionID", "TransactionDT", "isFraud"]
+            pair = left.merge(right, on=columns, validate="one_to_one", suffixes=("_boost", "_gnn"))
+            if len(pair) != len(left) or len(pair) != len(right):
+                raise ValueError("Leading full baselines do not share the same target cohort")
+            y = pair["isFraud"].to_numpy()
+            boost, gnn = pair["probability_boost"].to_numpy(), pair["probability_gnn"].to_numpy()
+            prefix = {"seed": seed, "split": split, "boost": tree_result["name"], "gnn": graph_result["name"]}
+            report.extend({**prefix, **error_overlap(y, boost, gnn, k)} for k in (100, 500, 1000))
+            decisions.append({
+                **prefix, "selection": "maximum AP on validation within each family",
+                "pearson": float(np.corrcoef(boost, gnn)[0,1]) if np.ptp(boost) and np.ptp(gnn) else None,
+                "spearman": float(pair["probability_boost"].corr(pair["probability_gnn"], method="spearman"))
+                if np.ptp(boost) and np.ptp(gnn) else None,
+            })
+    if report:
+        write_csv(out/"full_model_error_overlap.csv", report)
+        (out/"full_model_error_correlation.json").write_text(json.dumps(decisions, indent=2)+"\n")
+
+
+def block_sensitivity(path, out):
+    files = [path/f"{name}_test_predictions.csv.gz" for name in ("raw_embeddings", "boost_B")]
+    if not all(file.exists() for file in files):
+        return
+    left, right = (pd.read_csv(file) for file in files)
+    metadata = ["TransactionID", "TransactionDT", "isFraud"]
+    if not left[metadata].equals(right[metadata]):
+        raise ValueError("Paired block sensitivity requires identical test objects")
+    rows = []
+    for days in (.5, 1, 2, 7):
+        result = paired_block_bootstrap(left["isFraud"].to_numpy(), left["probability"].to_numpy(),
+                                        right["probability"].to_numpy(), left["TransactionDT"].to_numpy(),
+                                        block_seconds=days*86400, repeats=200)
+        rows.append({"days": days, **result})
+    write_csv(out/"bootstrap_block_sensitivity.csv", rows)
+
+
+def matched_representation_comparisons(records, baseline_runs, out):
+    rows = []
+    for path, summary in records:
+        candidate = path/"raw_embeddings_test_predictions.csv.gz"
+        if not candidate.exists():
+            continue
+        controls = [("raw_mlp_embeddings", path/"raw_mlp_embeddings_test_predictions.csv.gz")]
+        if "raw_mlp_embeddings" not in summary["models"]:
+            controls.extend((run["name"], model_path/"test_predictions.csv.gz")
+                            for model_path, run, cfg, _ in baseline_runs
+                            if cfg.get("study") == "matched_label_budget"
+                            and run["seed"] == summary["seed"] and run["data_sha256"] == summary["data_sha256"])
+        data = pd.read_csv(candidate).set_index("TransactionID")
+        for model, file in controls:
+            if not file.exists():
+                continue
+            reference = pd.read_csv(file).set_index("TransactionID")
+            metadata = ["TransactionDT", "isFraud"]
+            if not data[metadata].equals(reference[metadata]):
+                raise ValueError(f"Paired comparison with {model} requires identical test objects")
+            interval = paired_block_bootstrap(data["isFraud"].to_numpy(), data["probability"].to_numpy(),
+                                              reference["probability"].to_numpy(), data["TransactionDT"].to_numpy(),
+                                              repeats=200, seed=summary["seed"])
+            rows.append({"seed": summary["seed"], "model": "raw_embeddings", "reference": model, **interval})
+    if rows:
+        write_csv(out/"matched_representation_comparisons.csv", rows)
 
 
 def quality_frontier(rows, out):
@@ -201,6 +331,45 @@ def test_curves(path, summary, out):
     axis.legend(fontsize=8)
     save(fig, out/"precision_recall_test")
     write_csv(out/"test_score_tail.csv", tails)
+
+
+def calibration(path, out):
+    names = ("boost_B", "raw_embeddings", "alternating_residual")
+    bins = np.linspace(0, 1, 11)
+    rows, reliability = [], []
+    fig, axis = plt.subplots(figsize=(6, 5), layout="constrained")
+    for name in names:
+        for split in ("val", "test"):
+            source = path/f"{name}_{split}_predictions.csv.gz"
+            if not source.exists():
+                continue
+            frame = pd.read_csv(source)
+            y = frame["isFraud"].to_numpy()
+            p = frame["probability"].to_numpy()
+            safe = np.clip(p, 1e-8, 1-1e-8)
+            membership = np.minimum(np.searchsorted(bins[1:], p, side="right"), len(bins)-2)
+            points = []
+            for group in np.unique(membership):
+                mask = membership == group
+                points.append({"model": name, "split": split, "n": int(mask.sum()),
+                               "bin_lower": float(bins[group]), "bin_upper": float(bins[group+1]),
+                               "mean_score": float(p[mask].mean()), "fraud_rate": float(y[mask].mean())})
+            rows.append({"model": name, "split": split, "n": len(y), "brier": float(np.mean((p-y)**2)),
+                         "log_loss": float(-np.mean(y*np.log(safe)+(1-y)*np.log1p(-safe))),
+                         "ece_10": sum(q["n"]*abs(q["mean_score"]-q["fraud_rate"]) for q in points)/len(y)})
+            reliability.extend(points)
+            if split == "test":
+                axis.plot([q["mean_score"] for q in points], [q["fraud_rate"] for q in points],
+                          ".-", label=name.replace("_"," "))
+    if rows:
+        axis.plot([0,1],[0,1], "--", color="#777777", linewidth=1)
+        axis.set(xlabel="Mean raw model score", ylabel="Observed fraud rate on test", xlim=(0, 1), ylim=(0, 1))
+        axis.legend(fontsize=8, loc="upper left")
+        save(fig, out/"probability_reliability")
+        write_csv(out/"probability_diagnostics.csv", rows)
+        write_csv(out/"probability_bins.csv", reliability)
+    else:
+        plt.close(fig)
 
 
 def ensemble(path, out):
@@ -322,9 +491,12 @@ def scaling(baselines, out):
             continue
         points = sorted(points, key=lambda r: int(r[key]) if key != "fanout" else json.loads(r[key])[0])
         x = [int(r[key]) if key != "fanout" else json.loads(r[key])[0] for r in points]
-        fig, axis = plt.subplots(figsize=(6, 4), layout="constrained")
-        axis.plot(x, [r["average_precision"] for r in points], ".-")
-        axis.set(xlabel=label, ylabel="Validation average precision")
+        fig, (quality, runtime) = plt.subplots(2, 1, sharex=True, figsize=(6, 5), layout="constrained")
+        quality.plot(x, [r["average_precision"] for r in points], "o-", color="#007c83")
+        quality.set_ylabel("Validation AP")
+        runtime.plot(x, [r["inference_s"] for r in points], "o-", color="#8e542c")
+        runtime.set(xlabel=label, ylabel="Validation inference (s)")
+        runtime.set_xticks(x, [f"{v:,}" for v in x])
         save(fig, out/study)
         write_csv(out/f"{study}.csv", points)
 
@@ -361,10 +533,13 @@ def main():
     write_csv(args.out/"baseline_seeds.csv", seed_groups(baselines))
     write_csv(args.out/"coursework_comparison.csv", comparison(baselines))
     scaling(baselines, args.out)
+    full_model_errors(baseline_runs, args.out)
     architecture(args.out)
     records = research_records(args.runs)
     temporal = flatten(records)
+    repeated_representations(records, args.out)
     write_csv(args.out/"aligned_full_baselines.csv", aligned_full_baselines(baseline_runs, records))
+    matched_representation_comparisons(records, baseline_runs, args.out)
     write_csv(args.out/"graph_ablations.csv", [row for row in baselines if row["study"] == "temporal_ablation"])
     write_csv(args.out/"hybrids.csv", temporal)
     write_csv(args.out/"hybrid_seeds.csv", hybrid_seed_summary(temporal))
@@ -373,9 +548,33 @@ def main():
         for row in temporal
     ])
     write_csv(args.out/"controls.csv", [row for row in temporal if row["group"] in {"upstream_control","tabular","neural"}])
-    write_csv(args.out/"joint_vs_sequential.csv", [row for row in temporal if row["model"].startswith(("residual_", "alternating"))])
+    independent_and_sequential = {"boost_A", "gnn_A", "blend_probability", "blend_logit", "raw_embeddings", "gnn_raw_score"}
+    write_csv(args.out/"joint_vs_sequential.csv", [row for row in temporal
+              if row["model"] in independent_and_sequential or row["model"].startswith(("residual_", "alternating"))])
     write_csv(args.out/"ablations.csv", [row for row in temporal if any(
         item in row["model"] for item in ("embeddings", "root_only", "leaves", "residual", "score"))])
+    replay_files = sorted({file for location in args.runs for file in location.rglob("alternating_replay.json")})
+    if replay_files:
+        replay = json.loads(replay_files[0].read_text())
+        write_csv(args.out/"alternating_validation_cycles.csv", [
+            {"split": replay["split"], "targets": replay["targets"], **stage} for stage in replay["stages"]
+        ])
+    blend_replays = []
+    for path in sorted({p for location in args.runs for p in location.rglob("blend_replay.json")}):
+        replay = json.loads(path.read_text())
+        for space, result in replay["models"].items():
+            quality = result["quality"]
+            blend_replays.append({
+                "seed": replay["seed"], "space": space, "split": replay["split"], "targets": replay["targets"],
+                "alpha_boost": result["alpha_boost"], **{key: quality[key] for key in FIELDS},
+                "f1_at_locked_threshold": quality["at_validation_threshold"]["f1"],
+                **{f"precision@{k}": v["precision"] for k, v in quality["top_k"].items()},
+                **{f"recall@{k}": v["recall"] for k, v in quality["top_k"].items()},
+                **{f"recall_at_val_precision_{target}": v["recall"]
+                   for target, v in result["recall_at_validation_precision"].items()},
+            })
+    if blend_replays:
+        write_csv(args.out/"blend_test.csv", blend_replays)
     primary = max(records, key=lambda record: len(record[1]["models"]))[0] if records else None
     for path, summary in records:
         target = args.out if path == primary else args.out/f"{path.parent.name}_seed_{summary['seed']}"
@@ -383,6 +582,8 @@ def main():
         quality_frontier(flatten([(path, summary)]), target)
         pr_curves(path, summary, target)
         test_curves(path, summary, target)
+        block_sensitivity(path, target)
+        calibration(path, target)
         ensemble(path, target)
         complementarity(path, target)
         cascade(path, target)

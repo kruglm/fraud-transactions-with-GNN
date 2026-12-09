@@ -152,16 +152,18 @@ def prepare(config):
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
     cache = Path(options["cache"])
     target = cache / key
-    cache.mkdir(parents=True, exist_ok=True)
-    with FileLock(cache / f"{key}.lock"):
-        hit = target.is_dir()
-        if not hit:
-            temporary = Path(tempfile.mkdtemp(prefix=f".{key}-", dir=cache))
-            try:
-                _prepare_files(paths, temporary, options, identity, rels)
-                temporary.rename(target)
-            finally:
-                shutil.rmtree(temporary, ignore_errors=True)
+    hit = target.is_dir()
+    if not hit:
+        cache.mkdir(parents=True, exist_ok=True)
+        with FileLock(cache / f"{key}.lock"):
+            hit = target.is_dir()
+            if not hit:
+                temporary = Path(tempfile.mkdtemp(prefix=f".{key}-", dir=cache))
+                try:
+                    _prepare_files(paths, temporary, options, identity, rels)
+                    temporary.rename(target)
+                finally:
+                    shutil.rmtree(temporary, ignore_errors=True)
     metadata = json.loads((target / "manifest.json").read_text())
     dataset = Prepared(metadata, *(np.load(target / f"{name}.npy", mmap_mode="r") for name in ARRAYS))
     return dataset, {"cache_key": key, "cache_hit": hit, "preprocessing_s": time.perf_counter() - start}
