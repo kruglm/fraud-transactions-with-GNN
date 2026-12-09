@@ -1,0 +1,7 @@
+seed,split,boost,gnn,budget,n_fraud,both,boost_only,gnn_only,missed_both,alert_overlap,false_positives_boost,false_positives_gnn
+42,val,catboost,homo_sage,100,4611,13,83,86,4429,13,4,1
+42,val,catboost,homo_sage,500,4611,229,249,220,3913,234,22,51
+42,val,catboost,homo_sage,1000,4611,597,329,303,3382,644,74,100
+42,test,catboost,homo_sage,100,4064,32,65,66,3901,32,3,2
+42,test,catboost,homo_sage,500,4064,290,174,165,3435,308,36,45
+42,test,catboost,homo_sage,1000,4064,559,312,227,2966,620,129,214

@@ -78,13 +78,16 @@ PYTHON
 Для реальных запусков требуется отдельная Colab-сессия с двумя официальными архивами IEEE-CIS и checkout GitHub. Эксперименты можно запускать последовательно на одной T4:
 
 ```bash
-python run.py --plan configs/experiments/research_baselines_cpu.yaml --set evaluation.test=true
-python run.py --plan configs/experiments/research_baselines_gpu.yaml --set evaluation.test=true --set train.epochs=2
+python run.py --plan configs/experiments/research_baselines_cpu.yaml --set evaluation.test=true --output results/runs/p0-cpu
+python run.py --plan configs/experiments/research_baselines_gpu.yaml --set evaluation.test=true --set train.epochs=2 --output results/runs/p0-gpu
 python scripts/run_hybrids.py --config configs/experiments/hybrid_t4.yaml --output results/runs/hybrid
-python run.py --plan configs/experiments/research_reproduction.yaml --set evaluation.test=true
-python run.py --plan configs/experiments/research_ablation.yaml
-python run.py --plan configs/experiments/research_scaling.yaml
+python run.py --plan configs/experiments/research_reproduction.yaml --set evaluation.test=true --output results/runs/reproduction
+python scripts/run_hybrids.py --config configs/experiments/hybrid_repeat.yaml --output results/runs/repeats --seeds 42 43 44
+python run.py --plan configs/experiments/research_budget.yaml --output results/runs/budget
+python run.py --plan configs/experiments/research_ablation.yaml --output results/runs/ablation
+python run.py --plan configs/experiments/research_scaling.yaml --output results/runs/scaling
+python scripts/replay_alternating.py results/runs/hybrid/seed_42 --output results/runs/alternating_replay.json
 python scripts/research_report.py --runs results/runs --out artifacts/research
 ```
 
-Команды `run.py` допускают отдельный каталог через `--output`. Гибридный запуск сохраняет артефакты каждого метода, фиксацию финалистов и парные интервалы по дням. Перед закрытием runtime выгрузите `results/runs` в собственное хранилище. В публичную ветку проекта включаются сводные таблицы и рисунки. [Протокол исследования](experimental_report.md)
+Сначала запускайте подготовку кэша одним процессом. Два холодных процесса конкурируют за RAM Colab даже при свободной памяти GPU. Гибридный запуск сохраняет артефакты каждого метода, фиксацию финалистов и парные интервалы по дням. Перед закрытием runtime выгрузите `results/runs` в собственное хранилище. В публичную ветку проекта включаются сводные таблицы и рисунки. [Протокол исследования](experimental_report.md)

@@ -41,6 +41,7 @@ def flatten(records):
         environment = json.loads((path/"environment.json").read_text())
         common = {key: config[key] for key in ("data", "graph", "model", "train")}
         common["tree"] = config["hybrid"]["tree"]
+        common["data_sha256"] = summary["data_sha256"]
         common["embedding_width"] = config["hybrid"].get("embedding_width")
         signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
         for name, result in summary["models"].items():
@@ -61,6 +62,8 @@ def flatten(records):
                     "f1_at_locked_threshold": metric["at_validation_threshold"]["f1"],
                     "total_train_s": options.get("total_train_s"), "inference_wall_s": timing["pipeline_wall_s"],
                     "throughput_per_s": timing["wall_throughput_per_s"],
+                    "training_peak_rss_bytes": options.get("peak_rss_bytes"),
+                    "study_peak_rss_bytes": summary.get("peak_process_rss_bytes"),
                     "gpu_allocated_bytes": options.get("peak_gpu_allocated_bytes"),
                     "neural_parameters": options.get("parameters"), "trees": options.get("trees") or options.get("trees_added"),
                     "tree_leaves": options.get("leaves"), "feature_snapshot_s": options.get("snapshot_features_s"),
@@ -102,6 +105,7 @@ def hybrid_seed_summary(rows):
 
 def aligned_full_baselines(baselines, records):
     result = []
+    seen = set()
     for path, summary in records:
         matched = {}
         template = path/"boost_A_val_predictions.csv.gz"
@@ -111,6 +115,12 @@ def aligned_full_baselines(baselines, records):
         selected = json.loads((path/"locked_selection.json").read_text())["models"] if (path/"locked_selection.json").exists() else []
         if selected:
             matched["test"] = pd.read_csv(path/f"{selected[0]}_test_predictions.csv.gz")
+        cohorts = tuple(hashlib.sha256(cohort["TransactionID"].to_numpy(dtype=np.int64).tobytes()).hexdigest()
+                        for cohort in matched.values())
+        key = summary["seed"], tuple(sorted(summary["data_sha256"].items())), cohorts
+        if key in seen:
+            continue
+        seen.add(key)
         for model_path, run, cfg, _ in baselines:
             if (cfg.get("study") != "research_full" or run["protocol"] != "temporal"
                     or run["seed"] != summary["seed"] or run["data_sha256"] != summary["data_sha256"]):
@@ -139,6 +149,7 @@ def aligned_full_baselines(baselines, records):
                     "training_targets": run["training_targets"], **{key: scores[key] for key in FIELDS},
                     "f1_at_locked_threshold": scores["at_validation_threshold"]["f1"],
                     **{f"recall_at_val_precision_{target}": values["recall"] for target, values in op.items()},
+                    **{f"realized_precision_at_val_precision_{target}": values["precision"] for target, values in op.items()},
                     **{f"precision@{k}": values["precision"] for k, values in scores["top_k"].items()},
                     **{f"recall@{k}": values["recall"] for k, values in scores["top_k"].items()},
                 })
@@ -204,6 +215,34 @@ def block_sensitivity(path, out):
     write_csv(out/"bootstrap_block_sensitivity.csv", rows)
 
 
+def matched_representation_comparisons(records, baseline_runs, out):
+    rows = []
+    for path, summary in records:
+        candidate = path/"raw_embeddings_test_predictions.csv.gz"
+        if not candidate.exists():
+            continue
+        controls = [("raw_mlp_embeddings", path/"raw_mlp_embeddings_test_predictions.csv.gz")]
+        if "raw_mlp_embeddings" not in summary["models"]:
+            controls.extend((run["name"], model_path/"test_predictions.csv.gz")
+                            for model_path, run, cfg, _ in baseline_runs
+                            if cfg.get("study") == "matched_label_budget"
+                            and run["seed"] == summary["seed"] and run["data_sha256"] == summary["data_sha256"])
+        data = pd.read_csv(candidate).set_index("TransactionID")
+        for model, file in controls:
+            if not file.exists():
+                continue
+            reference = pd.read_csv(file).set_index("TransactionID")
+            metadata = ["TransactionDT", "isFraud"]
+            if not data[metadata].equals(reference[metadata]):
+                raise ValueError(f"Paired comparison with {model} requires identical test objects")
+            interval = paired_block_bootstrap(data["isFraud"].to_numpy(), data["probability"].to_numpy(),
+                                              reference["probability"].to_numpy(), data["TransactionDT"].to_numpy(),
+                                              repeats=200, seed=summary["seed"])
+            rows.append({"seed": summary["seed"], "model": "raw_embeddings", "reference": model, **interval})
+    if rows:
+        write_csv(out/"matched_representation_comparisons.csv", rows)
+
+
 def quality_frontier(rows, out):
     candidates = [row for row in rows if row["split"] == "val" and row["online_input_cost_measured"]]
     if not candidates:
@@ -267,6 +306,45 @@ def test_curves(path, summary, out):
     axis.legend(fontsize=8)
     save(fig, out/"precision_recall_test")
     write_csv(out/"test_score_tail.csv", tails)
+
+
+def calibration(path, out):
+    names = ("boost_B", "raw_embeddings", "alternating_residual")
+    bins = np.linspace(0, 1, 11)
+    rows, reliability = [], []
+    fig, axis = plt.subplots(figsize=(6, 5), layout="constrained")
+    for name in names:
+        for split in ("val", "test"):
+            source = path/f"{name}_{split}_predictions.csv.gz"
+            if not source.exists():
+                continue
+            frame = pd.read_csv(source)
+            y = frame["isFraud"].to_numpy()
+            p = frame["probability"].to_numpy()
+            safe = np.clip(p, 1e-8, 1-1e-8)
+            membership = np.minimum(np.searchsorted(bins[1:], p, side="right"), len(bins)-2)
+            points = []
+            for group in np.unique(membership):
+                mask = membership == group
+                points.append({"model": name, "split": split, "n": int(mask.sum()),
+                               "bin_lower": float(bins[group]), "bin_upper": float(bins[group+1]),
+                               "mean_score": float(p[mask].mean()), "fraud_rate": float(y[mask].mean())})
+            rows.append({"model": name, "split": split, "n": len(y), "brier": float(np.mean((p-y)**2)),
+                         "log_loss": float(-np.mean(y*np.log(safe)+(1-y)*np.log1p(-safe))),
+                         "ece_10": sum(q["n"]*abs(q["mean_score"]-q["fraud_rate"]) for q in points)/len(y)})
+            reliability.extend(points)
+            if split == "test":
+                axis.plot([q["mean_score"] for q in points], [q["fraud_rate"] for q in points],
+                          ".-", label=name.replace("_"," "))
+    if rows:
+        axis.plot([0,1],[0,1], "--", color="#777777", linewidth=1)
+        axis.set(xlabel="Mean raw model score", ylabel="Observed fraud rate on test", xlim=(0, 1), ylim=(0, 1))
+        axis.legend(fontsize=8, loc="upper left")
+        save(fig, out/"probability_reliability")
+        write_csv(out/"probability_diagnostics.csv", rows)
+        write_csv(out/"probability_bins.csv", reliability)
+    else:
+        plt.close(fig)
 
 
 def ensemble(path, out):
@@ -432,6 +510,7 @@ def main():
     records = research_records(args.runs)
     temporal = flatten(records)
     write_csv(args.out/"aligned_full_baselines.csv", aligned_full_baselines(baseline_runs, records))
+    matched_representation_comparisons(records, baseline_runs, args.out)
     write_csv(args.out/"graph_ablations.csv", [row for row in baselines if row["study"] == "temporal_ablation"])
     write_csv(args.out/"hybrids.csv", temporal)
     write_csv(args.out/"hybrid_seeds.csv", hybrid_seed_summary(temporal))
@@ -445,6 +524,12 @@ def main():
               if row["model"] in independent_and_sequential or row["model"].startswith(("residual_", "alternating"))])
     write_csv(args.out/"ablations.csv", [row for row in temporal if any(
         item in row["model"] for item in ("embeddings", "root_only", "leaves", "residual", "score"))])
+    replay_files = sorted({file for location in args.runs for file in location.rglob("alternating_replay.json")})
+    if replay_files:
+        replay = json.loads(replay_files[0].read_text())
+        write_csv(args.out/"alternating_validation_cycles.csv", [
+            {"split": replay["split"], "targets": replay["targets"], **stage} for stage in replay["stages"]
+        ])
     primary = max(records, key=lambda record: len(record[1]["models"]))[0] if records else None
     for path, summary in records:
         target = args.out if path == primary else args.out/f"{path.parent.name}_seed_{summary['seed']}"
@@ -453,6 +538,7 @@ def main():
         pr_curves(path, summary, target)
         test_curves(path, summary, target)
         block_sensitivity(path, target)
+        calibration(path, target)
         ensemble(path, target)
         complementarity(path, target)
         cascade(path, target)
