@@ -1,0 +1,74 @@
+# Google Colab T4 из терминала
+
+Профиль для следующих экспериментов — [configs/colab_t4.yaml](../configs/colab_t4.yaml). Он использует PyTorch CUDA, FP32, скрытую размерность 64, fanout [8, 8] и батчи 128/256. Числовые признаки и коды категорий переносятся на GPU один раз за запуск. Сэмплирование остаётся на CPU и сохраняет отдельный допустимый префикс для каждого корня.
+
+## Короткая проверка
+
+Используйте настроенный Google Colab CLI. Архив для проверки содержит код, конфигурации и тесты. Данные генерирует сам удалённый запуск. [Документация Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
+
+```bash
+colab new -s fraudgnn-t4 --gpu T4
+tar --exclude='__pycache__' -czf /tmp/fraudgnn-source.tgz run.py pyproject.toml code configs scripts tests
+colab upload -s fraudgnn-t4 /tmp/fraudgnn-source.tgz /content/fraudgnn-source.tgz
+colab exec -s fraudgnn-t4 <<'PY'
+from pathlib import Path
+import importlib.util
+import subprocess
+import sys
+import tarfile
+
+root = Path("/content/fraudgnn")
+root.mkdir(exist_ok=True)
+with tarfile.open("/content/fraudgnn-source.tgz") as archive:
+    archive.extractall(root, filter="data")
+if not importlib.util.find_spec("torch_geometric"):
+    subprocess.run([sys.executable, "-m", "pip", "install", "torch-geometric>=2.6,<3"], check=True)
+with subprocess.Popen(
+    [sys.executable, "-u", "scripts/check_t4.py"],
+    cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+) as process:
+    for line in process.stdout:
+        print(line, end="", flush=True)
+    if process.wait():
+        raise RuntimeError("The T4 check failed")
+subprocess.run(
+    ["tar", "-czf", "/content/fraudgnn-check.tgz", "-C", str(root / "results/runs"), "t4-check"],
+    check=True,
+)
+PY
+colab download -s fraudgnn-t4 /content/fraudgnn-check.tgz /tmp/fraudgnn-check.tgz
+colab stop -s fraudgnn-t4
+```
+
+## Измерения
+
+Проверка использовала Tesla T4 (15 360 МиБ), PyTorch 2.14.1+cu130 и 8 192 синтетические транзакции с 395 числовыми признаками. Одна эпоха, фиксированный seed и одна валидационная выборка. Значения из прогона после отдельного прогрева приведены ниже. [Машиночитаемые замеры](../results/colab_t4/check.csv)
+
+| Модель | Признаки | Эпоха, с | Инференс validation, с | Сэмплирование за эпоху, с | CUDA peak, МиБ | Validation AP |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Homo SAGE FP32 | Перенос по батчам | 1,866 | 0,307 | 0,799 | 104,82 | 0,2157 |
+| Homo SAGE FP32 | Кэш на GPU | 1,299 | 0,276 | 0,606 | 117,31 | 0,2157 |
+| Homo SAGE FP16 | Кэш на GPU | 1,424 | 0,233 | 0,619 | 117,78 | 0,1964 |
+| Hetero GIN FP16 | Кэш на GPU | 5,737 | 0,863 | 0,790 | 127,88 | 0,7719 |
+
+Кэш признаков сократил время эпохи Homo SAGE примерно на 30% при совпадении всех валидационных предсказаний на этой нагрузке. FP16 немного ускорил измеренный инференс, время обучения выросло, а AP изменилась. Стартовый профиль оставляет FP32. Различия времени сэмплирования между вариантами показывают разброс коротких измерений. По ним нельзя оценить итоговое ускорение на IEEE-CIS. В полной подготовленной матрице признаки занимают около 0,95 ГиБ до учёта модели, оптимизатора и сэмплированных батчей.
+
+## Следующий запуск на IEEE-CIS
+
+В сессии Colab нужны два официальных файла в `/content/fraudgnn/data/raw/ieee-cis/` и учётные данные Kaggle, если загрузка выполняется внутри Colab. Кэш удобнее держать на диске runtime. Предсказания, `summary.json` и checkpoint сохраните перед остановкой VM.
+
+```bash
+colab exec -s fraudgnn-t4 <<'PYTHON'
+import subprocess
+import sys
+
+subprocess.run(
+    [sys.executable, "-u", "run.py", "--config", "configs/colab_t4.yaml",
+     "--set", "train.epochs=1", "--set", "train.max_targets=16384",
+     "--set", "evaluation.max_targets=12288"],
+    cwd="/content/fraudgnn", check=True,
+)
+PYTHON
+```
+
+Команда запускает ограниченный validation-пилот на полных исходных таблицах. Повышайте число корней после проверки `training_sampling_s`, пиков CUDA-памяти и `features_to_device_s` в отчёте. `train.precision=fp16` и выключение GPU-кэша доступны как явные параметры.

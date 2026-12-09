@@ -1,0 +1,16 @@
+extends: base.yaml
+data:
+  name: synthetic
+  path: data/raw/synthetic
+model:
+  hidden: 16
+  sampling:
+    fanout: [4, 4]
+train:
+  epochs: 1
+  batch_size: 48
+  eval_batch_size: 64
+device: cpu
+threads: 1
+evaluation:
+  top_k: [5, 20]

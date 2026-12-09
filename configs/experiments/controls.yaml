@@ -1,0 +1,8 @@
+base: ../base.yaml
+study: controls
+runs:
+  - model: {name: mlp}
+  - model: {name: mlp_embeddings}
+  - model: {name: lightgbm}
+  - model: {name: history_boost}
+  - model: {name: gnn, mode: homo, operator: sage}

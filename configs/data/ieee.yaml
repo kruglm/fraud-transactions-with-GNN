@@ -1,0 +1,16 @@
+data:
+  name: ieee-cis
+  path: data/raw/ieee-cis
+  cache: data/cache
+  split:
+    fractions: [0.6, 0.2, 0.2]
+    keep_time_ties: true
+  preprocessing:
+    fit_scope: train
+    numeric_impute: median
+    numeric_missing_indicator: false
+    include_time: true
+    scale: true
+graph:
+  missing: drop
+  relations: [card1, card2, card3, card4, card5, card6, ProductCD, addr1, addr2, P_emaildomain, R_emaildomain]

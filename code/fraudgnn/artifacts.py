@@ -1,0 +1,71 @@
+"""Serialization and process memory measurements shared by entry points."""
+import json
+import os
+import threading
+
+import psutil
+
+
+def json_write(path, data):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+class PeakMemory:
+    def __init__(self, gpu=False):
+        self.process = psutil.Process()
+        self.stop = threading.Event()
+        self.rss = 0
+        self.gpu = None
+        self.nvml = None
+        if gpu:
+            self._open_nvml()
+
+    def _open_nvml(self):
+        try:
+            import pynvml
+        except (ImportError, OSError):
+            return
+        try:
+            pynvml.nvmlInit()
+        except pynvml.NVMLError:
+            return
+        try:
+            self.handles = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
+        except pynvml.NVMLError:
+            pynvml.nvmlShutdown()
+            return
+        self.nvml = pynvml
+
+    def _measure(self):
+        self.rss = max(self.rss, self.process.memory_info().rss)
+        if self.nvml is None:
+            return
+        try:
+            usage = sum(
+                process.usedGpuMemory for handle in self.handles
+                for process in self.nvml.nvmlDeviceGetComputeRunningProcesses(handle)
+                if process.pid == os.getpid() and isinstance(process.usedGpuMemory, int)
+                and 0 <= process.usedGpuMemory < 2**63
+            )
+            self.gpu = max(self.gpu or 0, usage)
+        except self.nvml.NVMLError:
+            pass
+
+    def _sample(self):
+        while not self.stop.is_set():
+            self._measure()
+            self.stop.wait(.1 if self.nvml is not None else .025)
+
+    def __enter__(self):
+        self.worker = threading.Thread(target=self._sample, daemon=True)
+        self.worker.start()
+        return self
+
+    def __exit__(self, *_):
+        self.stop.set()
+        self.worker.join()
+        self._measure()
+        if self.nvml is not None:
+            self.nvml.nvmlShutdown()

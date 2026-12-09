@@ -1,0 +1,316 @@
+import csv
+import gzip
+import hashlib
+import importlib.metadata
+import json
+import os
+import platform
+import random
+import subprocess
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import psutil
+import torch
+from torch.nn import functional as F
+from threadpoolctl import threadpool_limits
+
+from .artifacts import PeakMemory, json_write
+from .boosting import BOOSTERS, boost_input, fit_booster
+from .graph import history_features
+from .metrics import evaluate, ranking, validation_threshold
+from .models import GraphNet, TabularNet, tensor_batch
+
+NEURAL = {"gnn", "logistic", "mlp", "mlp_embeddings"}
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _source_hash():
+    digest = hashlib.sha256()
+    sources = [ROOT / "run.py", ROOT / "pyproject.toml", ROOT / "code/requirements.txt"]
+    for folder, suffix in (("code/fraudgnn", "*.py"), ("configs", "*.yaml")):
+        sources.extend((ROOT / folder).rglob(suffix))
+    for path in sorted(sources):
+        if path.is_file():
+            digest.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes())
+    return digest.hexdigest()
+
+
+SOURCE_HASH = _source_hash()
+
+
+def _environment(device):
+    versions = {}
+    for package in ("numpy", "pandas", "scipy", "scikit-learn", "torch", "torch-geometric",
+                    "lightgbm", "catboost", "xgboost-cpu", "xgboost", "matplotlib", "psutil"):
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    state = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True)
+    cpu = platform.processor()
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text().splitlines():
+            if line.startswith("model name"):
+                cpu = line.partition(":")[2].strip()
+                break
+    return {
+        "commit": commit.stdout.strip() or None, "dirty": bool(state.stdout.strip()), "code_sha256": SOURCE_HASH,
+        "python": platform.python_version(), "platform": platform.platform(), "libraries": versions,
+        "cpu": cpu, "cpu_count": os.cpu_count(),
+        "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+        "ram_bytes": psutil.virtual_memory().total, "torch_threads": torch.get_num_threads(),
+        "cuda_version": torch.version.cuda, "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
+        "gpu_total_bytes": torch.cuda.get_device_properties(0).total_memory if device == "cuda" else None,
+    }
+
+
+def _target_rows(dataset, split, config):
+    options = config["train"] if split == "train" else config["evaluation"]
+    return dataset.rows(split, options.get("max_targets"))
+
+
+def _batches(rows, size):
+    if size < 1:
+        raise ValueError("Batch size must be positive")
+    for start in range(0, len(rows), size):
+        yield rows[start:start+size]
+
+
+def _sync(device):
+    if device == "cuda":
+        torch.cuda.synchronize()
+
+
+def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False):
+    model.eval()
+    device = config["resolved_device"]
+    size = config["train"]["eval_batch_size"]
+    seed = config["seed"]
+    amp = config["train"].get("precision") == "fp16"
+    result, sampling, forward = [], 0.0, 0.0
+    with torch.inference_mode(), torch.autocast(device, dtype=torch.float16, enabled=amp):
+        if warmup:
+            batch, _ = tensor_batch(dataset, graph, config, rows[:size], seed, device, feature_store)
+            model(*batch)
+            del batch
+        _sync(device)
+        start = time.perf_counter()
+        for ids in _batches(rows, size):
+            batch, elapsed = tensor_batch(dataset, graph, config, ids, seed, device, feature_store)
+            sampling += elapsed
+            _sync(device)
+            tick = time.perf_counter()
+            score = model(*batch)
+            _sync(device)
+            forward += time.perf_counter() - tick
+            result.append(score.float().sigmoid().cpu().numpy())
+        scores = np.concatenate(result)
+        total = time.perf_counter() - start
+    return scores, {"total_s": total, "forward_s": forward, "sampling_s": sampling,
+                    "throughput_per_s": len(rows) / total, "batch_size": size}
+
+
+def _infer_boost(model, dataset, history, config, rows):
+    kind = config["model"]["name"]
+    size = max(4096, config["train"]["eval_batch_size"])
+    result, forward = [], 0.0
+
+    def predict(values):
+        options = {"validate_features": False} if kind in {"lightgbm", "history_boost"} else {}
+        return model.predict_proba(values, **options)[:, 1]
+
+    if config["resolved_device"] == "cuda":
+        predict(boost_input(dataset, history, rows[:size], kind))
+        _sync("cuda")
+    start = time.perf_counter()
+    for ids in _batches(rows, size):
+        values = boost_input(dataset, history, ids, kind)
+        tick = time.perf_counter()
+        result.append(predict(values))
+        _sync(config["resolved_device"])
+        forward += time.perf_counter() - tick
+    scores = np.concatenate(result)
+    total = time.perf_counter() - start
+    return scores, {"total_s": total, "forward_s": forward, "sampling_s": 0.0, "throughput_per_s": len(rows)/total, "batch_size": size}
+
+
+def _fit_torch(dataset, graph, config, checkpoint, feature_store):
+    model_config = config["model"]
+    model = GraphNet(dataset, graph, model_config) if model_config["name"] == "gnn" else TabularNet(dataset, model_config)
+    device, train, seed = config["resolved_device"], config["train"], config["seed"]
+    model.to(device)
+    train_rows = _target_rows(dataset, "train", config)
+    val_rows = _target_rows(dataset, "val", config)
+    positives = int(dataset.labels[train_rows].sum())
+    if not 0 < positives < len(train_rows):
+        raise ValueError("Weighted BCE requires both classes in the training split")
+    weight = torch.tensor((len(train_rows)-positives)/positives, device=device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=train["lr"], weight_decay=train["weight_decay"])
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="max", factor=train["scheduler_factor"],
+        patience=train["scheduler_patience"], min_lr=train["min_lr"],
+    )
+    amp = train.get("precision") == "fp16"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
+    rng = np.random.default_rng(seed)
+    history, best, best_epoch, sampling, elapsed = [], -np.inf, None, 0.0, 0.0
+    if train["epochs"] < 1:
+        raise ValueError("Expected at least one training epoch")
+    for epoch in range(1, train["epochs"]+1):
+        model.train()
+        order = rng.permutation(train_rows)
+        start, steps = time.perf_counter(), 0
+        loss_sum = torch.zeros((), device=device)
+        gradient = torch.zeros((), device=device)
+        for rows in _batches(order, train["batch_size"]):
+            batch, took = tensor_batch(dataset, graph, config, rows, seed + epoch * 100003, device, feature_store)
+            sampling += took
+            labels = torch.as_tensor(dataset.labels[rows], dtype=torch.float32, device=device)
+            optimizer.zero_grad(set_to_none=True)
+            with torch.autocast(device, dtype=torch.float16, enabled=amp):
+                logits = model(*batch)
+                loss = F.binary_cross_entropy_with_logits(logits.float(), labels, pos_weight=weight)
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), train["gradient_clip"], error_if_nonfinite=not amp)
+            scaler.step(optimizer)
+            scaler.update()
+            loss_sum += loss.detach() * len(rows)
+            gradient += norm.detach()
+            steps += 1
+        _sync(device)
+        train_s = time.perf_counter() - start
+        elapsed += train_s
+        scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store)
+        scores_by_metric = ranking(dataset.labels[val_rows], scores)
+        selection = scores_by_metric[train["selection_metric"]]
+        history.append({
+            "epoch": epoch, "loss": float(loss_sum) / len(order), "lr": optimizer.param_groups[0]["lr"],
+            "gradient_norm_mean": float(gradient)/steps if torch.isfinite(gradient) else None, "training_s": train_s,
+            "validation": scores_by_metric, "validation_inference": validation_timing,
+        })
+        if selection is None:
+            raise ValueError("Checkpoint selection metric is undefined on validation")
+        if selection > best:
+            best, best_epoch = selection, epoch
+            torch.save({"state_dict": model.state_dict(), "epoch": epoch, "config": config,
+                        "validation_selection": selection}, checkpoint)
+        scheduler.step(selection)
+        print(
+            f"  epoch {epoch}/{train['epochs']} loss={history[-1]['loss']:.5f} "
+            f"validation {train['selection_metric']}={selection:.5f}",
+            flush=True,
+        )
+    best_state = torch.load(checkpoint, map_location=device, weights_only=True)
+    model.load_state_dict(best_state["state_dict"])
+    return model, history, best_epoch, {
+        "training_s": elapsed, "training_sampling_s": sampling, "positive_weight": float(weight),
+        "parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
+    }
+
+
+def _write_predictions(path, dataset, rows, scores):
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["TransactionID", "TransactionDT", "isFraud", "probability"])
+        writer.writerows(zip(dataset.ids[rows], dataset.times[rows], dataset.labels[rows], scores))
+
+
+def run_one(config, dataset, graph, preparation, output):
+    options = dict(config)
+    kind = options["model"]["name"]
+    if kind not in NEURAL | BOOSTERS:
+        raise ValueError(f"Unknown model: {kind}")
+    if options["device"] == "auto":
+        device = "cuda" if torch.cuda.is_available() and kind in NEURAL else "cpu"
+    else:
+        device = options["device"]
+    if device not in {"cpu", "cuda"} or (device == "cuda" and not torch.cuda.is_available()):
+        raise ValueError(f"Unavailable device: {device}")
+    options["resolved_device"] = device
+    precision = options["train"].get("precision", "fp32")
+    cache_features = options["train"].get("cache_features_on_device", False)
+    if precision not in {"fp32", "fp16"} or (precision == "fp16" and (device != "cuda" or kind not in NEURAL)):
+        raise ValueError("fp16 is supported for neural models on CUDA")
+    if cache_features and (device != "cuda" or kind not in NEURAL):
+        raise ValueError("Device feature cache is supported for neural models on CUDA")
+    torch.set_num_threads(options["threads"])
+    torch.use_deterministic_algorithms(options["deterministic"], warn_only=True)
+    if device == "cuda" and options["deterministic"]:
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    seed = options["seed"]
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if device == "cuda":
+        torch.cuda.reset_peak_memory_stats()
+
+    output.mkdir(parents=True, exist_ok=False)
+    json_write(output / "config.json", options)
+    json_write(output / "environment.json", _environment(device))
+    start = time.perf_counter()
+    memory = PeakMemory(gpu=device == "cuda")
+    with memory, threadpool_limits(limits=options["threads"]):
+        history_matrix = None
+        aggregate_s = 0.0
+        if kind == "history_boost":
+            tick = time.perf_counter()
+            history_matrix = history_features(dataset, graph)
+            aggregate_s = time.perf_counter() - tick
+        feature_upload_s = 0.0
+        if kind in NEURAL:
+            feature_store = None
+            if cache_features:
+                tick = time.perf_counter()
+                feature_store = tuple(
+                    torch.from_numpy(np.array(values, order="C", copy=True)).to(device)
+                    for values in (dataset.numeric, dataset.category)
+                )
+                _sync(device)
+                feature_upload_s = time.perf_counter() - tick
+            model, history, best_epoch, performance = _fit_torch(dataset, graph, options, output / "model.pt", feature_store)
+
+            def infer(rows):
+                return _infer_torch(model, dataset, graph, options, rows, feature_store, warmup=True)
+        else:
+            model, history, performance = fit_booster(dataset, history_matrix, options, output / "model.pkl")
+            best_epoch = None
+
+            def infer(rows):
+                return _infer_boost(model, dataset, history_matrix, options, rows)
+
+        json_write(output / "history.json", history)
+        splits = {}
+        threshold = 0.5
+        for split in (("val", "test") if options["evaluation"]["test"] else ("val",)):
+            rows = _target_rows(dataset, split, options)
+            scores, timing = infer(rows)
+            if split == "val":
+                threshold = validation_threshold(dataset.labels[rows], scores)
+            splits[split] = {
+                "targets": len(rows),
+                "quality": evaluate(dataset.labels[rows], scores, threshold, options["evaluation"]["top_k"]),
+                "inference": timing,
+            }
+            _write_predictions(output / f"{split}_predictions.csv.gz", dataset, rows, scores)
+    summary = {
+        "name": options.get("name", kind), "dataset": options["data"]["name"], "protocol": options["protocol"],
+        "seed": seed, "device": device, "best_epoch": best_epoch, "splits": splits,
+        "data_sha256": dataset.manifest["sha256"],
+        "training_targets": len(_target_rows(dataset, "train", options)),
+        "performance": {**preparation, **performance, "historical_features_s": aggregate_s,
+                        "elapsed_s": time.perf_counter() - start, "peak_run_rss_bytes": memory.rss,
+                        "features_to_device_s": feature_upload_s,
+                        "peak_rss_bytes": max(memory.rss, preparation.get("peak_preprocessing_rss_bytes") or 0,
+                                              preparation.get("peak_graph_rss_bytes") or 0),
+                        "peak_gpu_process_bytes": memory.gpu,
+                        "peak_torch_gpu_bytes": torch.cuda.max_memory_allocated() if device == "cuda" and kind in NEURAL else None},
+        "completed_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    json_write(output / "summary.json", summary)
+    return summary

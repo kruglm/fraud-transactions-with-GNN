@@ -1,0 +1,8 @@
+extends: ../colab_t4.yaml
+data:
+  name: synthetic
+  path: data/raw/t4-check
+train:
+  epochs: 1
+evaluation:
+  top_k: [50, 100]

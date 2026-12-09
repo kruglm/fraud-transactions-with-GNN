@@ -1,0 +1,5 @@
+base: ../base.yaml
+study: protocol_ablation
+grid:
+  protocol: [coursework, temporal]
+  model.operator: [sage, gin]

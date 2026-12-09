@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraud-gnn-research"
+version = "0.1.0"
+description = "Reproducible IEEE-CIS fraud detection experiments"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+download = ["kaggle>=1.7,<3"]
+gpu-metrics = ["nvidia-ml-py>=12"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["code/requirements.txt"]}
+
+[tool.setuptools.packages.find]
+where = ["code"]

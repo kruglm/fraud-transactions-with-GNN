@@ -1,0 +1,14 @@
+extends: base.yaml
+device: cuda
+threads: 2
+model:
+  hidden: 64
+  sampling:
+    fanout: [8, 8]
+train:
+  batch_size: 128
+  eval_batch_size: 256
+  precision: fp32
+  cache_features_on_device: true
+evaluation:
+  test: false
