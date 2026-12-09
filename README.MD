@@ -62,9 +62,20 @@ python scripts/report.py --runs results/runs --out artifacts/report
 
 Для каждой конфигурации создаётся отдельный каталог с настройками, версиями библиотек, историей, итоговыми метриками, checkpoint и CSV предсказаний. В `summary.json` указываются источник данных, времена, пиковая память и лучшая эпоха. Дополнительную информацию сохраняют `config.json` и `environment.json`. Скрипт отчётности объединяет источники, группирует повторы, вычисляет отклонения от исторической таблицы и строит диаграмму Парето из завершённых запусков сетки эффективности.
 
+## Исследование гибридов GBDT–GNN
+
+```bash
+python scripts/run_hybrids.py --config configs/experiments/hybrid_smoke.yaml --output artifacts/hybrid-smoke
+python scripts/run_hybrids.py --config configs/experiments/hybrid_t4.yaml --output results/runs/hybrid
+python scripts/research_report.py --runs results/runs --out artifacts/research
+```
+
+Первая команда выполняет синтетическую проверку. Вторую запускают в Colab с IEEE-CIS. Она сохраняет разбиение A/B, конфигурацию, артефакты каждого метода и фиксирует тестовые финалисты по validation. Построение таблиц и рисунков использует сохранённые результаты. [Экспериментальный отчёт](docs/experimental_report.md)
+
 ## Материалы
 
 - [Состояние проекта и результаты](AGENT_HANDOFF.md)
+- [Обзор литературы](LINKREVIEW.md)
 - [Анализ исходной курсовой](docs/coursework_analysis.md)
 - [Протоколы и определения метрик](docs/protocol.md)
 - [Журнал исследования](docs/research_log.md)

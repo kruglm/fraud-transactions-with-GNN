@@ -1,0 +1,6 @@
+base: research_full.yaml
+study: research_full
+runs:
+  - name: homo_sage
+  - model: {name: mlp}
+  - model: {name: mlp_embeddings}

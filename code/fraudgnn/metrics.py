@@ -52,3 +52,44 @@ def evaluate(labels, scores, threshold, top_k):
             "evaluated": count, "precision": tp/count, "recall": tp/max(1, int(labels.sum())),
         }
     return result
+
+
+def precision_operating_points(labels, scores, targets):
+    """Select the highest-recall feasible cutoff using validation labels only."""
+    p, r, thresholds = precision_recall_curve(labels, scores)
+    points = {}
+    for target in targets:
+        if not 0 < target <= 1:
+            raise ValueError("Target precision must be in (0, 1]")
+        feasible = np.flatnonzero((p[:-1] >= target) & (r[:-1] > 0))
+        best = feasible[np.argmax(r[feasible])] if len(feasible) else None
+        points[str(target)] = float(thresholds[best]) if best is not None else None
+    return points
+
+
+def evaluate_operating_points(labels, scores, points):
+    return {
+        target: _at_threshold(labels, scores, threshold) if threshold is not None
+        else {"threshold": None, "precision": None, "recall": 0.0, "f1": 0.0, "accuracy": None}
+        for target, threshold in points.items()
+    }
+
+
+def paired_block_bootstrap(labels, lhs, rhs, times, block_seconds=86400, repeats=200, seed=42):
+    """Percentile interval for AP difference, resampling whole time blocks."""
+    if block_seconds <= 0 or repeats < 1:
+        raise ValueError("Bootstrap block duration and repeats must be positive")
+    key = np.floor((times-times.min())/block_seconds)
+    edges = np.r_[0, np.flatnonzero(np.diff(key))+1, len(times)]
+    blocks = [np.arange(a, b) for a, b in zip(edges, edges[1:])]
+    rng = np.random.default_rng(seed)
+    estimates = []
+    for _ in range(repeats):
+        ids = np.concatenate([blocks[i] for i in rng.integers(len(blocks), size=len(blocks))])
+        if labels[ids].any():
+            estimates.append(average_precision_score(labels[ids], lhs[ids]) - average_precision_score(labels[ids], rhs[ids]))
+    return {
+        "ap_delta": float(average_precision_score(labels, lhs)-average_precision_score(labels, rhs)),
+        "interval_95": np.quantile(estimates, [.025, .975]).tolist() if len(blocks) > 1 and estimates else None,
+        "blocks": len(blocks), "block_seconds": block_seconds, "replicates": len(estimates),
+    }

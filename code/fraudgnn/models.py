@@ -18,6 +18,7 @@ class TransactionEncoder(nn.Module):
         sizes = [len(v) + 1 for v in dataset.manifest["category_maps"].values()]
         self.register_buffer("offsets", torch.tensor(np.cumsum([0, *sizes[:-1]])[:len(sizes)], dtype=torch.long))
         self.embedding_dim = embedding_dim
+        self.has_categories = bool(sizes)
         num_width = dataset.numeric.shape[1]
         table_rows = sum(sizes) + 1
         self.categorical = nn.Embedding(table_rows, embedding_dim or width, padding_idx=0)
@@ -31,6 +32,8 @@ class TransactionEncoder(nn.Module):
                 self.categorical.weight[0].zero_()
 
     def forward(self, numeric, category):
+        if not self.has_categories:
+            return self.linear(numeric)
         code = torch.where(category > 0, category + self.offsets, 0)
         if self.embedding_dim:
             return self.linear(torch.cat((numeric, self.categorical(code).flatten(1)), dim=1))
@@ -51,8 +54,15 @@ class TabularNet(nn.Module):
             nn.ReLU(), nn.Dropout(config["dropout"]), nn.Linear(width, 1),
         )
 
-    def forward(self, numeric, category):
-        return self.head(self.encoder(numeric, category)).squeeze(-1)
+    def forward(self, numeric, category, representation=None):
+        features = self.encoder(numeric, category)
+        if representation is None:
+            return self.head(features).squeeze(-1)
+        if isinstance(self.head, nn.Identity):
+            return features.squeeze(-1), features
+        for layer in list(self.head)[:-1]:
+            features = layer(features)
+        return self.head[-1](features).squeeze(-1), features
 
 
 class RelationMessages(nn.Module):
@@ -173,7 +183,7 @@ class GraphNet(nn.Module):
         self.convs = nn.ModuleList(GraphLayer(config, len(graph.relations)) for _ in range(config["layers"]))
         self.head = nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Dropout(self.dropout), nn.Linear(width, 1))
 
-    def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots):
+    def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots, representation=None):
         transaction = self.encoder(numeric, categories)[trx_inverse]
         features = transaction.new_zeros((len(embedding_ids), self.width))
         features[by_type[0]] = transaction
@@ -181,9 +191,17 @@ class GraphNet(nn.Module):
             if nodes.numel():
                 codes = embedding_ids[nodes] if self.use_embeddings else torch.zeros_like(nodes)
                 features[nodes] = table(codes).to(features.dtype)
-        for conv in self.convs:
+        selected = features[roots] if representation == 0 else None
+        for layer, conv in enumerate(self.convs, 1):
             features = F.dropout(F.relu(conv(features, by_type, edges)), self.dropout, self.training)
-        return self.head(features[roots]).squeeze(-1)
+            if representation == layer:
+                selected = features[roots]
+        logits = self.head(features[roots]).squeeze(-1)
+        if representation is not None:
+            if selected is None:
+                raise ValueError(f"No representation at graph layer {representation}")
+            return logits, selected
+        return logits
 
 
 def tensor_batch(dataset, graph, config, rows, seed, device, feature_store=None):

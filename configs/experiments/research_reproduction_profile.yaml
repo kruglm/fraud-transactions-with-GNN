@@ -1,0 +1,14 @@
+extends: ../coursework.yaml
+device: auto
+threads: 2
+model:
+  hidden: 64
+  sampling: {fanout: [8, 8]}
+train:
+  epochs: 2
+  batch_size: 256
+  eval_batch_size: 512
+  max_targets: 32768
+evaluation:
+  max_targets: 16384
+  test: false

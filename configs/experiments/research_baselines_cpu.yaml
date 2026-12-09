@@ -1,0 +1,15 @@
+base: research_full.yaml
+study: research_full
+runs:
+  - device: cpu
+    train: {cache_features_on_device: false}
+    model: {name: lightgbm, params: {n_estimators: 250}}
+  - device: cpu
+    train: {cache_features_on_device: false}
+    model: {name: history_boost, params: {n_estimators: 250}}
+  - device: cpu
+    train: {cache_features_on_device: false}
+    model: {name: xgboost, params: {n_estimators: 200}}
+  - device: cpu
+    train: {cache_features_on_device: false}
+    model: {name: catboost, params: {iterations: 220}}

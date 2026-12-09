@@ -1,0 +1,27 @@
+extends: hybrid_t4.yaml
+device: cpu
+threads: 1
+data:
+  name: synthetic
+  path: data/raw/synthetic
+train:
+  cache_features_on_device: false
+  epochs: 1
+  batch_size: 48
+  eval_batch_size: 64
+  max_targets: null
+model:
+  hidden: 8
+  sampling: {fanout: [3, 3]}
+evaluation:
+  max_targets: null
+  top_k: [5, 10]
+  bootstrap_repeats: 10
+hybrid:
+  tree:
+    n_estimators: 10
+    num_leaves: 7
+    min_child_samples: 3
+  leaf_trees: 4
+  cycle_trees: 3
+  budgets: [0, 0.2, 1]

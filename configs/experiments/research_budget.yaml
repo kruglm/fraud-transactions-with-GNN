@@ -1,0 +1,8 @@
+base: research_budget_profile.yaml
+study: matched_label_budget
+runs:
+  - name: budget_homo_sage
+  - name: budget_lightgbm
+    device: cpu
+    train: {cache_features_on_device: false}
+    model: {name: lightgbm, params: {n_estimators: 160}}

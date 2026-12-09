@@ -1,0 +1,14 @@
+base: research_scaling_profile.yaml
+study: temporal_ablation
+runs:
+  - name: default_homo
+  - name: no_messages
+    model: {sampling: {fanout: [0, 0]}}
+  - name: no_node_embeddings
+    model: {embeddings: false}
+  - name: shared_missing_category
+    graph: {missing: node}
+  - name: typed_hetero
+    model: {mode: hetero}
+  - name: typed_relational
+    model: {mode: relational}
