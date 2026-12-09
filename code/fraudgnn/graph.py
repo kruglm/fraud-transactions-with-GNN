@@ -23,7 +23,8 @@ class TransactionGraph:
         self.n = len(dataset.ids)
         self.relations = relations(config)
         self.cutoffs = np.searchsorted(dataset.times, dataset.times, side="left")
-        self.fit_end = self.n if config["data"]["preprocessing"]["fit_scope"] == "all" else dataset.train_end
+        fit_end = self.n if config["data"]["preprocessing"]["fit_scope"] == "all" else dataset.train_end
+        self.fit_end = getattr(dataset, "manifest", {}).get("fit_end", fit_end)
         self.nodes = np.full(dataset.entities.shape, -1, dtype=np.int32)
         self.offsets = [self.n]
         self.embedding_sizes = []

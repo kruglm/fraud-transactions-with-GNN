@@ -1,0 +1,36 @@
+extends: ../colab_t4.yaml
+device: cuda
+threads: 2
+data:
+  preprocessing:
+    fit_train_fraction: 0.6
+train:
+  epochs: 2
+  batch_size: 256
+  eval_batch_size: 512
+  max_targets: 32768
+evaluation:
+  test: true
+  max_targets: 16384
+  top_k: [100, 500, 1000]
+  target_precision: [0.8, 0.9]
+  test_groups: [upstream_control, tabular, neural, ensemble, hybrid, alternating]
+  bootstrap_repeats: 200
+hybrid:
+  tree:
+    n_estimators: 160
+    num_leaves: 31
+    learning_rate: 0.06
+    subsample: 0.9
+    colsample_bytree: 0.85
+  alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  leaf_trees: 24
+  embedding_layers: [2]
+  reverse_variants: [embeddings_only, raw_embeddings, raw_gnn_score, raw_embeddings_score, history_embeddings]
+  forward_variants: [gnn_score_only, gnn_raw_score, mlp_raw_score, gnn_leaves, mlp_leaves, residual_graph_only, residual_gnn, residual_with_score, residual_mlp, residual_compact]
+  cycles: 2
+  cycle_trees: 10
+  cycle_step: 0.6
+  cascade: true
+  budgets: [0.0, 0.05, 0.1, 0.2, 0.4, 0.6, 1.0]
+  routes: [uncertainty, history, combined, random]

@@ -86,13 +86,31 @@ def _sync(device):
         torch.cuda.synchronize()
 
 
-def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False):
+def stage_features(dataset, config):
+    if not config["train"].get("cache_features_on_device", False):
+        return None, 0.0
+    start = time.perf_counter()
+    device = config["resolved_device"]
+    store = tuple(torch.from_numpy(np.array(values, order="C", copy=True)).to(device)
+                  for values in (dataset.numeric, dataset.category))
+    _sync(device)
+    return store, time.perf_counter() - start
+
+
+def add_logit_offset(score, dataset, rows):
+    if dataset.logit_offset is None:
+        return score
+    offset = torch.as_tensor(dataset.logit_offset[rows], dtype=torch.float32, device=score.device)
+    return score.float() + offset
+
+
+def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False, representation=None):
     model.eval()
     device = config["resolved_device"]
     size = config["train"]["eval_batch_size"]
     seed = config["seed"]
     amp = config["train"].get("precision") == "fp16"
-    result, sampling, forward = [], 0.0, 0.0
+    result, representations, sampling, forward = [], [], 0.0, 0.0
     with torch.inference_mode(), torch.autocast(device, dtype=torch.float16, enabled=amp):
         if warmup:
             batch, _ = tensor_batch(dataset, graph, config, rows[:size], seed, device, feature_store)
@@ -105,12 +123,20 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
             sampling += elapsed
             _sync(device)
             tick = time.perf_counter()
-            score = model(*batch)
+            if representation is None:
+                score = model(*batch)
+            else:
+                score, hidden = model(*batch, representation=representation)
+            score = add_logit_offset(score, dataset, ids)
             _sync(device)
             forward += time.perf_counter() - tick
             result.append(score.float().sigmoid().cpu().numpy())
+            if representation is not None:
+                representations.append(hidden.float().cpu().numpy())
         scores = np.concatenate(result)
         total = time.perf_counter() - start
+    if representation is not None:
+        scores = np.column_stack((scores, np.concatenate(representations)))
     return scores, {"total_s": total, "forward_s": forward, "sampling_s": sampling,
                     "throughput_per_s": len(rows) / total, "batch_size": size}
 
@@ -139,13 +165,14 @@ def _infer_boost(model, dataset, history, config, rows):
     return scores, {"total_s": total, "forward_s": forward, "sampling_s": 0.0, "throughput_per_s": len(rows)/total, "batch_size": size}
 
 
-def _fit_torch(dataset, graph, config, checkpoint, feature_store):
+def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None):
     model_config = config["model"]
-    model = GraphNet(dataset, graph, model_config) if model_config["name"] == "gnn" else TabularNet(dataset, model_config)
+    if model is None:
+        model = GraphNet(dataset, graph, model_config) if model_config["name"] == "gnn" else TabularNet(dataset, model_config)
     device, train, seed = config["resolved_device"], config["train"], config["seed"]
     model.to(device)
     train_rows = _target_rows(dataset, "train", config)
-    val_rows = _target_rows(dataset, "val", config)
+    val_rows = None if train.get("fixed_epochs", False) else _target_rows(dataset, "val", config)
     positives = int(dataset.labels[train_rows].sum())
     if not 0 < positives < len(train_rows):
         raise ValueError("Weighted BCE requires both classes in the training split")
@@ -173,7 +200,7 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store):
             labels = torch.as_tensor(dataset.labels[rows], dtype=torch.float32, device=device)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device, dtype=torch.float16, enabled=amp):
-                logits = model(*batch)
+                logits = add_logit_offset(model(*batch), dataset, rows)
                 loss = F.binary_cross_entropy_with_logits(logits.float(), labels, pos_weight=weight)
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
@@ -186,26 +213,28 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store):
         _sync(device)
         train_s = time.perf_counter() - start
         elapsed += train_s
-        scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store)
-        scores_by_metric = ranking(dataset.labels[val_rows], scores)
-        selection = scores_by_metric[train["selection_metric"]]
+        validation_timing, scores_by_metric, selection = None, None, None
+        if val_rows is not None:
+            scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store)
+            scores_by_metric = ranking(dataset.labels[val_rows], scores)
+            selection = scores_by_metric[train["selection_metric"]]
+            if selection is None:
+                raise ValueError("Checkpoint selection metric is undefined on validation")
+        loss = float(loss_sum) / len(order)
         history.append({
-            "epoch": epoch, "loss": float(loss_sum) / len(order), "lr": optimizer.param_groups[0]["lr"],
+            "epoch": epoch, "loss": loss, "lr": optimizer.param_groups[0]["lr"],
             "gradient_norm_mean": float(gradient)/steps if torch.isfinite(gradient) else None, "training_s": train_s,
             "validation": scores_by_metric, "validation_inference": validation_timing,
         })
-        if selection is None:
-            raise ValueError("Checkpoint selection metric is undefined on validation")
-        if selection > best:
-            best, best_epoch = selection, epoch
+        if selection is None or selection > best:
+            best_epoch = epoch
+            best = selection
             torch.save({"state_dict": model.state_dict(), "epoch": epoch, "config": config,
                         "validation_selection": selection}, checkpoint)
-        scheduler.step(selection)
-        print(
-            f"  epoch {epoch}/{train['epochs']} loss={history[-1]['loss']:.5f} "
-            f"validation {train['selection_metric']}={selection:.5f}",
-            flush=True,
-        )
+        if selection is not None:
+            scheduler.step(selection)
+        detail = f" validation {train['selection_metric']}={selection:.5f}" if selection is not None else ""
+        print(f"  epoch {epoch}/{train['epochs']} loss={loss:.5f}{detail}", flush=True)
     best_state = torch.load(checkpoint, map_location=device, weights_only=True)
     model.load_state_dict(best_state["state_dict"])
     return model, history, best_epoch, {
@@ -264,15 +293,7 @@ def run_one(config, dataset, graph, preparation, output):
             aggregate_s = time.perf_counter() - tick
         feature_upload_s = 0.0
         if kind in NEURAL:
-            feature_store = None
-            if cache_features:
-                tick = time.perf_counter()
-                feature_store = tuple(
-                    torch.from_numpy(np.array(values, order="C", copy=True)).to(device)
-                    for values in (dataset.numeric, dataset.category)
-                )
-                _sync(device)
-                feature_upload_s = time.perf_counter() - tick
+            feature_store, feature_upload_s = stage_features(dataset, options)
             model, history, best_epoch, performance = _fit_torch(dataset, graph, options, output / "model.pt", feature_store)
 
             def infer(rows):

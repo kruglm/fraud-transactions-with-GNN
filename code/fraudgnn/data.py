@@ -26,9 +26,9 @@ CATEGORY_COLUMNS = set(COURSEWORK_RELATIONS) | {
     "id_36", "id_37", "id_38",
 } | {f"M{i}" for i in range(1, 10)}
 NUMERICAL_PATTERN = re.compile(r"(?:[VCD]|dist|id_)\d+$")
-ARRAYS = ("ids", "times", "labels", "numeric", "category", "entities", "amount")
+ARRAYS = ("ids", "times", "labels", "numeric", "category", "entities", "amount", "missing_count")
 SPLITS = ("train", "val", "test")
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 @dataclass
@@ -41,6 +41,8 @@ class Prepared:
     category: np.ndarray
     entities: np.ndarray
     amount: np.ndarray
+    missing_count: np.ndarray | None = None
+    logit_offset: np.ndarray | None = None
 
     def rows(self, split, limit=None):
         start, stop = self.manifest["splits"][split]
@@ -55,6 +57,17 @@ class Prepared:
     @property
     def train_end(self):
         return self.manifest["splits"]["train"][1]
+
+
+def prefix_boundary(times, end, fraction):
+    if not 0 < fraction <= 1:
+        raise ValueError("A training prefix fraction must be in (0, 1]")
+    if fraction == 1:
+        return end
+    cut = int(np.searchsorted(times[:end], times[int(end*fraction)], side="left"))
+    if cut <= 0 or cut >= end:
+        raise ValueError("Training prefix and its chronological holdout must both be nonempty")
+    return cut
 
 
 def split_bounds(times, fractions=(0.6, 0.2, 0.2), keep_ties=True):
@@ -187,7 +200,10 @@ def _prepare_files(paths, target, options, identity, rels):
     amount = tx["TransactionAmt"].to_numpy(dtype=np.float32)[order]
     identity_rows = pd.Index(identity_table["TransactionID"]).get_indexer(ids)
     splits = split_bounds(times, options["split"]["fractions"], options["split"]["keep_time_ties"])
-    fit_end = splits["train"][1] if prep["fit_scope"] == "train" else len(ids)
+    fraction = prep.get("fit_train_fraction", 1.0)
+    if prep["fit_scope"] == "all" and fraction != 1.0:
+        raise ValueError("A training prefix requires fit_scope=train")
+    fit_end = prefix_boundary(times, splits["train"][1], fraction) if prep["fit_scope"] == "train" else len(ids)
 
     source = {name: tx for name in tx if name not in METADATA}
     source.update({name: identity_table for name in identity_table if name not in METADATA})
@@ -218,12 +234,14 @@ def _prepare_files(paths, target, options, identity, rels):
     matrix = np.lib.format.open_memmap(
         target / "numeric.npy", mode="w+", dtype=np.float32, fortran_order=True, shape=(len(ids), len(numeric_names)),
     )
+    missing_counts = np.zeros(len(ids), dtype=np.int16)
     numeric_stats = {}
     for index, name in enumerate(numerical):
         values = times.astype(np.float32) if name == "TransactionDT" else pd.to_numeric(
             get_column(name), errors="coerce",
         ).to_numpy(dtype=np.float32, na_value=np.nan, copy=True)
         missing = ~np.isfinite(values)
+        missing_counts += missing
         observed = values[:fit_end][~missing[:fit_end]]
         fill = float(np.median(observed)) if method == "median" and len(observed) else 0.0
         values[missing] = fill
@@ -258,6 +276,7 @@ def _prepare_files(paths, target, options, identity, rels):
         vocab_size = int(codes[:fit_end].max(initial=-1)) + 1
         train_vocab_size = int(codes[:splits["train"][1]].max(initial=-1)) + 1
         missing = codes == -1
+        missing_counts += missing
         oov = codes >= vocab_size
         category_matrix[:, len(category_stats)] = np.where(missing, 1, np.where(oov, 0, codes + 2))
         category_maps[name] = vocabulary[:vocab_size].tolist()
@@ -285,10 +304,10 @@ def _prepare_files(paths, target, options, identity, rels):
             entities[:, index] = -1
             entities[valid, index] = pd.factorize(composite, sort=False)[0]
 
-    for name, array in (("ids", ids), ("times", times), ("labels", labels), ("entities", entities), ("amount", amount)):
+    for name, array in (("ids", ids), ("times", times), ("labels", labels), ("entities", entities), ("amount", amount), ("missing_count", missing_counts)):
         np.save(target / f"{name}.npy", array, allow_pickle=False)
     manifest = {
-        **identity, "splits": splits, "numeric_names": numeric_names, "categorical_names": categorical,
+        **identity, "splits": splits, "fit_end": fit_end, "numeric_names": numeric_names, "categorical_names": categorical,
         "numeric_stats": numeric_stats, "category_stats": category_stats, "category_maps": category_maps,
         "source_features": len(source), "identity_rows": len(identity_table),
         "transactions_with_identity": int((identity_rows >= 0).sum()),

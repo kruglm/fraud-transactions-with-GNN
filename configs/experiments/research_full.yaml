@@ -1,0 +1,7 @@
+extends: ../colab_t4.yaml
+train:
+  epochs: 3
+  batch_size: 256
+  eval_batch_size: 512
+evaluation:
+  test: false
