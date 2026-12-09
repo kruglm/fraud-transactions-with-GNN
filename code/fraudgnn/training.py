@@ -122,6 +122,8 @@ def stage_features(dataset, config):
 
 
 def add_logit_offset(score, dataset, rows):
+    if dataset.residual_clip is not None:
+        score = score.clamp(-dataset.residual_clip, dataset.residual_clip)
     if dataset.logit_offset is None:
         return score
     offset = torch.as_tensor(dataset.logit_offset[rows], dtype=torch.float32, device=score.device)
@@ -205,7 +207,10 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
     positives = int(dataset.labels[train_rows].sum())
     if not 0 < positives < len(train_rows):
         raise ValueError("Weighted BCE requires both classes in the training split")
-    weight = torch.tensor((len(train_rows)-positives)/positives, device=device)
+    power = train.get("positive_weight_power", 1.0)
+    if not 0 <= power <= 1:
+        raise ValueError("Positive-class weight power must be in [0, 1]")
+    weight = torch.tensor(((len(train_rows)-positives)/positives)**power, device=device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=train["lr"], weight_decay=train["weight_decay"])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode="max", factor=train["scheduler_factor"],

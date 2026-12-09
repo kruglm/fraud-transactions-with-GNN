@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -15,7 +16,8 @@ from fraudgnn.config import load_config, merge
 from fraudgnn.data import FILES
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.metrics import paired_block_bootstrap
-from fraudgnn.models import GraphNet, tensor_batch
+from fraudgnn.models import GraphNet, RelationMessages, tensor_batch
+from fraudgnn.relation_study import prefix_risks
 from fraudgnn.synthetic import generate
 
 
@@ -121,6 +123,29 @@ class TwoStagePreprocessingTests(unittest.TestCase):
         result = paired_block_bootstrap(labels, lhs, rhs, times, repeats=100)
         np.testing.assert_allclose(result["interval_95"], np.quantile(expected, [.025, .975]))
         self.assertEqual(result["replicates"], len(expected))
+
+    def test_prefix_risk_models_never_score_their_own_training_rows(self):
+        self.config["hybrid"]["risk_prefix_fractions"] = [.25, .5, .75]
+        study = self.study()
+        prefix_risks(study, len(study.dataset.ids))
+        metadata = json.loads((self.output/"risk_audit.json").read_text())
+        self.assertEqual(len(metadata["models"]), 4)
+        with np.load(self.output/"prefix_risks.npz") as archive:
+            for entry in metadata["models"]:
+                self.assertLess(entry["train_last_time"], entry["score_start_time"])
+                scored = archive["ids"][archive["score_model"] == entry["model"]]
+                labels = archive[f"model_{entry['model']}"]
+                self.assertFalse(np.intersect1d(scored, labels).size)
+                self.assertTrue(np.isin(labels, study.dataset.ids[study.a_rows]).all())
+
+    def test_neutral_risk_weights_match_unweighted_mean(self):
+        layer = RelationMessages("sage", 2, 1, "mean")
+        x = torch.tensor([[2., 1.], [3., 2.], [4., 1.]])
+        e = torch.tensor([[0, 1, 0], [1, 2, 2]])
+        original_nodes, original = layer(x, e)
+        weighted_nodes, weighted = layer(x, e, torch.ones(e.shape[1]))
+        torch.testing.assert_close(original_nodes, weighted_nodes)
+        torch.testing.assert_close(original, weighted)
 
 
 if __name__ == "__main__":

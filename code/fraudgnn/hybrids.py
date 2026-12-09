@@ -16,7 +16,7 @@ from .boosting import boost_input
 from .config import merge
 from .data import prepare
 from .graph import TransactionGraph, history_features
-from .metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
+from .metrics import calibration_errors, evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
 from .training import _batches, _fit_torch, _infer_torch, _target_rows, _write_predictions, stage_features
 
 
@@ -248,6 +248,13 @@ class HybridStudy:
     def run(self):
         ds = self.dataset
         cfg = self.config
+        if cfg["hybrid"].get("relation_study", False):
+            from .relation_study import run_relation_study
+
+            run_relation_study(self)
+            if cfg["evaluation"]["test"]:
+                self.finalize()
+            return self.results
         history, history_s = _timed(history_features, ds, self.graph)
         if cfg["hybrid"].get("exact_budget", False):
             self.matched_controls(history, history_s)
@@ -452,22 +459,36 @@ class HybridStudy:
             cost["total_train_s"] += upstream["total_train_s"]+extraction
             self.register(name, "hybrid", self.neural_predictor(model, variant, build), cost)
         if cfg["hybrid"]["cycles"]:
-            self.alternate(extra[:, 0], stop, upstream)
+            self.alternate(extra[:, 0], stop, upstream, extraction)
 
-    def alternate(self, initial, stop, upstream):
+    def alternate(self, initial, stop, upstream, snapshot_s=0.0):
         cfg, ds = self.config, self.dataset
         updated = initial.copy()
         model = None
         trees, cycles = [], []
+        bound = cfg["hybrid"].get("cycle_clip")
+        if bound is not None and bound <= 0:
+            raise ValueError("Cycle clipping amplitude must be positive")
+
+        def replay_phase(network, net_cfg):
+            predictor = self.neural_predictor(network, net_cfg, lambda: replace(
+                ds, logit_offset=updated, residual_clip=bound,
+            ))
+            scores, _ = predictor(self.val)
+            return {**ranking(self.labels, scores), **calibration_errors(self.labels, scores)}
+
+        base = expit(updated[self.val])
+        baseline = {**ranking(self.labels, base), **calibration_errors(self.labels, base)}
         for cycle in range(cfg["hybrid"]["cycles"]):
-            view = replace(self.b, logit_offset=updated)
+            view = replace(self.b, logit_offset=updated, residual_clip=bound)
             model, variant, profile = self.fit_neural(
                 f"alternate_cycle_{cycle+1}", view, model=model, fixed=True, epochs=1,
             )
-            neural = self.neural_predictor(model, variant, lambda: ds)
+            neural = self.neural_predictor(model, variant, lambda: replace(ds, residual_clip=bound))
             (b_score, _), neural_s = _timed(neural, self.b_rows)
             y = ds.labels[self.b_rows]
             target = anti_gradient(y, updated[self.b_rows] + logits(b_score), profile["positive_weight"])
+            after_gnn = replay_phase(model, variant)
             x, input_s = _timed(self.raw, self.b_rows)
             tree, tree_s = _timed(
                 _fit_lightgbm, x, target, cfg, _categorical_indices(ds),
@@ -477,19 +498,27 @@ class HybridStudy:
             tick = time.perf_counter()
             for ids in _batches(np.arange(self.cut, stop), 8192):
                 updated[ids] += cfg["hybrid"]["cycle_step"]*tree.predict(self.raw(ids), num_threads=self.threads)
+                if bound is not None:
+                    updated[ids] = initial[ids] + np.clip(updated[ids]-initial[ids], -bound, bound)
+            update_s = time.perf_counter()-tick
+            diagnostics = {str(label): np.quantile(np.abs(target[y == label]), [.5, .95, .99, 1.]).tolist()
+                           for label in (0, 1)}
             cycles.append({"cycle": cycle+1, **profile, "b_graph_forward_s": neural_s, "tree_input_s": input_s,
-                           "tree_train_s": tree_s, "update_snapshot_s": time.perf_counter()-tick,
+                           "tree_train_s": tree_s, "update_snapshot_s": update_s,
+                           "antigradient_abs_quantiles_50_95_99_100": diagnostics,
+                           "validation_after_gnn": after_gnn, "validation_after_tree": replay_phase(model, variant),
                            "mean_abs_antigradient": float(np.abs(target).mean())})
         joblib.dump(trees, self.output/"alternate_residual_trees.pkl")
         json_write(self.output/"alternate_cycles.json", cycles)
-        total = upstream["total_train_s"] + sum(
+        json_write(self.output/"alternating_validation_base.json", baseline)
+        total = upstream["total_train_s"] + snapshot_s + sum(
             c["total_train_s"] + c["tree_train_s"] + c["tree_input_s"] + c["update_snapshot_s"] + c["b_graph_forward_s"]
             for c in cycles
         )
         self.register("alternating_residual", "alternating",
-                      self.neural_predictor(model, variant, lambda: replace(ds, logit_offset=updated)),
+                      self.neural_predictor(model, variant, lambda: replace(ds, logit_offset=updated, residual_clip=bound)),
                       {"total_train_s": total, "cycles": len(cycles), "trees_added": sum(t.num_trees() for t in trees),
-                       "online_tree_cost_included": False})
+                       "snapshot_features_s": snapshot_s, "online_tree_cost_included": False})
 
     def finalize(self):
         evaluation = self.config["evaluation"]

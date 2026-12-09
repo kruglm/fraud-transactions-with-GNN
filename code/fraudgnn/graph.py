@@ -31,8 +31,14 @@ class TransactionGraph:
         self.postings = []
         self.starts = []
         self.keys = []
-        for relation, (_, _, missing) in enumerate(self.relations):
+        excluded = set(config["graph"].get("excluded_relations", []))
+        if excluded.difference(name for name, _, _ in self.relations):
+            raise ValueError(f"Unknown excluded graph relations: {excluded}")
+        for relation, (name, _, missing) in enumerate(self.relations):
             codes = np.array(dataset.entities[:, relation], copy=True)
+            if name in excluded:
+                codes.fill(-1)
+                missing = "drop"
             count = int(codes.max(initial=-1)) + 1
             if missing == "node" and np.any(codes < 0):
                 codes += 1

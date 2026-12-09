@@ -44,6 +44,9 @@ class Prepared:
     amount: np.ndarray
     missing_count: np.ndarray | None = None
     logit_offset: np.ndarray | None = None
+    relation_context: np.ndarray | None = None
+    edge_risk: np.ndarray | None = None
+    residual_clip: float | None = None
 
     def rows(self, split, limit=None):
         start, stop = self.manifest["splits"][split]
