@@ -17,7 +17,7 @@ from fraudgnn.config import load_config, merge
 from fraudgnn.data import FILES
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
-from fraudgnn.training import _target_rows, run_environment, write_run_metadata
+from fraudgnn.training import _target_rows, run_environment, time_bounds, write_run_metadata
 from run import assignments
 
 
@@ -64,7 +64,7 @@ def main():
             metrics = study.run()
         json_write(output/"research_summary.json", {
             "seed": seed, "dataset": dataset.manifest["dataset"], "data_sha256": dataset.manifest["sha256"],
-            "outer_splits": dataset.manifest["splits"], "first_stage_cut": study.cut,
+            "outer_splits": dataset.manifest["splits"], "time_bounds": time_bounds(dataset), "first_stage_cut": study.cut,
             "first_stage_targets": len(study.a_rows), "second_stage_targets": len(study.b_rows),
             "cohorts": cohort_metadata, "stage_fit_end": {"A": upstream.manifest["fit_end"], "B": dataset.manifest["fit_end"]},
             "graph_build_s": study.graph_s, "preprocessing": preprocessing,

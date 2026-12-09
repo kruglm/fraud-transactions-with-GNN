@@ -2,6 +2,9 @@ extends: [../experiments/hybrid_t4.yaml, profile.yaml]
 study: confirmatory_matched
 data:
   preprocessing: {fit_train_fraction: 0.6}
+model:
+  layers: 2
+  sampling: {fanout: [5, 5]}
 train:
   max_targets: 32768
 evaluation:

@@ -14,6 +14,7 @@ from fraudgnn.artifacts import sample_manifest
 from fraudgnn.config import load_config, merge
 from fraudgnn.data import FILES
 from fraudgnn.hybrids import HybridStudy, prepare_stages
+from fraudgnn.metrics import paired_block_bootstrap
 from fraudgnn.models import GraphNet, tensor_batch
 from fraudgnn.synthetic import generate
 
@@ -94,6 +95,32 @@ class TwoStagePreprocessingTests(unittest.TestCase):
         with np.load(self.output/"transaction_ids.npz") as saved:
             np.testing.assert_array_equal(saved["union"], np.union1d(saved["A"], saved["B"]))
         self.assertNotEqual(manifest["union"]["sha256_sorted_ids_int64_le"], manifest["A"]["sha256_sorted_ids_int64_le"])
+
+    def test_expanding_window_fit_stops_before_validation(self):
+        self.config["data"]["split"]["boundaries"] = [0.4, 0.5, 0.6]
+        study = self.study()
+        self.assertEqual(study.dataset.manifest["splits"], {"train": [0, 120], "val": [120, 150], "test": [150, 180]})
+        self.assertEqual(len(study.dataset.ids), 180)
+        self.assertEqual(study.dataset.manifest["fit_end"], 120)
+        self.assertLess(study.dataset.times[119], study.dataset.times[120])
+
+    def test_bootstrap_reproduces_explicit_resampling_with_ties(self):
+        from sklearn.metrics import average_precision_score
+
+        labels = np.array([0, 1, 0, 1, 0, 0, 1, 1])
+        lhs = np.array([.5, .5, .8, .8, .3, .7, .5, .7])
+        rhs = np.array([.4, .4, .4, .8, .3, .9, .8, .4])
+        times = np.arange(8)*43200.
+        rng = np.random.default_rng(42)
+        expected = []
+        for blocks in rng.integers(4, size=(100, 4)):
+            rows = np.column_stack((2*blocks, 2*blocks+1)).reshape(-1)
+            if labels[rows].any():
+                expected.append(average_precision_score(labels[rows], lhs[rows])
+                                - average_precision_score(labels[rows], rhs[rows]))
+        result = paired_block_bootstrap(labels, lhs, rhs, times, repeats=100)
+        np.testing.assert_allclose(result["interval_95"], np.quantile(expected, [.025, .975]))
+        self.assertEqual(result["replicates"], len(expected))
 
 
 if __name__ == "__main__":

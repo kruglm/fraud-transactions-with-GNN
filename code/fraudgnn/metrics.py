@@ -89,19 +89,57 @@ def evaluate_operating_points(labels, scores, points):
 
 def paired_block_bootstrap(labels, lhs, rhs, times, block_seconds=86400, repeats=200, seed=42):
     """Percentile interval for AP difference, resampling whole time blocks."""
-    if block_seconds <= 0 or repeats < 1:
-        raise ValueError("Bootstrap block duration and repeats must be positive")
-    key = np.floor((times-times.min())/block_seconds)
-    edges = np.r_[0, np.flatnonzero(np.diff(key))+1, len(times)]
-    blocks = [np.arange(a, b) for a, b in zip(edges, edges[1:])]
+    return paired_ap_intervals(labels, {"lhs": lhs, "rhs": rhs}, "rhs", times, block_seconds, repeats, seed)["lhs"]
+
+
+def _resampled_ap(labels, scores, block, counts):
+    # Score order is unchanged by resampling. Use block multiplicities at every tie endpoint.
+    order = np.argsort(-scores, kind="stable")
+    ordered_score = scores[order]
+    sorted_block = block[order]
+    positives = np.flatnonzero(labels[order])
+    group_ends = np.r_[np.flatnonzero(np.diff(ordered_score)), len(order)-1]
+    at_positive = group_ends[np.searchsorted(group_ends, positives)]
+    positives_at_stop = np.searchsorted(positives, at_positive, side="right") - 1
+    output = np.empty(len(counts))
+    for start in range(0, len(counts), 32):
+        sample = counts[start:start+32]
+        pos_weights = sample[:, sorted_block[positives]]
+        true_positives = np.cumsum(pos_weights, axis=1, dtype=np.int32)[:, positives_at_stop]
+        depths = np.cumsum(sample[:, sorted_block], axis=1, dtype=np.int32)[:, at_positive]
+        precisions = np.divide(true_positives, depths, out=np.zeros_like(depths, dtype=float), where=depths > 0)
+        n_positive = pos_weights.sum(axis=1)
+        output[start:start+len(sample)] = np.divide(
+            (precisions*pos_weights).sum(axis=1), n_positive,
+            out=np.full(len(sample), np.nan), where=n_positive > 0,
+        )
+    return output
+
+
+def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=86400, repeats=5000, seed=42):
+    if block_seconds <= 0 or repeats < 1 or len(labels) != len(times) or not labels.any():
+        raise ValueError("Bootstrap requires a positive block duration, replicates and aligned positive observations")
+    if not np.isfinite(times).all() or any(len(score) != len(labels) or not np.isfinite(score).all()
+                                           for score in probabilities.values()):
+        raise ValueError("Bootstrap requires aligned finite timestamps and scores")
+    _, block = np.unique(np.floor((times-times.min())/block_seconds), return_inverse=True)
+    n_blocks = int(block.max()) + 1
     rng = np.random.default_rng(seed)
-    estimates = []
-    for _ in range(repeats):
-        ids = np.concatenate([blocks[i] for i in rng.integers(len(blocks), size=len(blocks))])
-        if labels[ids].any():
-            estimates.append(average_precision_score(labels[ids], lhs[ids]) - average_precision_score(labels[ids], rhs[ids]))
-    return {
-        "ap_delta": float(average_precision_score(labels, lhs)-average_precision_score(labels, rhs)),
-        "interval_95": np.quantile(estimates, [.025, .975]).tolist() if len(blocks) > 1 and estimates else None,
-        "blocks": len(blocks), "block_seconds": block_seconds, "replicates": len(estimates),
-    }
+    drawn = rng.integers(n_blocks, size=(repeats, n_blocks))
+    counts = np.zeros_like(drawn, dtype=np.int32)
+    np.add.at(counts, (np.arange(repeats)[:, None], drawn), 1)
+    base = probabilities[reference]
+    base_replicates = _resampled_ap(labels, base, block, counts)
+    base_ap = average_precision_score(labels, base)
+    results = {}
+    for model, scores in probabilities.items():
+        if model == reference:
+            continue
+        delta = _resampled_ap(labels, scores, block, counts) - base_replicates
+        finite = delta[np.isfinite(delta)]
+        results[model] = {
+            "ap_delta": float(average_precision_score(labels, scores) - base_ap),
+            "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
+            "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
+        }
+    return results

@@ -30,8 +30,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _source_hash():
     digest = hashlib.sha256()
-    sources = [ROOT / "run.py", ROOT / "pyproject.toml", ROOT / "code/requirements.txt"]
-    for folder, pattern in (("code", "*.py"), ("scripts", "*"), ("configs", "*"), (".github/workflows", "*.yml")):
+    sources = [ROOT / "run.py", ROOT / "pyproject.toml"]
+    for folder, pattern in (("code", "*"), ("scripts", "*"), ("configs", "*"), (".github/workflows", "*.yml")):
         sources.extend(path for path in (ROOT / folder).rglob(pattern)
                        if path.suffix in {".py", ".sh", ".yaml", ".yml", ".lock", ".txt"})
     for path in sorted(sources):
@@ -83,6 +83,11 @@ def write_run_metadata(output, config, environment):
     json_write(output/"config.json", config)
     (output/"config.yaml").write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=True), encoding="utf-8")
     json_write(output/"environment.json", environment)
+
+
+def time_bounds(dataset):
+    return {name: {"rows": [lo, hi], "first_time": float(dataset.times[lo]), "last_time": float(dataset.times[hi-1])}
+            for name, (lo, hi) in dataset.manifest["splits"].items()}
 
 
 def _target_rows(dataset, split, config):
@@ -364,7 +369,7 @@ def run_one(config, dataset, graph, preparation, output):
         "name": options.get("name", kind), "dataset": options["data"]["name"], "protocol": options["protocol"],
         "seed": seed, "device": device, "best_epoch": best_epoch, "splits": splits,
         "data_sha256": dataset.manifest["sha256"],
-        "training_targets": len(cohorts["train"]), "cohorts": cohort_metadata,
+        "training_targets": len(cohorts["train"]), "cohorts": cohort_metadata, "time_bounds": time_bounds(dataset),
         "performance": {**preparation, **performance, "historical_features_s": aggregate_s,
                         "elapsed_s": time.perf_counter() - start, "peak_run_rss_bytes": memory.rss,
                         "features_to_device_s": feature_upload_s,

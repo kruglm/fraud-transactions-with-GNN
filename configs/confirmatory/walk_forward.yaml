@@ -1,0 +1,6 @@
+extends: matched.yaml
+study: confirmatory_walk_forward
+train:
+  max_targets: 16384
+evaluation:
+  max_targets: 16384

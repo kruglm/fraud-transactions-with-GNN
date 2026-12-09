@@ -71,15 +71,19 @@ def prefix_boundary(times, end, fraction):
     return cut
 
 
-def split_bounds(times, fractions=(0.6, 0.2, 0.2), keep_ties=True):
-    if len(fractions) != 3 or min(fractions) <= 0 or not np.isclose(sum(fractions), 1):
-        raise ValueError("Expected three positive split fractions summing to one")
+def split_bounds(times, fractions=(0.6, 0.2, 0.2), keep_ties=True, boundaries=None):
     if len(times) < 3 or np.any(times[1:] < times[:-1]):
         raise ValueError("Expected at least three transactions in chronological order")
-    cuts = [int(len(times) * fractions[0]), int(len(times) * sum(fractions[:2]))]
+    if boundaries is None:
+        if len(fractions) != 3 or min(fractions) <= 0 or not np.isclose(sum(fractions), 1):
+            raise ValueError("Expected three positive split fractions summing to one")
+        boundaries = (fractions[0], sum(fractions[:2]), 1.0)
+    if len(boundaries) != 3 or not 0 < boundaries[0] < boundaries[1] < boundaries[2] <= 1:
+        raise ValueError("Train, validation and test endpoints must increase within (0, 1]")
+    cuts = [int(len(times)*end) for end in boundaries]
     if keep_ties:
-        cuts = [int(np.searchsorted(times, times[i], side="left")) for i in cuts]
-    boundaries = [0, *cuts, len(times)]
+        cuts = [int(np.searchsorted(times, times[i], side="left")) if i < len(times) else i for i in cuts]
+    boundaries = [0, *cuts]
     if not all(a < b for a, b in zip(boundaries, boundaries[1:])):
         raise ValueError("At least one empty split after applying the time boundaries")
     return {name: [a, b] for name, a, b in zip(SPLITS, boundaries, boundaries[1:])}
@@ -194,12 +198,15 @@ def _prepare_files(paths, target, options, identity, rels):
         raise ValueError("Expected binary labels and finite timestamps")
 
     order = np.lexsort((tx["TransactionID"].to_numpy(), tx["TransactionDT"].to_numpy()))
-    ids = tx["TransactionID"].to_numpy()[order]
     times = tx["TransactionDT"].to_numpy(dtype=np.float64)[order]
+    split = options["split"]
+    splits = split_bounds(times, split["fractions"], split["keep_time_ties"], split.get("boundaries"))
+    end = splits["test"][1]
+    times, order = times[:end], order[:end]
+    ids = tx["TransactionID"].to_numpy()[order]
     labels = tx["isFraud"].to_numpy(dtype=np.uint8)[order]
     amount = tx["TransactionAmt"].to_numpy(dtype=np.float32)[order]
     identity_rows = pd.Index(identity_table["TransactionID"]).get_indexer(ids)
-    splits = split_bounds(times, options["split"]["fractions"], options["split"]["keep_time_ties"])
     fraction = prep.get("fit_train_fraction", 1.0)
     if prep["fit_scope"] == "all" and fraction != 1.0:
         raise ValueError("A training prefix requires fit_scope=train")
