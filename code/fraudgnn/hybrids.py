@@ -1,5 +1,4 @@
 """Chronological two-stage and alternating GBDT–GNN experiments."""
-import copy
 import functools
 import time
 from dataclasses import replace
@@ -213,6 +212,7 @@ class HybridStudy:
         self.results[name] = {"group": group, "training": training, "val": val}
         self.predictors[name] = predict
         _write_predictions(self.output/f"{name}_val_predictions.csv.gz", self.dataset, self.val, scores)
+        json_write(self.output/"completed_models.json", self.results)
         print(f"{name}: validation AP={val['quality']['average_precision']:.6f}", flush=True)
         return scores
 
@@ -235,12 +235,13 @@ class HybridStudy:
             tree, cost = self.fit_tree(name, matrix, self.b_rows, category)
             cost["historical_features_s"] = history_s if name.startswith("history") else 0.
             self.register(name, "tabular", self.tree_predictor(tree, matrix), cost)
-        for name, overrides in (("gnn_B", {}),
-                                ("mlp_B", {"name": "mlp"}),
-                                ("mlp_embeddings_B", {"name": "mlp_embeddings"}),
-                                ("root_only_B", {"sampling": {"fanout": [0]*cfg["model"]["layers"]}})):
-            model, variant, cost = self.fit_neural(name, self.b, model_overrides=overrides)
-            self.register(name, "neural", self.neural_predictor(model, variant, a_build), cost)
+        if cfg["hybrid"].get("neural_controls", True):
+            for name, overrides in (("gnn_B", {}),
+                                    ("mlp_B", {"name": "mlp"}),
+                                    ("mlp_embeddings_B", {"name": "mlp_embeddings"}),
+                                    ("root_only_B", {"sampling": {"fanout": [0]*cfg["model"]["layers"]}})):
+                model, variant, cost = self.fit_neural(name, self.b, model_overrides=overrides)
+                self.register(name, "neural", self.neural_predictor(model, variant, a_build), cost)
         self.ensembles(pa, pg, b_val, g_val, a_pair_cost)
         self.reverse(a_net, a_cfg, a_cost, history)
         self.forward(a_tree, a_tree_cost)
@@ -271,6 +272,8 @@ class HybridStudy:
         def stack_input(rows):
             return np.column_stack((logits(pa(rows)[0]), logits(pg(rows)[0])))
 
+        if not cfg["hybrid"].get("stacking", True):
+            return
         x, extraction = _timed(stack_input, self.b_rows)
         y = self.dataset.labels[self.b_rows]
         models = {
@@ -404,13 +407,17 @@ class HybridStudy:
                        "online_tree_cost_included": False})
 
     def finalize(self):
-        groups = self.config["evaluation"]["test_groups"]
-        locked = []
-        for group in groups:
-            possible = [name for name, row in self.results.items() if row["group"] == group]
-            if possible:
-                locked.append(max(possible, key=lambda name: self.results[name]["val"]["quality"]["average_precision"]))
-        json_write(self.output/"locked_selection.json", {"criterion": "validation average precision", "models": locked})
+        evaluation = self.config["evaluation"]
+        locked = evaluation.get("fixed_finalists", [])
+        if locked:
+            if len(set(locked)) != len(locked) or any(name not in self.results for name in locked):
+                raise ValueError("Fixed finalists must be distinct completed models")
+        else:
+            for group in evaluation["test_groups"]:
+                possible = [name for name, row in self.results.items() if row["group"] == group]
+                if possible:
+                    locked.append(max(possible, key=lambda name: self.results[name]["val"]["quality"]["average_precision"]))
+        json_write(self.output/"locked_selection.json", {"criterion": "fixed list" if evaluation.get("fixed_finalists") else "validation average precision", "models": locked})
         ds = self.dataset
         test = ds.rows("test", self.config["evaluation"].get("max_targets"))
         scores = {}

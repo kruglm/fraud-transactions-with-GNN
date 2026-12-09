@@ -1,0 +1,11 @@
+extends: hybrid_t4.yaml
+hybrid:
+  neural_controls: false
+  stacking: false
+  cascade: false
+  embedding_layers: [2]
+  reverse_variants: [raw_embeddings]
+  forward_variants: []
+  cycles: 0
+evaluation:
+  fixed_finalists: [boost_B, raw_embeddings]

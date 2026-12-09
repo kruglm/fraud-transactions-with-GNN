@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +38,19 @@ class LeakageAndMetricsTests(unittest.TestCase):
             self.assertEqual(TransactionGraph(dataset, config).fit_end, cut)
             self.assertAlmostEqual(dataset.manifest["numeric_stats"]["TransactionDT"]["mean"], dataset.times[:cut].mean())
             self.assertEqual(prefix_boundary(np.array([1, 2, 2, 3]), 4, .5), 1)
+
+    def test_parallel_prepare_creates_one_cache(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            generate(folder/"raw", rows=120)
+            config = merge(load_config(ROOT/"configs/experiments/hybrid_smoke.yaml"), {
+                "data": {"path": str(folder/"raw"), "cache": str(folder/"cache")},
+            })
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                (first, a), (second, b) = list(pool.map(prepare, (config, config)))
+            self.assertEqual(sorted([a["cache_hit"], b["cache_hit"]]), [False, True])
+            self.assertEqual(a["cache_key"], b["cache_key"])
+            np.testing.assert_array_equal(first.numeric, second.numeric)
 
     def test_upstream_predictions_and_leaf_ids_mask_earlier_neighbors(self):
         class FakeBooster:

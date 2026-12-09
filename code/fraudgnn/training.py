@@ -20,7 +20,7 @@ from threadpoolctl import threadpool_limits
 from .artifacts import PeakMemory, json_write
 from .boosting import BOOSTERS, boost_input, fit_booster
 from .graph import history_features
-from .metrics import evaluate, ranking, validation_threshold
+from .metrics import evaluate, evaluate_operating_points, precision_operating_points, ranking, validation_threshold
 from .models import GraphNet, TabularNet, tensor_batch
 
 NEURAL = {"gnn", "logistic", "mlp", "mlp_embeddings"}
@@ -307,16 +307,19 @@ def run_one(config, dataset, graph, preparation, output):
 
         json_write(output / "history.json", history)
         splits = {}
-        threshold = 0.5
+        threshold, operating = 0.5, {}
         for split in (("val", "test") if options["evaluation"]["test"] else ("val",)):
             rows = _target_rows(dataset, split, options)
             scores, timing = infer(rows)
             if split == "val":
                 threshold = validation_threshold(dataset.labels[rows], scores)
+                if targets := options["evaluation"].get("target_precision"):
+                    operating = precision_operating_points(dataset.labels[rows], scores, targets)
             splits[split] = {
                 "targets": len(rows),
                 "quality": evaluate(dataset.labels[rows], scores, threshold, options["evaluation"]["top_k"]),
                 "inference": timing,
+                "recall_at_validation_precision": evaluate_operating_points(dataset.labels[rows], scores, operating),
             }
             _write_predictions(output / f"{split}_predictions.csv.gz", dataset, rows, scores)
     summary = {

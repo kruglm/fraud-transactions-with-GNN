@@ -10,3 +10,4 @@ psutil>=5.9,<8
 catboost>=1.2,<2
 lightgbm>=4.5,<5
 xgboost-cpu>=2.1,<4
+filelock>=3.13,<4

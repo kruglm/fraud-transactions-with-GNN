@@ -1,6 +1,8 @@
 """Build publication plots and aggregate tables from saved IEEE-CIS experiments."""
 import argparse
+import hashlib
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -14,7 +16,6 @@ from sklearn.metrics import precision_recall_curve
 from report import all_rows, comparison, load_runs, seed_groups, write_csv
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
 sys.path.insert(0, str(ROOT/"code"))
 from fraudgnn.metrics import evaluate, evaluate_operating_points, precision_operating_points, validation_threshold
 FIELDS = ("roc_auc", "average_precision", "pr_auc_trapezoid")
@@ -33,7 +34,11 @@ def research_records(locations):
 
 def flatten(records):
     rows = []
-    for _, summary in records:
+    for path, summary in records:
+        config = json.loads((path/"config.json").read_text())
+        common = {key: config[key] for key in ("data", "graph", "model", "train")}
+        common["tree"] = config["hybrid"]["tree"]
+        signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
         for name, result in summary["models"].items():
             options = result["training"]
             for split in ("val", "test"):
@@ -45,6 +50,7 @@ def flatten(records):
                 operating = evaluation["recall_at_validation_precision"]
                 row = {
                     "dataset": summary["dataset"], "seed": summary["seed"], "model": name, "group": result["group"],
+                    "training_configuration": signature,
                     "split": split, "targets": evaluation["n"], "train_a": summary["first_stage_targets"],
                     "train_b": summary["second_stage_targets"], **{key: metric[key] for key in FIELDS},
                     "f1_at_locked_threshold": metric["at_validation_threshold"]["f1"],
@@ -63,6 +69,24 @@ def flatten(records):
                     row[f"recall@{k}"] = point["recall"]
                 rows.append(row)
     return rows
+
+
+def hybrid_seed_summary(rows):
+    groups = {}
+    fields = ("dataset", "model", "split", "train_a", "train_b", "targets", "training_configuration")
+    for entry in rows:
+        key = tuple(entry[field] for field in fields)
+        groups.setdefault(key, {})[entry["seed"]] = entry
+    statistics = []
+    for key, seeds in groups.items():
+        row = dict(zip(fields, key))
+        row.update(n_seeds=len(seeds), seeds=",".join(map(str, sorted(seeds))))
+        for field in (*FIELDS, "total_train_s", "inference_wall_s"):
+            values = [r[field] for r in seeds.values() if r[field] is not None]
+            row[f"{field}_mean"] = float(np.mean(values)) if values else None
+            row[f"{field}_std"] = float(np.std(values, ddof=1)) if len(values) > 1 else None
+        statistics.append(row)
+    return statistics
 
 
 def aligned_full_baselines(baselines, records):
@@ -144,7 +168,10 @@ def pr_curves(path, summary, out):
 
 
 def ensemble(path, out):
-    data = json.loads((path/"ensemble_curves.json").read_text())
+    source = path/"ensemble_curves.json"
+    if not source.exists():
+        return
+    data = json.loads(source.read_text())
     fig, axis = plt.subplots(figsize=(7, 4), layout="constrained")
     for space, series in data.items():
         axis.plot([r["alpha_boost"] for r in series], [r["average_precision"] for r in series], ".-", label=space)
@@ -283,6 +310,7 @@ def main():
     write_csv(args.out/"aligned_full_baselines.csv", aligned_full_baselines(baseline_runs, records))
     write_csv(args.out/"graph_ablations.csv", [row for row in baselines if row["study"] == "temporal_ablation"])
     write_csv(args.out/"hybrids.csv", temporal)
+    write_csv(args.out/"hybrid_seeds.csv", hybrid_seed_summary(temporal))
     write_csv(args.out/"compute.csv", [
         {key: value for key, value in row.items() if not key.startswith(("precision@", "recall@"))}
         for row in temporal

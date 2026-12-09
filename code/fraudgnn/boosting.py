@@ -86,13 +86,16 @@ def fit_booster(dataset, history, config, checkpoint):
     del x, x_val, arguments
     joblib.dump(model, checkpoint, compress=3)
     if kind == "catboost":
+        trees = model.tree_count_
         leaves = int(model.get_tree_leaf_counts().sum())
         curve = model.get_evals_result()
     elif kind in {"lightgbm", "history_boost"}:
+        trees = model.booster_.num_trees()
         leaves = sum(tree["num_leaves"] for tree in model.booster_.dump_model()["tree_info"])
         curve = model.evals_result_
     else:
+        trees = model.get_booster().num_boosted_rounds()
         leaves = int((model.get_booster().trees_to_dataframe()["Feature"] == "Leaf").sum())
         curve = model.evals_result()
     return model, {"iterations": curve, "selection": "fixed_rounds"}, {"training_s": elapsed, "training_input_s": preparation,
-                   "parameters": None, "fitted_tree_leaves": leaves, "training_sampling_s": 0.0}
+                   "parameters": None, "fitted_trees": trees, "fitted_tree_leaves": leaves, "training_sampling_s": 0.0}

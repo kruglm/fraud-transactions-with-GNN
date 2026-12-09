@@ -72,3 +72,19 @@ PYTHON
 ```
 
 Команда запускает ограниченный validation-пилот на полных исходных таблицах. Повышайте число корней после проверки `training_sampling_s`, пиков CUDA-памяти и `features_to_device_s` в отчёте. `train.precision=fp16` и выключение GPU-кэша доступны как явные параметры.
+
+## Гибридное исследование
+
+Для реальных запусков требуется отдельная Colab-сессия с двумя официальными архивами IEEE-CIS и checkout GitHub. Эксперименты можно запускать последовательно на одной T4:
+
+```bash
+python run.py --plan configs/experiments/research_baselines_cpu.yaml --set evaluation.test=true
+python run.py --plan configs/experiments/research_baselines_gpu.yaml --set evaluation.test=true --set train.epochs=2
+python scripts/run_hybrids.py --config configs/experiments/hybrid_t4.yaml --output results/runs/hybrid
+python run.py --plan configs/experiments/research_reproduction.yaml --set evaluation.test=true
+python run.py --plan configs/experiments/research_ablation.yaml
+python run.py --plan configs/experiments/research_scaling.yaml
+python scripts/research_report.py --runs results/runs --out artifacts/research
+```
+
+Команды `run.py` допускают отдельный каталог через `--output`. Гибридный запуск сохраняет артефакты каждого метода, фиксацию финалистов и парные интервалы по дням. Перед закрытием runtime выгрузите `results/runs` в собственное хранилище. В публичную ветку проекта включаются сводные таблицы и рисунки. [Протокол исследования](experimental_report.md)
