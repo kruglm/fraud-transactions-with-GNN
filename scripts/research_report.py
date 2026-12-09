@@ -18,13 +18,14 @@ from report import all_rows, comparison, load_runs, seed_groups, write_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"code"))
-from fraudgnn.metrics import evaluate, evaluate_operating_points, precision_operating_points, validation_threshold
+from fraudgnn.metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, validation_threshold
+from fraudgnn.research_analysis import error_overlap
 FIELDS = ("roc_auc", "average_precision", "pr_auc_trapezoid")
 
 
 def save(fig, destination):
-    for extension in ("png", "pdf"):
-        fig.savefig(destination.with_suffix(f".{extension}"), dpi=160)
+    fig.savefig(destination.with_suffix(".png"), dpi=160)
+    fig.savefig(destination.with_suffix(".pdf"), metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 
@@ -63,6 +64,12 @@ def flatten(records):
                     "gpu_allocated_bytes": options.get("peak_gpu_allocated_bytes"),
                     "neural_parameters": options.get("parameters"), "trees": options.get("trees") or options.get("trees_added"),
                     "tree_leaves": options.get("leaves"), "feature_snapshot_s": options.get("snapshot_features_s"),
+                    "upstream_train_s": options.get("upstream_train_s"),
+                    "tree_train_s": options.get("tree_train_s"), "neural_train_s": options.get("neural_train_s"),
+                    "tree_forward_s": timing.get("tree_forward_s"), "input_s": timing.get("input_s"),
+                    "neural_forward_s": timing.get("forward_s"), "sampling_s": timing.get("sampling_s"),
+                    "features_to_device_s": timing.get("feature_upload_s"), "boost_component_s": timing.get("boost_s"),
+                    "graph_component_s": timing.get("gnn_s"), "meta_forward_s": timing.get("meta_forward_s"),
                     "online_input_cost_measured": options.get("online_tree_cost_included", True),
                 }
                 for target, point in operating.items():
@@ -136,6 +143,65 @@ def aligned_full_baselines(baselines, records):
                     **{f"recall@{k}": values["recall"] for k, values in scores["top_k"].items()},
                 })
     return result
+
+
+def full_model_errors(baselines, out):
+    full = [run for run in baselines if run[2].get("study") == "research_full" and run[1]["protocol"] == "temporal"]
+    by_seed = {}
+    for run in full:
+        by_seed.setdefault(run[1]["seed"], []).append(run)
+    report = []
+    decisions = []
+    for seed, runs in by_seed.items():
+        boosts = [r for r in runs if r[2]["model"]["name"] in {"catboost", "lightgbm", "history_boost", "xgboost"}]
+        graphs = [r for r in runs if r[2]["model"]["name"] == "gnn"]
+        if not boosts or not graphs:
+            continue
+        ap = lambda r: r[1]["splits"]["val"]["quality"]["average_precision"]
+        tree, graph = max(boosts, key=ap), max(graphs, key=ap)
+        tree_path, tree_result, _, _ = tree
+        graph_path, graph_result, _, _ = graph
+        if tree_result["data_sha256"] != graph_result["data_sha256"]:
+            raise ValueError("Selected full baselines have differing data fingerprints")
+        for split in ("val", "test"):
+            tree_file, graph_file = (path/f"{split}_predictions.csv.gz" for path in (tree_path, graph_path))
+            if not tree_file.exists() or not graph_file.exists():
+                continue
+            left, right = pd.read_csv(tree_file), pd.read_csv(graph_file)
+            columns = ["TransactionID", "TransactionDT", "isFraud"]
+            pair = left.merge(right, on=columns, validate="one_to_one", suffixes=("_boost", "_gnn"))
+            if len(pair) != len(left) or len(pair) != len(right):
+                raise ValueError("Leading full baselines do not share the same target cohort")
+            y = pair["isFraud"].to_numpy()
+            boost, gnn = pair["probability_boost"].to_numpy(), pair["probability_gnn"].to_numpy()
+            prefix = {"seed": seed, "split": split, "boost": tree_result["name"], "gnn": graph_result["name"]}
+            report.extend({**prefix, **error_overlap(y, boost, gnn, k)} for k in (100, 500, 1000))
+            decisions.append({
+                **prefix, "selection": "maximum AP on validation within each family",
+                "pearson": float(np.corrcoef(boost, gnn)[0,1]) if np.ptp(boost) and np.ptp(gnn) else None,
+                "spearman": float(pair["probability_boost"].corr(pair["probability_gnn"], method="spearman"))
+                if np.ptp(boost) and np.ptp(gnn) else None,
+            })
+    if report:
+        write_csv(out/"full_model_error_overlap.csv", report)
+        (out/"full_model_error_correlation.json").write_text(json.dumps(decisions, indent=2)+"\n")
+
+
+def block_sensitivity(path, out):
+    files = [path/f"{name}_test_predictions.csv.gz" for name in ("raw_embeddings", "boost_B")]
+    if not all(file.exists() for file in files):
+        return
+    left, right = (pd.read_csv(file) for file in files)
+    metadata = ["TransactionID", "TransactionDT", "isFraud"]
+    if not left[metadata].equals(right[metadata]):
+        raise ValueError("Paired block sensitivity requires identical test objects")
+    rows = []
+    for days in (.5, 1, 2, 7):
+        result = paired_block_bootstrap(left["isFraud"].to_numpy(), left["probability"].to_numpy(),
+                                        right["probability"].to_numpy(), left["TransactionDT"].to_numpy(),
+                                        block_seconds=days*86400, repeats=200)
+        rows.append({"days": days, **result})
+    write_csv(out/"bootstrap_block_sensitivity.csv", rows)
 
 
 def quality_frontier(rows, out):
@@ -361,6 +427,7 @@ def main():
     write_csv(args.out/"baseline_seeds.csv", seed_groups(baselines))
     write_csv(args.out/"coursework_comparison.csv", comparison(baselines))
     scaling(baselines, args.out)
+    full_model_errors(baseline_runs, args.out)
     architecture(args.out)
     records = research_records(args.runs)
     temporal = flatten(records)
@@ -373,7 +440,9 @@ def main():
         for row in temporal
     ])
     write_csv(args.out/"controls.csv", [row for row in temporal if row["group"] in {"upstream_control","tabular","neural"}])
-    write_csv(args.out/"joint_vs_sequential.csv", [row for row in temporal if row["model"].startswith(("residual_", "alternating"))])
+    independent_and_sequential = {"boost_A", "gnn_A", "blend_probability", "blend_logit", "raw_embeddings", "gnn_raw_score"}
+    write_csv(args.out/"joint_vs_sequential.csv", [row for row in temporal
+              if row["model"] in independent_and_sequential or row["model"].startswith(("residual_", "alternating"))])
     write_csv(args.out/"ablations.csv", [row for row in temporal if any(
         item in row["model"] for item in ("embeddings", "root_only", "leaves", "residual", "score"))])
     primary = max(records, key=lambda record: len(record[1]["models"]))[0] if records else None
@@ -383,6 +452,7 @@ def main():
         quality_frontier(flatten([(path, summary)]), target)
         pr_curves(path, summary, target)
         test_curves(path, summary, target)
+        block_sensitivity(path, target)
         ensemble(path, target)
         complementarity(path, target)
         cascade(path, target)
