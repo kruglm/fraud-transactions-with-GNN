@@ -152,7 +152,8 @@ def week_and_alert_tables(records, out):
 def relation_slices(records, out):
     rows = []
     for run, summary, config, _ in records:
-        if config.get("study") != "confirmatory_relation_gating":
+        study = config.get("study")
+        if study not in {"confirmatory_relation_gating", "confirmatory_relation_repeat"}:
             continue
         methods = ("plain_gnn", "risk_edges_gnn", "learned_gate", "mlp_risk_history")
         if any("test" not in summary["models"][name] for name in methods):
@@ -180,23 +181,31 @@ def relation_slices(records, out):
                 continue
             y = labels[mask]
             for method in methods:
-                node = {"seed": summary["seed"], "factor": family, "group": group, "method": method,
+                node = {"study": study, "seed": summary["seed"], "factor": family, "group": group, "method": method,
                         "targets": int(mask.sum()), "positive": int(y.sum())}
                 rows.append({**node, **ranking(y, scores[method][mask])})
     if not rows:
         return
     write_csv(out/"relation_slices.csv", rows)
     fig, (axis, delta) = plt.subplots(1,2,figsize=(10,4.2), layout="constrained")
-    volume = [r for r in rows if r["factor"] == "History volume" and r["seed"] == 42]
-    reference = {r["group"]: r["average_precision"] for r in volume if r["method"] == "mlp_risk_history"}
+    volume = [r for r in rows if r["factor"] == "History volume"]
+    repeats = [r for r in volume if r["study"] == "confirmatory_relation_repeat"]
+    volume = repeats or volume
+    reference = {(r["group"], r["seed"]): r["average_precision"]
+                 for r in volume if r["method"] == "mlp_risk_history"}
+    quarters = sorted({r["group"] for r in volume})
     for method, label in (("plain_gnn", "GraphSAGE"), ("risk_edges_gnn", "Risk-weighted edges"),
                           ("learned_gate", "Relation gate"), ("mlp_risk_history", "MLP + risk + history")):
-        points = [r for r in volume if r["method"] == method]
-        line, = axis.plot([r["group"] for r in points], [r["average_precision"] for r in points], "o-", label=label)
-        compared = [r for r in points if r["average_precision"] is not None and reference.get(r["group"]) is not None]
+        by_quarter = [[r for r in volume if r["method"] == method and r["group"] == group
+                       and r["average_precision"] is not None] for group in quarters]
+        means = [np.mean([r["average_precision"] for r in group]) if group else np.nan for group in by_quarter]
+        line, = axis.plot(quarters, means, "o-", label=label)
         if method != "mlp_risk_history":
-            delta.plot([r["group"] for r in compared], [r["average_precision"]-reference[r["group"]] for r in compared],
-                       "o-", color=line.get_color())
+            differences = [[r["average_precision"]-reference[(r["group"], r["seed"])] for r in group
+                            if reference.get((r["group"], r["seed"])) is not None] for group in by_quarter]
+            means = [np.mean(values) if values else np.nan for values in differences]
+            spread = [np.std(values, ddof=1) if len(values) > 1 else 0 for values in differences]
+            delta.errorbar(quarters, means, yerr=spread, fmt="o-", color=line.get_color(), capsize=3)
     axis.set(xlabel="Historical degree quartile", ylabel="Test average precision")
     delta.axhline(0, color="#a6afb4", linewidth=1)
     delta.set(xlabel="Historical degree quartile", ylabel="AP difference vs MLP + risk + history")
@@ -292,8 +301,25 @@ def alternating(records, out):
     write_csv(out/"alternating_calibration.csv", rows)
 
 
+def risk_snapshot_audit(root, records, out):
+    rows = []
+    for run, summary, config, _ in records:
+        audit_path = run/"risk_audit.json"
+        if not audit_path.exists():
+            continue
+        audit = json.loads(audit_path.read_text())
+        for model in audit["models"]:
+            if model["train_last_time"] >= model["score_start_time"]:
+                raise ValueError(f"Risk snapshot crosses the scoring boundary in {run}")
+            rows.append({"run": str(run.relative_to(root)), "study": config["study"], "seed": summary["seed"],
+                         "unscored": audit["unscored"], "total_preparation_s": audit["wall_s"], **model})
+    write_csv(out/"risk_snapshots.csv", rows)
+
+
 def save_manifest(root, records, out):
     manifest = []
+    retained = {"transaction_ids.npz", "config.yaml", "environment.json", "prefix_risks.npz",
+                "risk_audit.json", "val_relation_context.npz", "test_relation_context.npz"}
     for run, summary, config, env in records:
         relative = run.relative_to(root)
         destination = out/"configs"/relative/"config.yaml"
@@ -301,7 +327,7 @@ def save_manifest(root, records, out):
         shutil.copyfile(run/"config.yaml", destination)
         files = {}
         for item in sorted(run.iterdir()):
-            if item.name in {"transaction_ids.npz", "config.yaml", "environment.json", "prefix_risks.npz"} or item.name.endswith("_predictions.csv.gz"):
+            if item.name in retained or item.name.endswith("_predictions.csv.gz"):
                 with item.open("rb") as stream:
                     files[item.name] = hashlib.file_digest(stream, "sha256").hexdigest()
         manifest.append({"directory": str(relative), "study": config.get("study"), "seed": summary["seed"],
@@ -327,9 +353,11 @@ def main():
     matched_repeats(rows, args.out)
     walk_forward(rows, args.out)
     alternating(records, args.out)
+    risk_snapshot_audit(args.runs, records, args.out)
     relation_slices(records, args.out)
     week_and_alert_tables(records, args.out)
-    write_csv(args.out/"time_block_intervals.csv", list(inference(records, args.bootstrap_repeats)))
+    if args.bootstrap_repeats:
+        write_csv(args.out/"time_block_intervals.csv", list(inference(records, args.bootstrap_repeats)))
 
 
 if __name__ == "__main__":
