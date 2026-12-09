@@ -1,0 +1,11 @@
+extends: research_full.yaml
+data:
+  preprocessing:
+    fit_train_fraction: 0.6
+train:
+  epochs: 2
+  max_targets: 65536
+evaluation:
+  test: true
+  max_targets: 16384
+  top_k: [100, 500, 1000]

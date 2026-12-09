@@ -1,12 +1,101 @@
-# LinkReview
+# Обзор литературы
 
-- Here we collect all the works that may be useful for writing our paper
-- We divide these works by topic in order to structure them
+Сопоставление опирается на опубликованные результаты и заявленные протоколы. Значения из разных источников относятся к их данным и разбиениям. Работы разбиты по исследовательской роли. Приоритетные конкуренты — BGNN, EBBS, Sarwosri et al., TabGNN, BRIGHT и GADBench.
 
-> [!NOTE]
-> This review table will be updated, so it is not a final version.
+## Гибриды
 
-| Topic | Title | Year | Authors | Paper | Code | Summary |
-| :--- | :--- | :---: | :--- | :---: | :---: | :--- |
-| Topic #1 | Paper Title | Publishing Year | Author #1 et al. | [arXiv/DOI]() | [GitHub]() | Short summary to be inserted in the Related Work section |
-|  | TODO | TODO | TODO | TODO | TODO | TODO |
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Boost then Convolve: Gradient Boosting Meets Graph Neural Networks](https://arxiv.org/abs/2101.08543) (2021) | Новые деревья аппроксимируют обновление входных представлений GNN. Улучшения на графах с табличными признаками. Статический режим требует переработки для временных батчей. Ближайший конкурент к попеременному обучению. |
+| [Does your graph need a confidence boost? Convergent boosted smoothing on graphs with tabular node features](https://arxiv.org/abs/2110.13413) (2022) | Графовое сглаживание включено в цель бустинга. Улучшения относительно CatBoost и BGNN на ряде графов. Теория сходимости требует ограничений на функцию потерь. Статический конкурент к гибриду без обучаемой GNN. |
+| [E-Commerce Transaction Fraud Detection Using GNN-Based Feature Embedding and Machine Learning Methods](https://doi.org/10.1109/ACCESS.2026.3699163) (2026) | Замороженные графовые признаки дополняют ANN, RF и GBDT. RF-гибрид получил PR-AUC 0,6171 на другом наборе e-commerce. Прямой конкурент к GNN → GBDT, без прямой сопоставимости метрик IEEE-CIS. |
+| [TabGNN: Multiplex Graph Neural Network for Tabular Data Prediction](https://arxiv.org/abs/2108.09127) (2021) | Строит многослойный граф строк таблицы и использует графовые эмбеддинги с признаками таблицы. Публикация сообщает прирост на промышленных задачах. Для IEEE-CIS нужно временно ограничить допустимые связи. |
+| [Handling Missing Data with Graph Representation Learning](https://arxiv.org/abs/2010.16418) (2020) | Пропуски в таблице моделируются отсутствием рёбер в графе наблюдение–поле. На девяти задачах сообщается уменьшение MAE импутации на 20% относительно сравниваемых методов. Конкурент к абляции missing-вершин, с иной семантикой рёбер. |
+| [DeepGBM: A Deep Learning Framework Distilled by GBDT for Online Prediction Tasks](https://doi.org/10.1145/3292500.3330858) (2019) | Дистилляция деревьев для онлайн-прогноза сочетает числовые и категориальные каналы. Продемонстрирована на задачах онлайн-рекламы. Источник контроля для листовых эмбеддингов без графа. |
+
+## Бустинг
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Greedy Function Approximation: A Gradient Boosting Machine](https://doi.org/10.1214/aos/1013203451) (2001) | Функциональный градиент аппроксимируется последовательными слабыми моделями. Обоснование обучения деревьев на антиградиенте гибрида. Не содержит графовой компоненты. |
+| [XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754) (2016) | Масштабируемый GBDT с поддержкой разреженных данных. Показаны результаты по качеству и масштабированию на табличных задачах. Прямая база воспроизведения. |
+| [LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree) (2017) | GOSS и EFB уменьшают объём работы при обучении деревьев. В оригинале измеряется ускорение на нескольких табличных данных. База исторических агрегатов и гибридных стадий. |
+| [CatBoost: unbiased boosting with categorical features](https://arxiv.org/abs/1706.09516) (2018) | Ordered boosting и кодирование категорий уменьшают prediction shift. Сильные результаты на табличных данных. Порядок внутренних статистик сам по себе не задаёт доступность событий во времени. |
+
+## Табличные базы
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Why do tree-based models still outperform deep learning on typical tabular data?](https://arxiv.org/abs/2207.08815) (2022) | На большинстве типичных средних наборов деревья сильнее нейросетей при контроле настройки. Выявляет полезные индуктивные смещения деревьев. Мотивирует широкую базу без графа. |
+| [Revisiting Deep Learning Models for Tabular Data](https://arxiv.org/abs/2106.11959) (2021) | Табличный ResNet и FT-Transformer дают конкурентные результаты без специфических объектов графа. Сильный кандидат для дальнейшего контроля архитектуры MLP. |
+| [On Embeddings for Numerical Features in Tabular Deep Learning](https://arxiv.org/abs/2203.05556) (2022) | Кусочно-линейные и периодические эмбеддинги улучшают табличные нейросети на серии бенчмарков. Позволяют проверить источник выигрыша энкодера без рёбер. |
+| [TabR: Tabular Deep Learning Meets Nearest Neighbors](https://arxiv.org/abs/2307.14338) (2024) | Извлекает похожие строки в скрытом пространстве и использует контекст в предсказании. Хорошие результаты на табличных бенчмарках. Для нашей задачи поиск должен ограничиваться прошлыми событиями. |
+
+## Ансамбли
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data](https://arxiv.org/abs/2003.06505) (2020) | Многоуровневый стекинг и бэггинг усиливают табличную базу на OpenML. Для временных данных случайные фолды заменяются префиксным прогнозом. |
+| [Stacked Generalization](https://doi.org/10.1016/S0893-6080(05)80023-1) (1992) | Метамодель учится на прогнозах на удержанных объектах. Источник протокола двух стадий. При временной зависимости нужны последовательные блоки. |
+| [Super Learner](https://doi.org/10.2202/1544-6115.1309) (2007) | Кросс-валидационный выбор комбинации моделей с асимптотическими свойствами. Мотивирует сравнение гибрида с простым ансамблем и явной границей обучающих данных. |
+| [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599) (2017) | Temperature scaling улучшает калибровку ряда классификаторов с фиксированным ранжированием. Релевантен при сравнении смеси вероятностей и смеси логитов. |
+
+## Каскады
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Consistent Estimators for Learning to Defer to an Expert](https://arxiv.org/abs/2006.01862) (2020) | Обучает совместный механизм классификации и передачи решения опытному эксперту. Показана польза обучения критерия передачи. В исследовании роль эксперта могла бы играть дорогая GNN. |
+| [SelectiveNet: A Deep Neural Network with an Integrated Reject Option](https://arxiv.org/abs/1901.09192) (2019) | Совместная функция риска и покрытия даёт управляемый компромисс. Для нашего каскада необходимо учитывать стоимость последующей GNN. |
+| [BranchyNet: Fast Inference via Early Exiting from Deep Neural Networks](https://arxiv.org/abs/1709.01686) (2016) | Уверенные объекты завершают инференс на промежуточном выходе. Показана экономия на изображениях, аналог маршрутизации по уверенности. |
+
+## Архитектуры
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) (2017) | Нормированный локальный оператор распространения улучшает результаты на citation-графах. Нормировку и self-loop для двудольных отношений в нашем протоколе проверяем отдельно. |
+| [Inductive Representation Learning on Large Graphs](https://arxiv.org/abs/1706.02216) (2017) | Индуктивный энкодер с ограниченной выборкой соседей переносится на новые узлы. Основа эффективной модели, для которой добавляется ограничение времени корня. |
+| [How Attentive are Graph Attention Networks?](https://arxiv.org/abs/2105.14491) (2022) | Динамическое внимание снимает проблему одинакового ранжирования соседей у GAT. Выразительность проверена на синтетических и стандартных задачах. Практическая цена проверяется отдельно. |
+| [How Powerful are Graph Neural Networks?](https://arxiv.org/abs/1810.00826) (2019) | Суммирующая агрегация и MLP достигают выражаемости 1-WL при соответствующих условиях. Типизированный вариант с внешней self-связью имеет другую формулу. |
+| [Modeling Relational Data with Graph Convolutional Networks](https://arxiv.org/abs/1703.06103) (2018) | Отдельные параметры отношений и декомпозиции для многоотношенческих графов. Результаты на графах знаний. Классическая база для сравнения с нашим более общим режимом Relational. |
+| [Heterogeneous Graph Transformer](https://arxiv.org/abs/2003.01332) (2020) | Типизированное внимание на крупном графе публикаций. Дополнительная сильная альтернатива при наличии GPU, требует временной дисциплины при перенесении. |
+| [Principal Neighbourhood Aggregation for Graph Nets](https://arxiv.org/abs/2004.05718) (2020) | Сочетает несколько агрегаций и масштабирование по степени. Хорошие результаты при непрерывных признаках. Полезно для проверки роли статистик соседей. |
+
+## Эффективность
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Simplifying Graph Convolutional Networks](https://arxiv.org/abs/1902.07153) (2019) | Вычисляет графовое сглаживание до простой классификации. Сохраняет качество в части статических задач при меньшей цене. Кандидат на временно кэшируемые признаки. |
+| [SIGN: Scalable Inception Graph Neural Networks](https://arxiv.org/abs/2004.11198) (2020) | Предвычисляет многомасштабную агрегацию и обучает дешёвую сеть по готовым каналам. Масштабируется на большие графы. Статическое предвычисление может раскрыть будущее. |
+| [GraphSAINT: Graph Sampling Based Inductive Learning Method](https://arxiv.org/abs/1907.04931) (2020) | Сэмплирует подграфы и корректирует смещение оценок. Улучшает масштабируемость. Общий батч подграфа требует продуманной изоляции временных корней. |
+| [Cluster-GCN: An Efficient Algorithm for Training Deep and Large Graph Convolutional Networks](https://arxiv.org/abs/1905.07953) (2019) | Кластеризация графа даёт компактные локальные батчи и уменьшает дублирование вычислений. Статическое выделение кластеров может учитывать будущее. |
+
+## Временные графы
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [Temporal Graph Networks for Deep Learning on Dynamic Graphs](https://arxiv.org/abs/2006.10637) (2020) | Обновляет память по потоку событий и использует временное агрегирование. Проверен для прогнозирования связей. Адаптация требует правил обновления при равном времени. |
+| [Inductive Representation Learning on Temporal Graphs](https://arxiv.org/abs/2002.07962) (2020) | Внимание по прошлым соседям сочетает функциональные кодировки времени и атрибуты. Опорная архитектура для направленного временного обхода. |
+| [Temporal Graph Benchmark for Machine Learning on Temporal Graphs](https://arxiv.org/abs/2307.01026) (2023) | Стандартизирует хронологические динамические задачи и показывает конкурентность простых методов. Специфика прогнозирования связей отличается от прогнозирования fraud. |
+
+## Детекция fraud
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [BRIGHT: Graph Neural Networks in Real-Time Fraud Detection](https://arxiv.org/abs/2205.13084) (2022) | Исторические представления сущностей и онлайн-прогноз разделены. Авторы сообщают снижение P99 более чем на 75%. Прямой конкурент по каузальности и времени, другой промышленный граф. |
+| [Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters](https://arxiv.org/abs/2008.08692) (2020) | CARE-GNN выбирает похожих соседей по отношениям, ослабляя эффект камуфляжа. Показаны улучшения на Yelp и Amazon. Применение в IEEE-CIS требует хронологического ограничения выборки. |
+| [Pick and Choose: A GNN-based Imbalanced Learning Approach for Fraud Detection](https://doi.org/10.1145/3442381.3449989) (2021) | Выбирает сбалансированные корни и фильтрует сообщения. Улучшает классификацию в несбалансированных графах. Конкурент к взвешенной BCE, если сохранять временную валидность. |
+| [Alleviating the Inconsistency Problem of Applying Graph Neural Network to Fraud Detection](https://arxiv.org/abs/2005.00625) (2020) | Использует контекстные представления и согласованность соседей. Эксперименты на многосвязных графах мошенничества мотивируют абляции по типу отношения. |
+| [Semi-supervised Credit Card Fraud Detection via Attribute-Driven Graph Representation](https://arxiv.org/abs/2412.18287) (2024) | GTAN использует временное внимание и risk-эмбеддинги. На FFSD сообщается AP 0,5767. Перенос risk-меток требует информации о времени их раскрытия. |
+| [CaT-GNN: Enhancing Credit Card Fraud Detection via Causal Temporal Graph Neural Networks](https://arxiv.org/abs/2402.14708) (2024) | Разделяет окружение и более устойчивый сигнал с помощью вмешательства в сообщения. Сообщает ROC-AUC 0,8281 на S-FFSD. Доступность меток и тип выборки ограничивают сопоставимость. |
+| [Causal-guided dual-timescale graph neural networks for explainable fraud detection in mobile payment systems](https://doi.org/10.1007/s44443-026-00950-w) (2026) | Совмещает короткий и длинный временные масштабы. Авторы сообщают ROC-AUC 0,9487 на IEEE-CIS. Число зависит от исходного протокола и графа. |
+| [Rethinking Graph Neural Networks for Anomaly Detection](https://arxiv.org/abs/2205.04954) (2022) | BWGNN использует полосовые спектральные фильтры для аномальных узлов. Результаты поддерживают роль высоких частот. В динамическом графе требуется причинно доступный спектральный оператор. |
+| [GADBench: Revisiting and Benchmarking Supervised Graph Anomaly Detection](https://arxiv.org/abs/2306.12251) (2023) | Сопоставляет GNN и сильные модели по набору аномалий, включая бустинг. Простые таблично-графовые признаки остаются конкурентны. Мотивирует жёсткий контроль, близкий к H1. |
+| [DGraph: A Large-Scale Financial Dataset for Graph Anomaly Detection](https://arxiv.org/abs/2207.03579) (2022) | Публичный крупный финансовый граф и бенчмарк аномалий. Дополнительный датасет для переносимости идей, метки и отношения отличаются от IEEE-CIS. |
+
+## Оценка
+
+| Работа | Метод, результат и применимость |
+| --- | --- |
+| [The Relationship Between Precision-Recall and ROC Curves](https://doi.org/10.1145/1143844.1143874) (2006) | Формализует связь ROC и PR, разбирает некорректность линейной интерполяции PR при переносе точек. Обосновывает раздельную отчётность AP и трапецеидальной оценки. |
+| [The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets](https://doi.org/10.1371/journal.pone.0118432) (2015) | Демонстрирует отличие ROC и PR при дисбалансе. Обосновывает отчётность по AP, Precision@K и фиксированной точности. |
+| [The Jackknife and the Bootstrap for General Stationary Observations](https://doi.org/10.1214/aos/1176347265) (1989) | Блочное ресэмплирование сохраняет локальную зависимость наблюдений. Применение к нашему дрейфующему потоку даёт диагностические интервалы с допущениями о блоках. |

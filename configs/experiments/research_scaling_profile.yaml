@@ -1,0 +1,12 @@
+extends: ../colab_t4.yaml
+train:
+  epochs: 1
+  batch_size: 128
+  eval_batch_size: 256
+  max_targets: 12288
+evaluation:
+  test: false
+  max_targets: 8192
+  top_k: [100, 500, 1000]
+model:
+  sampling: {fanout: [10, 10]}

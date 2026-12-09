@@ -1,0 +1,35 @@
+base: research_scaling_profile.yaml
+study: research_scaling
+runs:
+  - study: scale_width
+    model: {hidden: 32}
+  - study: scale_width
+    model: {hidden: 64}
+  - study: scale_width
+    model: {hidden: 128}
+  - study: scale_width
+    model: {hidden: 256}
+  - study: scale_width
+    model: {hidden: 512}
+  - study: scale_neighbors
+    model: {sampling: {fanout: [5, 5]}}
+  - study: scale_neighbors
+    model: {sampling: {fanout: [10, 10]}}
+  - study: scale_neighbors
+    model: {sampling: {fanout: [25, 25]}}
+  - study: scale_neighbors
+    model: {sampling: {fanout: [50, 50]}}
+  - study: scale_depth
+    model: {layers: 1, sampling: {fanout: [10]}}
+  - study: scale_depth
+    model: {layers: 2, sampling: {fanout: [10, 10]}}
+  - study: scale_depth
+    model: {layers: 3, sampling: {fanout: [10, 10, 10]}}
+  - study: scale_train
+    train: {max_targets: 8192}
+  - study: scale_train
+    train: {max_targets: 16384}
+  - study: scale_train
+    train: {max_targets: 32768}
+  - study: scale_train
+    train: {max_targets: 65536}
