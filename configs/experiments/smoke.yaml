@@ -1,0 +1,25 @@
+base: ../smoke.yaml
+study: smoke
+runs:
+  - model: {name: lightgbm}
+  - model: {name: catboost}
+  - model: {name: xgboost}
+  - model: {name: logistic}
+  - model: {name: mlp}
+  - model: {name: mlp_embeddings}
+  - model: {name: history_boost}
+  - model: {name: gnn, mode: homo, operator: sage}
+  - model: {name: gnn, mode: homo, operator: gcn}
+  - model: {name: gnn, mode: homo, operator: gatv2}
+  - model: {name: gnn, mode: homo, operator: graphconv}
+  - model: {name: gnn, mode: homo, operator: gin}
+  - model: {name: gnn, mode: hetero, operator: sage}
+  - model: {name: gnn, mode: hetero, operator: gcn}
+  - model: {name: gnn, mode: hetero, operator: gatv2}
+  - model: {name: gnn, mode: hetero, operator: graphconv}
+  - model: {name: gnn, mode: hetero, operator: gin}
+  - model: {name: gnn, mode: relational, operator: sage}
+  - model: {name: gnn, mode: relational, operator: gcn}
+  - model: {name: gnn, mode: relational, operator: gatv2}
+  - model: {name: gnn, mode: relational, operator: graphconv}
+  - model: {name: gnn, mode: relational, operator: gin}

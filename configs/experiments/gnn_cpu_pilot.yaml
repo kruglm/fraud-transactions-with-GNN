@@ -1,0 +1,14 @@
+base: gnn_cpu_pilot_profile.yaml
+study: coursework_cpu_pilot
+runs:
+  - protocol: coursework
+    model: {name: gnn, mode: homo, operator: sage}
+  - protocol: coursework
+    model: {name: gnn, mode: homo, operator: gcn}
+  - protocol: coursework
+    model: {name: gnn, mode: hetero, operator: gin}
+  - protocol: coursework
+    model: {name: gnn, mode: hetero, operator: graphconv}
+  - protocol: temporal
+    study: protocol_ablation_cpu_pilot
+    model: {name: gnn, mode: homo, operator: sage}

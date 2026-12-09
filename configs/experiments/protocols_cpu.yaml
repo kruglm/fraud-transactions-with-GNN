@@ -1,0 +1,5 @@
+base: cpu.yaml
+study: protocol_ablation_cpu
+grid:
+  protocol: [coursework, temporal]
+  model.operator: [sage]

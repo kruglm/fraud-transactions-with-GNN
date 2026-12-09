@@ -1,0 +1,9 @@
+extends: cpu.yaml
+threads: 2
+model:
+  sampling:
+    fanout: [4, 4]
+train:
+  max_targets: 16384
+evaluation:
+  max_targets: 12288

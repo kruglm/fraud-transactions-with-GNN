@@ -1,0 +1,9 @@
+base: diagnostic_cpu.yaml
+study: coursework_cpu_diagnostic
+runs:
+  - model: {name: lightgbm, params: {n_estimators: 100}}
+  - model: {name: catboost, params: {iterations: 100}}
+  - model: {name: gnn, mode: homo, operator: sage}
+  - model: {name: gnn, mode: homo, operator: gcn}
+  - model: {name: gnn, mode: hetero, operator: gin}
+  - model: {name: gnn, mode: hetero, operator: graphconv}

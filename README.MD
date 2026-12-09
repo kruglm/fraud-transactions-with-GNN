@@ -1,48 +1,72 @@
-# Title
+# Поиск мошеннических транзакций с помощью GNN
 
-<!-- Change `kisnikser/m1p-template` to `intsystems/your-repository`-->
-[![License](https://badgen.net/github/license/kisnikser/m1p-template?color=green)](https://github.com/kisnikser/m1p-template/blob/main/LICENSE)
-[![GitHub Contributors](https://img.shields.io/github/contributors/kisnikser/m1p-template)](https://github.com/kisnikser/m1p-template/graphs/contributors)
-[![GitHub Issues](https://img.shields.io/github/issues-closed/kisnikser/m1p-template.svg?color=0088ff)](https://github.com/kisnikser/m1p-template/issues)
-[![GitHub Pull Requests](https://img.shields.io/github/issues-pr-closed/kisnikser/m1p-template.svg?color=7f29d6)](https://github.com/kisnikser/m1p-template/pulls)
+Экспериментальная инфраструктура для IEEE-CIS Fraud Detection. Проект сравнивает табличные модели и GNN при одинаковом временном разбиении. Основной протокол ограничивает графовую окрестность информацией, доступной к моменту целевой транзакции. Отдельный диагностический профиль использует полный граф для приближения к экспериментам курсовой.
 
-<table>
-    <tr>
-        <td align="left"> <b> Author </b> </td>
-        <td> Name Surname </td>
-    </tr>
-    <tr>
-        <td align="left"> <b> Consultant </b> </td>
-        <td> Name Surname, PhD/DSc </td>
-    </tr>
-    <tr>
-        <td align="left"> <b> Advisor </b> </td>
-        <td> Name Surname, PhD/DSc </td>
-    </tr>
-</table>
+## Установка и проверка
 
-## Assets
+Запускайте команды из корня репозитория в Python 3.11 или 3.12.
 
-- [LinkReview](LINKREVIEW.md)
-- [Code](code)
-- [Paper](paper/main.pdf)
-- [Slides](slides/main.pdf)
-
-## Abstract
-
-TODO
-
-## Citation
-
-If you find our work helpful, please cite us.
-```BibTeX
-@article{citekey,
-    title={Title},
-    author={Name Surname, Name Surname (consultant), Name Surname (advisor)},
-    year={2025}
-}
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+python -m unittest discover -s tests -v
+python run.py --plan configs/experiments/smoke.yaml
 ```
 
-## Licence
+Последняя команда обучает и оценивает все 22 конфигурации на маленькой синтетической выборке. PyTorch выбирает CUDA при наличии совместимого GPU для нейросетей, CPU — в остальных случаях. Вычислительное устройство, число потоков, seed и параметры модели можно задать в YAML или через `--set`. Для установки CPU-сборки самого PyTorch используйте официальный индекс PyTorch и затем установите проект.
 
-Our project is MIT licensed. See [LICENSE](LICENSE) for details.
+## Данные
+
+Войдите в Kaggle, примите условия соревнования IEEE-CIS Fraud Detection и настройте официальные учётные данные вне проекта. [Соревнование IEEE-CIS](https://www.kaggle.com/c/ieee-fraud-detection/rules) · [Настройка Kaggle CLI](https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md)
+
+```bash
+pip install -e '.[download]'
+python scripts/download_data.py
+python scripts/analyze.py --config configs/base.yaml --out artifacts/analysis
+```
+
+Если файлы уже скачаны, положите два CSV в `data/raw/ieee-cis/` или используйте `python scripts/download_data.py --archive /path/to/ieee-fraud-detection.zip`. Отдельные официальные `train_transaction.csv.zip` и `train_identity.csv.zip` также можно положить в эту папку и читать напрямую. Кэш числового массива и остальных признаков занимает около 1 ГБ на вариант предобработки.
+
+## Google Colab T4
+
+Для дальнейших GPU-экспериментов используйте [проверенный сценарий запуска из терминала](docs/colab_t4.md). Профиль `configs/colab_t4.yaml` использует FP32, переносит подготовленную матрицу признаков на GPU один раз за запуск и оценивает validation. Короткая проверка `scripts/check_t4.py` генерирует синтетические данные с 395 числовыми полями и сравнивает перенос по батчам, кэш на GPU и FP16.
+
+## Запуск экспериментов
+
+```bash
+# Один эксперимент, основной протокол
+python run.py --config configs/homo_sage.yaml
+python run.py --config configs/hetero_gin.yaml --seeds 42 43 44
+
+# Короткий пилот GNN на CPU при необходимости
+python run.py --plan configs/experiments/gnn_cpu_pilot.yaml
+
+# Архивный диагностический профиль со всеми 18 конфигурациями
+python run.py --plan configs/experiments/reproduction.yaml
+
+# Смена графового протокола при одинаковом train-only fit
+python run.py --plan configs/experiments/protocols.yaml
+
+# Контроль источника графового сигнала
+python run.py --plan configs/experiments/controls.yaml
+
+# Сетка качества и эффективности на валидации
+python run.py --plan configs/experiments/efficiency.yaml
+
+# Построение таблиц и графиков из готовых запусков
+python scripts/report.py --runs results/runs --out artifacts/report
+```
+
+Для CPU-пилота используются уменьшенные размерности, батчи и число эпох. Этот профиль использует тот же train-only fit, что и основной, при открытой графовой окрестности. Настройки, близкие к курсовой, находятся в `configs/coursework.yaml`. Для отдельной абляции пропусков используйте план `configs/experiments/missing_edges.yaml`.
+
+Для каждой конфигурации создаётся отдельный каталог с настройками, версиями библиотек, историей, итоговыми метриками, checkpoint и CSV предсказаний. В `summary.json` указываются источник данных, времена, пиковая память и лучшая эпоха. Дополнительную информацию сохраняют `config.json` и `environment.json`. Скрипт отчётности объединяет источники, группирует повторы, вычисляет отклонения от исторической таблицы и строит диаграмму Парето из завершённых запусков сетки эффективности.
+
+## Материалы
+
+- [Состояние проекта и результаты](AGENT_HANDOFF.md)
+- [Анализ исходной курсовой](docs/coursework_analysis.md)
+- [Протоколы и определения метрик](docs/protocol.md)
+- [Журнал исследования](docs/research_log.md)
+- [Историческая таблица 1](results/coursework/table1.csv)
+- [Шаблон статьи](paper/main.pdf) и [материалы доклада](slides/)

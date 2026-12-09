@@ -1,0 +1,20 @@
+extends: base.yaml
+protocol: coursework
+data:
+  split:
+    keep_time_ties: false
+  preprocessing:
+    fit_scope: all
+    numeric_impute: zero
+graph:
+  missing: node
+model:
+  hidden: 512
+  dropout: 0.4
+  sampling:
+    fanout: [25, 25]
+    subgraph: induced
+train:
+  epochs: 10
+  batch_size: 2048
+  eval_batch_size: 4096

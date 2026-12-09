@@ -1,0 +1,39 @@
+extends: data/ieee.yaml
+protocol: temporal
+seed: 42
+device: auto
+threads: 4
+deterministic: true
+model:
+  name: gnn
+  mode: homo
+  operator: sage
+  aggregation: auto
+  layers: 2
+  hidden: 64
+  dropout: 0.3
+  heads: 2
+  embeddings: true
+  embedding_dim: 16
+  node_init: normal
+  relation_aggregation: sum
+  sampling:
+    fanout: [12, 12]
+    method: uniform
+    subgraph: bidirectional
+  params: {}
+train:
+  epochs: 5
+  batch_size: 128
+  eval_batch_size: 256
+  lr: 0.0005
+  weight_decay: 0.1
+  gradient_clip: 1.0
+  scheduler_factor: 0.5
+  scheduler_patience: 2
+  min_lr: 0.00001
+  selection_metric: average_precision
+evaluation:
+  test: true
+  top_k: [100, 1000, 10000]
+output: results/runs

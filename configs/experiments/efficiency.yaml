@@ -1,0 +1,11 @@
+base: efficiency_profile.yaml
+study: efficiency
+runs:
+  - name: h16_f4_l2
+    model: {hidden: 16, layers: 2, sampling: {fanout: [4, 4]}}
+  - name: h32_f4_l2
+    model: {hidden: 32, layers: 2, sampling: {fanout: [4, 4]}}
+  - name: h16_f8_l2
+    model: {hidden: 16, layers: 2, sampling: {fanout: [4, 8]}}
+  - name: h16_f4_l3
+    model: {hidden: 16, layers: 3, sampling: {fanout: [4, 4, 4]}}

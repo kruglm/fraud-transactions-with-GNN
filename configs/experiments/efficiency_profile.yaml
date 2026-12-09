@@ -1,0 +1,7 @@
+extends: cpu.yaml
+threads: 2
+train:
+  max_targets: 12288
+evaluation:
+  test: false
+  max_targets: 8192

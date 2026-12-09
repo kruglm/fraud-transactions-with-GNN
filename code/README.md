@@ -1,23 +1,5 @@
-# Code
+# Реализация экспериментов
 
-This repository contains source code for our paper. The code includes data processing, model building, and visualization of results.
+Код находится в Python-пакете `fraudgnn`. Точка входа обучения — `run.py` в корне репозитория. Подготовка данных и индекс графа отделены от моделей и метрик. Скрипты в `scripts/` загружают данные, считают статистику и строят отчёты из готовых запусков.
 
-> [!IMPORTANT]
-> We use jupyter notebooks for visualization purposes only. Please, keep your code in Python scripts.
-
-## Installation
-
-Clone the repo:
-```bash
-git clone https://github.com/kisnisker/m1p-template.git
-cd m1p-template/code
-```
-
-Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-## Usage
-
-TODO
+Параметры передаются через YAML-конфигурации. Из корня проекта доступны команды установки, тестирования и воспроизведения. [Инструкции](../README.MD)

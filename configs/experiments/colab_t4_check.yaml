@@ -1,0 +1,14 @@
+base: colab_t4_check_profile.yaml
+study: colab_t4_check
+runs:
+  - name: homo_sage_warmup
+    train: {max_targets: 1024, cache_features_on_device: false}
+    evaluation: {max_targets: 512}
+  - name: homo_sage_fp32_host
+    train: {precision: fp32, cache_features_on_device: false}
+  - name: homo_sage_fp32_cached
+  - name: homo_sage_fp16_cached
+    train: {precision: fp16}
+  - name: hetero_gin_fp16_cached
+    model: {mode: hetero, operator: gin}
+    train: {precision: fp16}

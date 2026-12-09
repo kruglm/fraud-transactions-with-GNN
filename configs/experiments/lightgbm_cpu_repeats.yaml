@@ -1,0 +1,6 @@
+base: cpu.yaml
+study: lightgbm_cpu_repeats
+runs:
+  - model:
+      name: lightgbm
+      params: {n_estimators: 100}
