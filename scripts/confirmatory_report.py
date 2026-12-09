@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from research_report import plt, save, write_csv
-from fraudgnn.metrics import paired_ap_intervals, ranking
+from fraudgnn.metrics import paired_ap_contrasts, ranking
 
 QUALITY = ("average_precision", "pr_auc_trapezoid", "roc_auc", "brier", "ece")
 ID_COLUMNS = ["TransactionID", "TransactionDT", "isFraud"]
@@ -101,18 +101,21 @@ def inference(records, repeats):
         if not repeats or config.get("study") not in {"confirmatory_matched", "confirmatory_relation_repeat"}:
             continue
         if config["study"] == "confirmatory_matched":
-            reference = "boost_union"
-            candidates = ["raw_embeddings", "raw_mlp_embeddings", "raw_root_only_embeddings"]
+            pairs = [("raw_embeddings", baseline) for baseline in
+                     ("boost_union", "history_boost_union", "raw_mlp_embeddings", "raw_root_only_embeddings")]
+            pairs.extend([(name, "boost_union") for name in ("raw_mlp_embeddings", "raw_root_only_embeddings")])
         else:
-            reference = "mlp_risk_history"
-            candidates = ["learned_gate", "plain_gnn"]
-        if reference not in data["models"] or any("test" not in data["models"][name] for name in [reference, *candidates]):
+            pairs = [("learned_gate", baseline) for baseline in ("mlp_risk_history", "plain_gnn", "risk_edges_gnn")]
+            pairs.append(("plain_gnn", "mlp_risk_history"))
+        candidates = sorted({name for pair in pairs for name in pair})
+        if any("test" not in data["models"].get(name, {}) for name in candidates):
             continue
-        meta, scores = aligned_predictions(path, [reference, *candidates])
+        meta, scores = aligned_predictions(path, candidates)
         targets, times = meta.isFraud.to_numpy(), meta.TransactionDT.to_numpy()
         for days in (.5, 1, 2, 7):
-            comparisons = paired_ap_intervals(targets, scores, reference, times, days*86400, repeats, data["seed"])
-            for model, result in comparisons.items():
+            comparisons = paired_ap_contrasts(targets, scores, {pair:pair for pair in pairs}, times,
+                                               days*86400, repeats, data["seed"])
+            for (model, reference), result in comparisons.items():
                 bound = result.pop("interval_95") or [None, None]
                 yield {"study": config["study"], "seed": data["seed"], "reference": reference, "model": model,
                        "block_days": days, "lo_95": bound[0], "hi_95": bound[1], **result}

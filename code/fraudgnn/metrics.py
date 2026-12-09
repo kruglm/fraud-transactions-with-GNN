@@ -117,6 +117,12 @@ def _resampled_ap(labels, scores, block, counts):
 
 
 def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=86400, repeats=5000, seed=42):
+    pairs = {name: (name, reference) for name in probabilities if name != reference}
+    return paired_ap_contrasts(labels, probabilities, pairs, times, block_seconds, repeats, seed)
+
+
+def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=86400, repeats=5000, seed=42):
+    """Use the same block draws and each model's AP samples across all contrasts."""
     if block_seconds <= 0 or repeats < 1 or len(labels) != len(times) or not labels.any():
         raise ValueError("Bootstrap requires a positive block duration, replicates and aligned positive observations")
     if not np.isfinite(times).all() or any(len(score) != len(labels) or not np.isfinite(score).all()
@@ -128,17 +134,15 @@ def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=8
     drawn = rng.integers(n_blocks, size=(repeats, n_blocks))
     counts = np.zeros_like(drawn, dtype=np.int32)
     np.add.at(counts, (np.arange(repeats)[:, None], drawn), 1)
-    base = probabilities[reference]
-    base_replicates = _resampled_ap(labels, base, block, counts)
-    base_ap = average_precision_score(labels, base)
+    names = {name for pair in contrasts.values() for name in pair}
+    replicates = {name: _resampled_ap(labels, probabilities[name], block, counts) for name in names}
+    estimates = {name: average_precision_score(labels, probabilities[name]) for name in names}
     results = {}
-    for model, scores in probabilities.items():
-        if model == reference:
-            continue
-        delta = _resampled_ap(labels, scores, block, counts) - base_replicates
+    for key, (model, reference) in contrasts.items():
+        delta = replicates[model] - replicates[reference]
         finite = delta[np.isfinite(delta)]
-        results[model] = {
-            "ap_delta": float(average_precision_score(labels, scores) - base_ap),
+        results[key] = {
+            "ap_delta": float(estimates[model] - estimates[reference]),
             "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
             "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
         }
