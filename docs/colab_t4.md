@@ -88,6 +88,7 @@ python run.py --plan configs/experiments/research_ablation.yaml --output results
 python run.py --plan configs/experiments/research_scaling.yaml --output results/runs/scaling
 python run.py --plan configs/experiments/research_relations.yaml --output results/runs/relations
 python scripts/replay_alternating.py results/runs/hybrid/seed_42 --output results/runs/alternating_replay.json
+python scripts/replay_blends.py results/runs/hybrid/seed_42 --output results/runs/blend-test
 python scripts/research_report.py --runs results/runs --out artifacts/research
 ```
 

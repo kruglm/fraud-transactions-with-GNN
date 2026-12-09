@@ -466,9 +466,12 @@ def scaling(baselines, out):
             continue
         points = sorted(points, key=lambda r: int(r[key]) if key != "fanout" else json.loads(r[key])[0])
         x = [int(r[key]) if key != "fanout" else json.loads(r[key])[0] for r in points]
-        fig, axis = plt.subplots(figsize=(6, 4), layout="constrained")
-        axis.plot(x, [r["average_precision"] for r in points], ".-")
-        axis.set(xlabel=label, ylabel="Validation average precision")
+        fig, (quality, runtime) = plt.subplots(2, 1, sharex=True, figsize=(6, 5), layout="constrained")
+        quality.plot(x, [r["average_precision"] for r in points], "o-", color="#007c83")
+        quality.set_ylabel("Validation AP")
+        runtime.plot(x, [r["inference_s"] for r in points], "o-", color="#8e542c")
+        runtime.set(xlabel=label, ylabel="Validation inference (s)")
+        runtime.set_xticks(x, [f"{v:,}" for v in x])
         save(fig, out/study)
         write_csv(out/f"{study}.csv", points)
 
@@ -530,6 +533,22 @@ def main():
         write_csv(args.out/"alternating_validation_cycles.csv", [
             {"split": replay["split"], "targets": replay["targets"], **stage} for stage in replay["stages"]
         ])
+    blend_replays = []
+    for path in sorted({p for location in args.runs for p in location.rglob("blend_replay.json")}):
+        replay = json.loads(path.read_text())
+        for space, result in replay["models"].items():
+            quality = result["quality"]
+            blend_replays.append({
+                "seed": replay["seed"], "space": space, "split": replay["split"], "targets": replay["targets"],
+                "alpha_boost": result["alpha_boost"], **{key: quality[key] for key in FIELDS},
+                "f1_at_locked_threshold": quality["at_validation_threshold"]["f1"],
+                **{f"precision@{k}": v["precision"] for k, v in quality["top_k"].items()},
+                **{f"recall@{k}": v["recall"] for k, v in quality["top_k"].items()},
+                **{f"recall_at_val_precision_{target}": v["recall"]
+                   for target, v in result["recall_at_validation_precision"].items()},
+            })
+    if blend_replays:
+        write_csv(args.out/"blend_test.csv", blend_replays)
     primary = max(records, key=lambda record: len(record[1]["models"]))[0] if records else None
     for path, summary in records:
         target = args.out if path == primary else args.out/f"{path.parent.name}_seed_{summary['seed']}"
