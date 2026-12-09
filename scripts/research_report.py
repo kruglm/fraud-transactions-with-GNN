@@ -38,6 +38,7 @@ def flatten(records):
         config = json.loads((path/"config.json").read_text())
         common = {key: config[key] for key in ("data", "graph", "model", "train")}
         common["tree"] = config["hybrid"]["tree"]
+        common["embedding_width"] = config["hybrid"].get("embedding_width")
         signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
         for name, result in summary["models"].items():
             options = result["training"]
@@ -109,7 +110,10 @@ def aligned_full_baselines(baselines, records):
                 scores_file = model_path/f"{split}_predictions.csv.gz"
                 if not scores_file.exists():
                     continue
-                predictions = pd.read_csv(scores_file).set_index("TransactionID", verify_integrity=True).loc[cohort["TransactionID"]]
+                predictions = pd.read_csv(scores_file).set_index("TransactionID")
+                if not predictions.index.is_unique:
+                    raise ValueError(f"{run['name']} has duplicate predictions in {split}")
+                predictions = predictions.loc[cohort["TransactionID"]]
                 if not (np.array_equal(predictions["TransactionDT"], cohort["TransactionDT"]) and
                         np.array_equal(predictions["isFraud"], cohort["isFraud"])):
                     raise ValueError(f"{run['name']} has mismatched labels or times for {split}")
@@ -145,9 +149,15 @@ def quality_frontier(rows, out):
         axis.scatter(row[x], row[y], color="#9aa5b1" if dominated else "#007c83", s=35)
         if not dominated:
             frontier.append(row)
-            axis.annotate(row["model"], (row[x], row[y]), xytext=(4, 5), textcoords="offset points")
     frontier.sort(key=lambda r: r[x])
     axis.plot([row[x] for row in frontier], [row[y] for row in frontier], color="#007c83", alpha=.55)
+    for index, row in enumerate(frontier):
+        right = row[x] > np.sqrt(min(r[x] for r in candidates)*max(r[x] for r in candidates))
+        dx, dy = (-7 if right else 7), (15 if index % 2 == 0 else -20)
+        axis.annotate(row["model"].replace("_", " "), (row[x], row[y]), xytext=(dx, dy),
+                      textcoords="offset points", ha="right" if right else "left", fontsize=8,
+                      arrowprops={"arrowstyle": "-", "color": "#007c83", "lw": .7})
+    axis.margins(x=.17, y=.12)
     axis.set(xscale="log", xlabel="Validation inference, including input preparation (s)", ylabel="Average precision")
     write_csv(out/"pareto.csv", frontier)
     save(fig, out/"quality_latency")
@@ -319,10 +329,11 @@ def main():
     write_csv(args.out/"joint_vs_sequential.csv", [row for row in temporal if row["model"].startswith(("residual_", "alternating"))])
     write_csv(args.out/"ablations.csv", [row for row in temporal if any(
         item in row["model"] for item in ("embeddings", "root_only", "leaves", "residual", "score"))])
+    primary = max(records, key=lambda record: len(record[1]["models"]))[0] if records else None
     for path, summary in records:
-        target = args.out if len(records) == 1 else args.out/f"seed_{summary['seed']}"
+        target = args.out if path == primary else args.out/f"{path.parent.name}_seed_{summary['seed']}"
         target.mkdir(exist_ok=True)
-        quality_frontier([row for row in temporal if row["seed"] == summary["seed"]], target)
+        quality_frontier(flatten([(path, summary)]), target)
         pr_curves(path, summary, target)
         ensemble(path, target)
         complementarity(path, target)

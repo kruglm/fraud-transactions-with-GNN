@@ -244,6 +244,8 @@ class HybridStudy:
                 self.register(name, "neural", self.neural_predictor(model, variant, a_build), cost)
         self.ensembles(pa, pg, b_val, g_val, a_pair_cost)
         self.reverse(a_net, a_cfg, a_cost, history)
+        if cfg["hybrid"].get("reverse_mlp", False):
+            self.reverse_mlp()
         self.forward(a_tree, a_tree_cost)
         if cfg["hybrid"].get("cascade", True):
             from .research_analysis import analyze_pair, cascade
@@ -335,6 +337,21 @@ class HybridStudy:
                 )
                 cost["embedding_extraction_train_s"] = extraction
                 self.register(name, "hybrid", self.tree_predictor(booster, matrix), cost)
+
+    def reverse_mlp(self):
+        ds = self.dataset
+        model, config, neural = self.fit_neural("mlp_A", self.a, model_overrides={"name": "mlp"}, fixed=True)
+        predictor = self.neural_predictor(model, config, lambda: ds, representation=0)
+        holdout, seconds = _timed(predictor, self.b_rows)
+
+        def compose(rows, representation):
+            return np.column_stack((self.raw(rows), representation[:, 1:]))
+
+        booster, cost = self.fit_tree("raw_mlp_embeddings", lambda rows: compose(rows, holdout[0]), self.b_rows,
+                                      _categorical_indices(ds), upstream_s=neural["total_train_s"]+seconds)
+        cost["embedding_extraction_train_s"] = seconds
+        self.register("raw_mlp_embeddings", "hybrid",
+                      self.tree_predictor(booster, lambda rows: compose(rows, predictor(rows)[0])), cost)
 
     def forward(self, booster, upstream):
         cfg, ds = self.config, self.dataset

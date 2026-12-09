@@ -56,10 +56,13 @@ class TabularNet(nn.Module):
 
     def forward(self, numeric, category, representation=None):
         features = self.encoder(numeric, category)
-        logits = self.head(features).squeeze(-1)
-        if representation is not None:
-            return logits, features
-        return logits
+        if representation is None:
+            return self.head(features).squeeze(-1)
+        if isinstance(self.head, nn.Identity):
+            return features.squeeze(-1), features
+        for layer in list(self.head)[:-1]:
+            features = layer(features)
+        return self.head[-1](features).squeeze(-1), features
 
 
 class RelationMessages(nn.Module):
