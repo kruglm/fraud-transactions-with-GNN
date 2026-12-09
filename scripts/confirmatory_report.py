@@ -181,12 +181,20 @@ def relation_slices(records, out):
     if not rows:
         return
     write_csv(out/"relation_slices.csv", rows)
-    fig, axis = plt.subplots(figsize=(7,4.2), layout="constrained")
+    fig, (axis, delta) = plt.subplots(1,2,figsize=(10,4.2), layout="constrained")
+    volume = [r for r in rows if r["factor"] == "History volume" and r["seed"] == 42]
+    reference = {r["group"]: r["average_precision"] for r in volume if r["method"] == "mlp_risk_history"}
     for method, label in (("plain_gnn", "GraphSAGE"), ("risk_edges_gnn", "Risk-weighted edges"),
                           ("learned_gate", "Relation gate"), ("mlp_risk_history", "MLP + risk + history")):
-        points = [r for r in rows if r["factor"] == "History volume" and r["method"] == method and r["seed"] == 42]
-        axis.plot([r["group"] for r in points], [r["average_precision"] for r in points], "o-", label=label)
-    axis.set(xlabel="Historical degree quartile (validation boundaries)", ylabel="Test average precision")
+        points = [r for r in volume if r["method"] == method]
+        line, = axis.plot([r["group"] for r in points], [r["average_precision"] for r in points], "o-", label=label)
+        compared = [r for r in points if r["average_precision"] is not None and reference.get(r["group"]) is not None]
+        if method != "mlp_risk_history":
+            delta.plot([r["group"] for r in compared], [r["average_precision"]-reference[r["group"]] for r in compared],
+                       "o-", color=line.get_color())
+    axis.set(xlabel="Historical degree quartile", ylabel="Test average precision")
+    delta.axhline(0, color="#a6afb4", linewidth=1)
+    delta.set(xlabel="Historical degree quartile", ylabel="AP difference vs MLP + risk + history")
     axis.legend(fontsize=8)
     save(fig, out/"relation_by_history")
 
@@ -238,6 +246,22 @@ def matched_repeats(rows, out):
     by_seed.legend(fontsize=7)
     by_time.set(xlabel="Test inference (seconds)", xscale="log")
     save(fig, out/"matched_repeats")
+
+
+def walk_forward(rows, out):
+    rows = [r for r in rows if r["study"] == "confirmatory_walk_forward" and r["split"] == "test"]
+    if not rows:
+        return
+    write_csv(out/"walk_forward.csv", rows)
+    fig, axis = plt.subplots(figsize=(7,4.2), layout="constrained")
+    methods = {"boost_union": "LightGBM on A+B", "raw_embeddings": "GraphSAGE → LightGBM",
+               "raw_mlp_embeddings": "MLP → LightGBM", "raw_root_only_embeddings": "Root only → LightGBM"}
+    for model, label in methods.items():
+        points = sorted((r for r in rows if r["model"] == model), key=lambda r: r["run"])
+        axis.plot([r["run"].split("/")[0] for r in points], [r["average_precision"] for r in points], "o-", label=label)
+    axis.set(xlabel="Chronological evaluation window", ylabel="Test average precision")
+    axis.legend(fontsize=8)
+    save(fig, out/"walk_forward")
 
 
 def alternating(records, out):
@@ -292,6 +316,7 @@ def main():
     save_manifest(args.runs, records, args.out)
     convergence(records, args.out)
     matched_repeats(rows, args.out)
+    walk_forward(rows, args.out)
     alternating(records, args.out)
     relation_slices(records, args.out)
     week_and_alert_tables(records, args.out)
