@@ -1,0 +1,86 @@
+[
+  {
+    "name": "homo_gatv2",
+    "validation_ap": 0.3876531259041888,
+    "run_id": "20261209T222006.202545Z_homo_gatv2_s42",
+    "code_sha256": "74eeb1f1dbd9bedb3f0f7ffef4278ef6b16aaf2a163e6b848ce257d8b4105edb",
+    "model": {
+      "name": "gnn",
+      "mode": "homo",
+      "operator": "gatv2",
+      "aggregation": "auto",
+      "layers": 1,
+      "hidden": 64,
+      "dropout": 0.3,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          10
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  },
+  {
+    "name": "relational_gin",
+    "validation_ap": 0.38183756371789623,
+    "run_id": "20261209T222154.316604Z_relational_gin_s42",
+    "code_sha256": "74eeb1f1dbd9bedb3f0f7ffef4278ef6b16aaf2a163e6b848ce257d8b4105edb",
+    "model": {
+      "name": "gnn",
+      "mode": "relational",
+      "operator": "gin",
+      "aggregation": "auto",
+      "layers": 1,
+      "hidden": 64,
+      "dropout": 0.3,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          10
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  },
+  {
+    "name": "homo_sage",
+    "validation_ap": 0.37548364289345065,
+    "run_id": "20261209T222002.725537Z_homo_sage_s42",
+    "code_sha256": "74eeb1f1dbd9bedb3f0f7ffef4278ef6b16aaf2a163e6b848ce257d8b4105edb",
+    "model": {
+      "name": "gnn",
+      "mode": "homo",
+      "operator": "sage",
+      "aggregation": "auto",
+      "layers": 1,
+      "hidden": 64,
+      "dropout": 0.3,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          10
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  }
+]

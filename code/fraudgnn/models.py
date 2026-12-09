@@ -154,7 +154,7 @@ class GraphLayer(nn.Module):
             root_types = n_relations + 1 if self.mode == "hetero" else 1
             self.root = nn.ModuleList(nn.Linear(width, width) for _ in range(root_types))
 
-    def forward(self, features, by_type, edges, context=None):
+    def forward(self, features, by_type, edges, context=None, transaction_only=False):
         if self.mode == "homo":
             return self.conv(features, edges)
         if self.mode == "hetero":
@@ -166,6 +166,9 @@ class GraphLayer(nn.Module):
             root = self.root[0](features)
         indices, updates = [], []
         for kind, (conv, edge) in enumerate(zip(self.messages, edges)):
+            if transaction_only and kind % 2 == 0:
+                # The classifier and exposed representations only consume transactions.
+                continue
             if edge.numel():
                 weights = None
                 if self.risk_edges and kind % 2 == 0:
@@ -228,8 +231,10 @@ class GraphNet(nn.Module):
             lookup = torch.zeros_like(embedding_ids)
             lookup[by_type[0]] = trx_inverse
             context = (lookup, *relation_data)
+        last = len(self.convs)
         for layer, conv in enumerate(self.convs, 1):
-            features = F.dropout(F.relu(conv(features, by_type, edges, context)), self.dropout, self.training)
+            updates = conv(features, by_type, edges, context, transaction_only=layer == last)
+            features = F.dropout(F.relu(updates), self.dropout, self.training)
             if representation == layer:
                 selected = features[roots]
         logits = self.head(features[roots]).squeeze(-1)

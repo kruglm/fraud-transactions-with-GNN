@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import FuncFormatter, LogLocator
 
 from research_report import plt, save, write_csv
 from fraudgnn.metrics import paired_ap_contrasts, ranking
@@ -230,6 +231,7 @@ def convergence(records, out):
 def matched_repeats(rows, out):
     methods = {
         "boost_union": ("LightGBM on A+B", "#143C51", "o"),
+        "history_boost_union": ("LightGBM + history on A+B", "#52752B", "v"),
         "raw_mlp_embeddings": ("MLP → LightGBM", "#A45730", "^"),
         "raw_embeddings": ("GraphSAGE → LightGBM", "#077A7F", "s"),
         "raw_root_only_embeddings": ("Root only → LightGBM", "#806080", "D"),
@@ -244,10 +246,12 @@ def matched_repeats(rows, out):
                      marker=marker, label=label, linewidth=1)
         by_time.scatter([r["inference_s"] for r in points], [r["average_precision"] for r in points],
                         color=color, marker=marker)
-    by_seed.set(xlabel="Training seed", ylabel="Average precision on 118,108 test transactions",
+    by_seed.set(xlabel="Training seed", ylabel="Test average precision",
                 xticks=sorted({r["seed"] for r in rows}))
     by_seed.legend(fontsize=7)
     by_time.set(xlabel="Test inference (seconds)", xscale="log")
+    by_time.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 3, 4, 6)))
+    by_time.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
     save(fig, out/"matched_repeats")
 
 

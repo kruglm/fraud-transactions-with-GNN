@@ -17,7 +17,7 @@ from fraudgnn.config import load_config, merge
 from fraudgnn.data import FILES
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.metrics import paired_block_bootstrap
-from fraudgnn.models import GraphNet, RelationMessages, tensor_batch
+from fraudgnn.models import GraphLayer, GraphNet, RelationMessages, tensor_batch
 from fraudgnn.relation_study import prefix_risks
 from fraudgnn.synthetic import generate
 from fraudgnn import training
@@ -149,6 +149,16 @@ class TwoStagePreprocessingTests(unittest.TestCase):
         weighted_nodes, weighted = layer(x, e, torch.ones(e.shape[1]))
         torch.testing.assert_close(original_nodes, weighted_nodes)
         torch.testing.assert_close(original, weighted)
+
+    def test_final_typed_layer_can_skip_unused_entity_updates(self):
+        x = torch.tensor([[2., 1.], [3., 2.], [4., 1.]])
+        groups = (torch.tensor([0, 1]), torch.tensor([2]))
+        edges = (torch.tensor([[0, 1], [2, 2]]), torch.tensor([[2, 2], [0, 1]]))
+        config = {**self.config["model"], "hidden": 2, "mode": "relational"}
+        layer = GraphLayer(config, 1)
+        full = layer(x, groups, edges)
+        optimized = layer(x, groups, edges, transaction_only=True)
+        torch.testing.assert_close(full[groups[0]], optimized[groups[0]], atol=0, rtol=0)
 
     def test_alternating_can_use_an_unsquashed_logit(self):
         class SaturatingModel(torch.nn.Module):

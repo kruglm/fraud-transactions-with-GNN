@@ -1,0 +1,87 @@
+[
+  {
+    "name": "relational_gin_low_dropout",
+    "validation_ap": 0.42525264238332566,
+    "run_id": "20261209T230347.917260Z_relational_gin_low_dropout_s42",
+    "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+    "model": {
+      "name": "gnn",
+      "mode": "relational",
+      "operator": "gin",
+      "aggregation": "auto",
+      "layers": 1,
+      "hidden": 64,
+      "dropout": 0.15,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          10
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  },
+  {
+    "name": "homo_gatv2_reference",
+    "validation_ap": 0.41862706990977205,
+    "run_id": "20261209T230035.516977Z_homo_gatv2_reference_s42",
+    "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+    "model": {
+      "name": "gnn",
+      "mode": "homo",
+      "operator": "gatv2",
+      "aggregation": "auto",
+      "layers": 1,
+      "hidden": 64,
+      "dropout": 0.3,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          10
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  },
+  {
+    "name": "homo_sage_two_layers",
+    "validation_ap": 0.4102805155303201,
+    "run_id": "20261209T230504.482654Z_homo_sage_two_layers_s42",
+    "code_sha256": "a26053106dca5c2e7096e3e862eb8121b5255a8770c51315a1e59fab574c8112",
+    "model": {
+      "name": "gnn",
+      "mode": "homo",
+      "operator": "sage",
+      "aggregation": "auto",
+      "layers": 2,
+      "hidden": 64,
+      "dropout": 0.3,
+      "heads": 2,
+      "embeddings": true,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "sum",
+      "sampling": {
+        "fanout": [
+          5,
+          5
+        ],
+        "method": "uniform",
+        "subgraph": "bidirectional"
+      },
+      "params": {}
+    }
+  }
+]
