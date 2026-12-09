@@ -103,6 +103,31 @@ def hybrid_seed_summary(rows):
     return statistics
 
 
+def repeated_representations(records, out):
+    methods = {
+        "boost_B": ("LightGBM on B", "#6e536d"),
+        "raw_embeddings": ("GraphSAGE → LightGBM", "#007c83"),
+        "raw_mlp_embeddings": ("MLP → LightGBM", "#a55831"),
+    }
+    repeated = [(path, summary) for path, summary in records
+                if all("test" in summary["models"].get(name, {}) for name in methods)]
+    if not repeated:
+        return
+    rows = [r for r in flatten(repeated) if r["split"] == "test" and r["model"] in methods]
+    fig, (paired, latency) = plt.subplots(1, 2, sharey=True, figsize=(10, 4), layout="constrained")
+    for model, (label, color) in methods.items():
+        points = sorted((r for r in rows if r["model"] == model), key=lambda r: r["seed"])
+        ap = [r["average_precision"] for r in points]
+        paired.plot([r["seed"] for r in points], ap, "o-", label=label, color=color)
+        latency.scatter([r["inference_wall_s"] for r in points], ap, color=color)
+    paired.set(xlabel="Training seed", ylabel="Test average precision", xticks=sorted({r["seed"] for r in rows}))
+    paired.legend(fontsize=8, loc="lower left")
+    latency.set(xlabel="End-to-end inference (s)", xscale="log")
+    latency.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 3)))
+    latency.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+    save(fig, out/"representation_repeats")
+
+
 def aligned_full_baselines(baselines, records):
     result = []
     seen = set()
@@ -512,6 +537,7 @@ def main():
     architecture(args.out)
     records = research_records(args.runs)
     temporal = flatten(records)
+    repeated_representations(records, args.out)
     write_csv(args.out/"aligned_full_baselines.csv", aligned_full_baselines(baseline_runs, records))
     matched_representation_comparisons(records, baseline_runs, args.out)
     write_csv(args.out/"graph_ablations.csv", [row for row in baselines if row["study"] == "temporal_ablation"])

@@ -1,0 +1,25 @@
+{
+  "reference": "boost_B",
+  "comparisons": {
+    "raw_embeddings": {
+      "ap_delta": -0.0032168660190199927,
+      "interval_95": [
+        -0.02331072892267133,
+        0.01933831727741686
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    },
+    "raw_mlp_embeddings": {
+      "ap_delta": 0.025832441360209957,
+      "interval_95": [
+        0.0043600580498577325,
+        0.04863252145266493
+      ],
+      "blocks": 42,
+      "block_seconds": 86400,
+      "replicates": 200
+    }
+  }
+}
