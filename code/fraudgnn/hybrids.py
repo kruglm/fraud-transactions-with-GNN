@@ -201,7 +201,7 @@ class HybridStudy:
             "peak_rss_bytes": memory.rss, "peak_gpu_allocated_bytes": peak,
         }
 
-    def neural_predictor(self, model, cfg, build, representation=None, graph=None):
+    def neural_predictor(self, model, cfg, build, representation=None, graph=None, output_logits=False):
         graph = self.graph if graph is None else graph
 
         def predict(rows):
@@ -210,6 +210,7 @@ class HybridStudy:
             store, upload = stage_features(view, cfg)
             scores, timing = _infer_torch(
                 model, view, graph, cfg, rows, store, warmup=True, representation=representation,
+                output_logits=output_logits,
             )
             model.to("cpu")
             return scores, {**timing, "prepare_model_input_s": prep, "feature_upload_s": upload,
@@ -484,10 +485,10 @@ class HybridStudy:
             model, variant, profile = self.fit_neural(
                 f"alternate_cycle_{cycle+1}", view, model=model, fixed=True, epochs=1,
             )
-            neural = self.neural_predictor(model, variant, lambda: replace(ds, residual_clip=bound))
-            (b_score, _), neural_s = _timed(neural, self.b_rows)
+            neural = self.neural_predictor(model, variant, lambda: replace(ds, residual_clip=bound), output_logits=True)
+            (b_correction, _), neural_s = _timed(neural, self.b_rows)
             y = ds.labels[self.b_rows]
-            target = anti_gradient(y, updated[self.b_rows] + logits(b_score), profile["positive_weight"])
+            target = anti_gradient(y, updated[self.b_rows] + b_correction, profile["positive_weight"])
             after_gnn = replay_phase(model, variant)
             x, input_s = _timed(self.raw, self.b_rows)
             tree, tree_s = _timed(

@@ -130,7 +130,8 @@ def add_logit_offset(score, dataset, rows):
     return score.float() + offset
 
 
-def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False, representation=None):
+def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False, representation=None,
+                 output_logits=False):
     model.eval()
     device = config["resolved_device"]
     size = config["train"]["eval_batch_size"]
@@ -156,7 +157,8 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
             score = add_logit_offset(score, dataset, ids)
             _sync(device)
             forward += time.perf_counter() - tick
-            result.append(score.float().sigmoid().cpu().numpy())
+            score = score.float()
+            result.append((score if output_logits else score.sigmoid()).cpu().numpy())
             if representation is not None:
                 representations.append(hidden.float().cpu().numpy())
         scores = np.concatenate(result)

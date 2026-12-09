@@ -19,6 +19,7 @@ from fraudgnn.metrics import paired_block_bootstrap
 from fraudgnn.models import GraphNet, RelationMessages, tensor_batch
 from fraudgnn.relation_study import prefix_risks
 from fraudgnn.synthetic import generate
+from fraudgnn.training import _infer_torch
 
 
 class TwoStagePreprocessingTests(unittest.TestCase):
@@ -146,6 +147,19 @@ class TwoStagePreprocessingTests(unittest.TestCase):
         weighted_nodes, weighted = layer(x, e, torch.ones(e.shape[1]))
         torch.testing.assert_close(original_nodes, weighted_nodes)
         torch.testing.assert_close(original, weighted)
+
+    def test_alternating_can_use_an_unsquashed_logit(self):
+        class SaturatingModel(torch.nn.Module):
+            def forward(self, numeric, category):
+                return torch.full((len(numeric),), 22.)
+
+        study = self.study()
+        config = merge(self.config, {"model": {"name": "mlp"}})
+        rows = np.array([120, 122])
+        raw, _ = _infer_torch(SaturatingModel(), study.dataset, None, config, rows, None, output_logits=True)
+        score, _ = _infer_torch(SaturatingModel(), study.dataset, None, config, rows, None)
+        np.testing.assert_array_equal(raw, [22., 22.])
+        np.testing.assert_array_equal(score, [1., 1.])
 
 
 if __name__ == "__main__":
