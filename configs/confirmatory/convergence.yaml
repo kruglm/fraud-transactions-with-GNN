@@ -1,0 +1,12 @@
+base: profile.yaml
+study: confirmatory_convergence
+runs:
+  - name: mlp
+    model: {name: mlp}
+  - name: mlp_embeddings
+    model: {name: mlp_embeddings}
+  - name: homo_sage
+  - name: root_only
+    model: {sampling: {fanout: [0]}}
+  - name: homo_sage_zero_vertices
+    model: {embeddings: false}

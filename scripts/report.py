@@ -120,7 +120,9 @@ def comparison(rows):
             ):
                 value = current[new] if current else None
                 entry[new] = value
-                entry[f"delta_{new}"] = value - float(old[reference]) if value is not None else None
+                difference = (f"arithmetic_gap_{new}_vs_unknown_historical_pr_auc"
+                              if reference == "pr_auc" else f"delta_{new}")
+                entry[difference] = value - float(old[reference]) if value is not None else None
             table.append(entry)
     return table
 

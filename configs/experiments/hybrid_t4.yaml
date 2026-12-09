@@ -17,6 +17,7 @@ evaluation:
   test_groups: [upstream_control, tabular, neural, ensemble, hybrid, alternating]
   bootstrap_repeats: 200
 hybrid:
+  stage_b_fit: stage_a
   tree:
     n_estimators: 160
     num_leaves: 31

@@ -1,8 +1,10 @@
 """Serialization and process memory measurements shared by entry points."""
+import hashlib
 import json
 import os
 import threading
 
+import numpy as np
 import psutil
 
 
@@ -10,6 +12,23 @@ def json_write(path, data):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def sample_manifest(output, dataset, **cohorts):
+    """Store exact transaction IDs privately and population hashes for public verification."""
+    ids_by_split, manifest = {}, {}
+    for name, rows in cohorts.items():
+        ids = np.asarray(dataset.ids[rows], dtype="<i8")
+        population = np.unique(ids)
+        if len(population) != len(ids):
+            raise ValueError(f"Cohort {name} has duplicate transactions")
+        ids_by_split[name] = ids
+        manifest[name] = {
+            "n_unique": len(population), "sha256_ordered_ids_int64_le": hashlib.sha256(ids.tobytes()).hexdigest(),
+            "sha256_sorted_ids_int64_le": hashlib.sha256(population.tobytes()).hexdigest(),
+        }
+    np.savez_compressed(output/"transaction_ids.npz", **ids_by_split)
+    return manifest
 
 
 class PeakMemory:

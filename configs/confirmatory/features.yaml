@@ -1,0 +1,12 @@
+base: screen_profile.yaml
+study: confirmatory_features
+runs:
+  - name: reference
+  - name: no_time_input
+    data: {preprocessing: {include_time: false}}
+  - name: numeric_missing_indicators
+    data: {preprocessing: {numeric_missing_indicator: true}}
+  - name: unknown_as_missing
+    data: {preprocessing: {unknown_category: as_missing}}
+  - name: connect_missing_nodes
+    graph: {missing: node}

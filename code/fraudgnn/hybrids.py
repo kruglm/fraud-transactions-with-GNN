@@ -14,9 +14,10 @@ from sklearn.neural_network import MLPClassifier
 from .artifacts import PeakMemory, json_write
 from .boosting import boost_input
 from .config import merge
+from .data import prepare
 from .graph import TransactionGraph, history_features
 from .metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
-from .training import _batches, _environment, _fit_torch, _infer_torch, _write_predictions, stage_features
+from .training import _batches, _fit_torch, _infer_torch, _target_rows, _write_predictions, stage_features
 
 
 def logits(probability):
@@ -33,6 +34,16 @@ def chronological_view(dataset, start, stop):
     return replace(dataset, manifest={**dataset.manifest, "splits": {
         **dataset.manifest["splits"], "train": [start, stop],
     }})
+
+
+def prepare_stages(config):
+    """Fit the first-stage views on A and the second-stage views on outer train."""
+    prefix, prefix_profile = prepare(config)
+    if config["hybrid"].get("stage_b_fit", "outer_train") == "stage_a":
+        return prefix, prefix, {"stage_a": prefix_profile, "stage_b": prefix_profile}
+    stage_b_config = merge(config, {"data": {"preprocessing": {"fit_train_fraction": 1.0}}})
+    outer, outer_profile = prepare(stage_b_config)
+    return prefix, outer, {"stage_a": prefix_profile, "stage_b": outer_profile}
 
 
 def feature_view(dataset, extra=None, leaves=None, offset=None, raw=True, leaves_per_tree=31):
@@ -111,27 +122,37 @@ def _categorical_indices(dataset):
 
 
 class HybridStudy:
-    def __init__(self, dataset, config, output):
+    def __init__(self, dataset, config, output, upstream=None):
         if config["protocol"] != "temporal" or config["data"]["preprocessing"]["fit_scope"] != "train":
             raise ValueError("Hybrid fitting requires the prospective temporal protocol")
         self.dataset, self.config, self.output = dataset, config, Path(output)
-        self.cut = dataset.manifest["fit_end"]
+        self.upstream = dataset if upstream is None else upstream
+        if (self.upstream.manifest["sha256"] != dataset.manifest["sha256"]
+                or self.upstream.manifest["splits"] != dataset.manifest["splits"]
+                or not np.array_equal(self.upstream.ids, dataset.ids)):
+            raise ValueError("Both stages must represent the same ordered transactions and time splits")
+        self.cut = self.upstream.manifest["fit_end"]
         if not 0 < self.cut < dataset.train_end:
             raise ValueError("Configure a nonempty first-stage training prefix and holdout")
         self.threads = config["threads"]
         self.val = dataset.rows("val", config["evaluation"].get("max_targets"))
         self.labels = dataset.labels[self.val]
-        self.a = chronological_view(dataset, 0, self.cut)
+        self.a = chronological_view(self.upstream, 0, self.cut)
         self.b = chronological_view(dataset, self.cut, dataset.train_end)
         self.graph, self.graph_s = _timed(TransactionGraph, dataset, config)
+        self.a_graph = self.graph.with_fit_end(self.cut)
         self.a_rows = self.a.rows("train", config["train"].get("max_targets"))
         self.b_rows = self.b.rows("train", config["train"].get("max_targets"))
+        self.union_rows = np.concatenate((self.a_rows, self.b_rows))
         self.results = {}
         self.predictors = {}
         self.memory = {}
 
     def raw(self, rows, history=None):
         return boost_input(self.dataset, history, rows, "lightgbm")
+
+    def upstream_raw(self, rows):
+        return boost_input(self.upstream, None, rows, "lightgbm")
 
     def fit_tree(self, name, matrix, training, category=(), upstream_s=0.):
         x, input_s = _timed(matrix, training)
@@ -152,7 +173,8 @@ class HybridStudy:
             return p, {"tree_forward_s": forward, "input_s": input_s}
         return predict
 
-    def fit_neural(self, name, view, model=None, model_overrides=None, fixed=False, epochs=None):
+    def fit_neural(self, name, view, model=None, model_overrides=None, fixed=False, epochs=None,
+                   graph=None, train_rows=None):
         patch = {"train": {"fixed_epochs": fixed}}
         if model_overrides:
             patch["model"] = model_overrides
@@ -167,24 +189,27 @@ class HybridStudy:
         with memory:
             store, upload = stage_features(view, cfg)
             fitted, history, best, profile = _fit_torch(
-                view, self.graph, cfg, self.output / f"{name}.pt", store, model=model,
+                view, self.graph if graph is None else graph, cfg, self.output / f"{name}.pt", store,
+                model=model, train_rows=train_rows,
             )
         peak = torch.cuda.max_memory_allocated() if device == "cuda" else None
         json_write(self.output/f"{name}_history.json", history)
         fitted.to("cpu")
         return fitted, cfg, {
             **profile, "neural_train_s": profile["training_s"], "feature_upload_s": upload,
-            "total_train_s": profile["training_s"] + upload, "best_epoch": best,
+            "total_train_s": profile["fit_wall_s"] + upload, "best_epoch": best,
             "peak_rss_bytes": memory.rss, "peak_gpu_allocated_bytes": peak,
         }
 
-    def neural_predictor(self, model, cfg, build, representation=None):
+    def neural_predictor(self, model, cfg, build, representation=None, graph=None):
+        graph = self.graph if graph is None else graph
+
         def predict(rows):
             model.to(cfg["resolved_device"])
             view, prep = _timed(build)
             store, upload = stage_features(view, cfg)
             scores, timing = _infer_torch(
-                model, view, self.graph, cfg, rows, store, warmup=True, representation=representation,
+                model, view, graph, cfg, rows, store, warmup=True, representation=representation,
             )
             model.to("cpu")
             return scores, {**timing, "prepare_model_input_s": prep, "feature_upload_s": upload,
@@ -207,9 +232,13 @@ class HybridStudy:
             "recall_at_validation_precision": evaluate_operating_points(y, scores, points), "inference": timing,
         }
 
-    def register(self, name, group, predict, training):
+    def register(self, name, group, predict, training, training_cohort=None):
+        if training_cohort is None:
+            training_cohort = {"upstream_control": "A", "tabular": "B", "neural": "B"}.get(group, "union")
+            if name.startswith("blend_"):
+                training_cohort = "A"
         scores, val = self._evaluate(self.val, predict)
-        self.results[name] = {"group": group, "training": training, "val": val}
+        self.results[name] = {"group": group, "training": training, "training_cohort": training_cohort, "val": val}
         self.predictors[name] = predict
         _write_predictions(self.output/f"{name}_val_predictions.csv.gz", self.dataset, self.val, scores)
         json_write(self.output/"completed_models.json", self.results)
@@ -220,14 +249,19 @@ class HybridStudy:
         ds = self.dataset
         cfg = self.config
         history, history_s = _timed(history_features, ds, self.graph)
+        if cfg["hybrid"].get("exact_budget", False):
+            self.matched_controls(history, history_s)
+            if cfg["evaluation"]["test"]:
+                self.finalize()
+            return self.results
         category = _categorical_indices(ds)
         # Common upstream models only use the early block A. Fixed neural epochs avoid selecting on B.
-        a_tree, a_tree_cost = self.fit_tree("boost_A", self.raw, self.a_rows, category)
-        pa = self.tree_predictor(a_tree, self.raw)
+        a_tree, a_tree_cost = self.fit_tree("boost_A", self.upstream_raw, self.a_rows, _categorical_indices(self.upstream))
+        pa = self.tree_predictor(a_tree, self.upstream_raw)
         b_val = self.register("boost_A", "upstream_control", pa, a_tree_cost)
-        a_net, a_cfg, a_cost = self.fit_neural("gnn_A", self.a, fixed=True)
+        a_net, a_cfg, a_cost = self.fit_neural("gnn_A", self.a, fixed=True, graph=self.a_graph)
         a_build = lambda: ds
-        pg = self.neural_predictor(a_net, a_cfg, a_build)
+        pg = self.neural_predictor(a_net, a_cfg, self.upstream_view, graph=self.a_graph)
         g_val = self.register("gnn_A", "upstream_control", pg, a_cost)
         a_pair_cost = a_tree_cost["total_train_s"] + a_cost["total_train_s"]
         for name, matrix in (("boost_B", self.raw),
@@ -254,6 +288,34 @@ class HybridStudy:
         if cfg["evaluation"]["test"]:
             self.finalize()
         return self.results
+
+    def upstream_view(self):
+        return self.upstream
+
+    def matched_controls(self, history, history_s):
+        cfg = self.config
+        historical = functools.partial(self.raw, history=history)
+        for name, matrix, rows, aggregation in (
+            ("boost_B", self.raw, self.b_rows, 0.0),
+            ("boost_union", self.raw, self.union_rows, 0.0),
+            ("history_boost_union", historical, self.union_rows, history_s),
+        ):
+            tree, cost = self.fit_tree(name, matrix, rows, _categorical_indices(self.dataset))
+            cost.update(training_labels=len(rows), historical_features_s=aggregation)
+            cost["total_train_s"] += aggregation
+            self.register(name, "tabular", self.tree_predictor(tree, matrix), cost,
+                          training_cohort="B" if name == "boost_B" else "union")
+        model, variant, cost = self.fit_neural("mlp_union", self.dataset, model_overrides={"name": "mlp"},
+                                              train_rows=self.union_rows)
+        self.register("mlp_union", "neural", self.neural_predictor(model, variant, lambda: self.dataset),
+                      {**cost, "training_labels": len(self.union_rows)}, training_cohort="union")
+        layers = cfg["model"]["layers"]
+        for name, overrides, representation in (
+            ("raw_mlp_embeddings", {"name": "mlp"}, 0),
+            ("raw_embeddings", {}, layers),
+            ("raw_root_only_embeddings", {"sampling": {"fanout": [0]*layers}}, layers),
+        ):
+            self.reverse_control(name, overrides, representation)
 
     def ensembles(self, pa, pg, b_val, g_val, a_pair_cost):
         cfg = self.config
@@ -308,7 +370,7 @@ class HybridStudy:
         audit = self.config["hybrid"]
         last = net_cfg["model"]["layers"]
         for layer in audit.get("embedding_layers", [last]):
-            encoder = self.neural_predictor(net, net_cfg, lambda: ds, representation=layer)
+            encoder = self.neural_predictor(net, net_cfg, self.upstream_view, representation=layer, graph=self.a_graph)
             holdout, extraction = _timed(encoder, self.b_rows)
             for spec in audit["reverse_variants"]:
                 name = spec if layer == last else f"{spec}_layer{layer}"
@@ -339,25 +401,31 @@ class HybridStudy:
                 self.register(name, "hybrid", self.tree_predictor(booster, matrix), cost)
 
     def reverse_mlp(self):
-        ds = self.dataset
-        model, config, neural = self.fit_neural("mlp_A", self.a, model_overrides={"name": "mlp"}, fixed=True)
-        predictor = self.neural_predictor(model, config, lambda: ds, representation=0)
+        self.reverse_control("raw_mlp_embeddings", {"name": "mlp"}, 0, "mlp_A")
+
+    def reverse_control(self, name, overrides, representation, upstream_name=None):
+        model, config, neural = self.fit_neural(upstream_name or f"{name}_A", self.a, model_overrides=overrides,
+                                               fixed=True, graph=self.a_graph)
+        predictor = self.neural_predictor(model, config, self.upstream_view, representation=representation,
+                                          graph=self.a_graph)
         holdout, seconds = _timed(predictor, self.b_rows)
 
         def compose(rows, representation):
             return np.column_stack((self.raw(rows), representation[:, 1:]))
 
-        booster, cost = self.fit_tree("raw_mlp_embeddings", lambda rows: compose(rows, holdout[0]), self.b_rows,
-                                      _categorical_indices(ds), upstream_s=neural["total_train_s"]+seconds)
-        cost["embedding_extraction_train_s"] = seconds
-        self.register("raw_mlp_embeddings", "hybrid",
+        booster, cost = self.fit_tree(name, lambda rows: compose(rows, holdout[0]), self.b_rows,
+                                      _categorical_indices(self.dataset), upstream_s=neural["total_train_s"]+seconds)
+        cost.update(embedding_extraction_train_s=seconds, neural_train_s=neural["neural_train_s"],
+                    parameters=neural["parameters"], training_labels=len(self.union_rows),
+                    peak_gpu_allocated_bytes=neural["peak_gpu_allocated_bytes"], peak_rss_bytes=neural["peak_rss_bytes"])
+        self.register(name, "hybrid",
                       self.tree_predictor(booster, lambda rows: compose(rows, predictor(rows)[0])), cost)
 
     def forward(self, booster, upstream):
         cfg, ds = self.config, self.dataset
         stop = len(ds.ids) if cfg["evaluation"]["test"] else ds.manifest["splits"]["val"][1]
         (extra, leaves), extraction = _timed(
-            frozen_inputs, booster, ds, self.cut, stop, self.threads, cfg["hybrid"]["leaf_trees"],
+            frozen_inputs, booster, self.upstream, self.cut, stop, self.threads, cfg["hybrid"]["leaf_trees"],
         )
         varieties = {
             "gnn_score_only": {"extra": extra, "raw": False},
@@ -425,7 +493,7 @@ class HybridStudy:
 
     def finalize(self):
         evaluation = self.config["evaluation"]
-        locked = evaluation.get("fixed_finalists", [])
+        locked = list(evaluation.get("fixed_finalists", []))
         if locked:
             if len(set(locked)) != len(locked) or any(name not in self.results for name in locked):
                 raise ValueError("Fixed finalists must be distinct completed models")
@@ -436,14 +504,15 @@ class HybridStudy:
                     locked.append(max(possible, key=lambda name: self.results[name]["val"]["quality"]["average_precision"]))
         json_write(self.output/"locked_selection.json", {"criterion": "fixed list" if evaluation.get("fixed_finalists") else "validation average precision", "models": locked})
         ds = self.dataset
-        test = ds.rows("test", self.config["evaluation"].get("max_targets"))
+        test = _target_rows(ds, "test", self.config)
         scores = {}
         for name in locked:
             pred, self.results[name]["test"] = self._evaluate(test, self.predictors[name], self.results[name]["val"])
             scores[name] = pred
             _write_predictions(self.output/f"{name}_test_predictions.csv.gz", ds, test, pred)
-        reference = next((name for name in locked if self.results[name]["group"] == "tabular"), None)
-        if reference:
+        reference = evaluation.get("bootstrap_reference") or next(
+            (name for name in locked if self.results[name]["group"] == "tabular"), None)
+        if reference and evaluation["bootstrap_repeats"]:
             intervals = {
                 name: paired_block_bootstrap(ds.labels[test], pred, scores[reference], ds.times[test],
                                              repeats=self.config["evaluation"]["bootstrap_repeats"], seed=self.config["seed"])

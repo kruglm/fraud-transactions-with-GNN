@@ -266,6 +266,10 @@ def _prepare_files(paths, target, options, identity, rels):
     category_stats = {}
     category_maps = {}
     entity_codes = {}
+    oov_policy = prep.get("unknown_category", "separate")
+    if oov_policy not in {"separate", "as_missing"}:
+        raise ValueError(f"Unknown category policy: {oov_policy}")
+    oov_code = 0 if oov_policy == "separate" else 1
     for name in dict.fromkeys([*categorical, *sorted(entity_columns)]):
         values = get_column(name).astype("string")
         codes, vocabulary = pd.factorize(values, sort=False)
@@ -278,7 +282,7 @@ def _prepare_files(paths, target, options, identity, rels):
         missing = codes == -1
         missing_counts += missing
         oov = codes >= vocab_size
-        category_matrix[:, len(category_stats)] = np.where(missing, 1, np.where(oov, 0, codes + 2))
+        category_matrix[:, len(category_stats)] = np.where(missing, 1, np.where(oov, oov_code, codes + 2))
         category_maps[name] = vocabulary[:vocab_size].tolist()
         novel = {}
         for split, (lo, hi) in splits.items():

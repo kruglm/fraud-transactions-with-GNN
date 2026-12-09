@@ -1,0 +1,14 @@
+extends: [../experiments/hybrid_t4.yaml, profile.yaml]
+study: confirmatory_matched
+data:
+  preprocessing: {fit_train_fraction: 0.6}
+train:
+  max_targets: 32768
+evaluation:
+  test: true
+  fixed_finalists: [boost_B, boost_union, history_boost_union, mlp_union, raw_mlp_embeddings, raw_embeddings, raw_root_only_embeddings]
+  bootstrap_reference: boost_union
+  bootstrap_repeats: 0
+hybrid:
+  stage_b_fit: outer_train
+  exact_budget: true

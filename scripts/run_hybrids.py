@@ -12,12 +12,12 @@ import numpy as np
 import torch
 from threadpoolctl import threadpool_limits
 
-from fraudgnn.artifacts import PeakMemory, json_write
+from fraudgnn.artifacts import PeakMemory, json_write, sample_manifest
 from fraudgnn.config import load_config, merge
-from fraudgnn.data import FILES, prepare
-from fraudgnn.hybrids import HybridStudy
+from fraudgnn.data import FILES
+from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
-from fraudgnn.training import _environment
+from fraudgnn.training import _target_rows, run_environment, write_run_metadata
 from run import assignments
 
 
@@ -40,25 +40,33 @@ def main():
     src = Path(base["data"]["path"])
     if base["data"]["name"] == "synthetic" and not any((src / f).exists() for f in FILES):
         generate(src)
-    dataset, preprocessing = prepare(base)
-    for seed in args.seeds or [base["seed"]]:
+    seeds = args.seeds or [base["seed"]]
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("Training seeds must be distinct")
+    environment = run_environment(base, device)
+    upstream, dataset, preprocessing = prepare_stages(base)
+    for seed in seeds:
         cfg = merge(base, {"seed": seed})
         np.random.seed(seed)
         torch.manual_seed(seed)
         output = args.output/f"seed_{seed}"
         output.mkdir(parents=True, exist_ok=False)
-        json_write(output/"config.json", cfg)
-        json_write(output/"environment.json", _environment(device))
+        write_run_metadata(output, cfg, environment)
         start = time.perf_counter()
         memory = PeakMemory(gpu=device == "cuda")
         with memory, threadpool_limits(limits=cfg["threads"]):
-            study = HybridStudy(dataset, cfg, output)
+            study = HybridStudy(dataset, cfg, output, upstream=upstream)
+            cohorts = {"A": study.a_rows, "B": study.b_rows, "union": study.union_rows, "val": study.val}
+            if cfg["evaluation"]["test"]:
+                cohorts["test"] = _target_rows(dataset, "test", cfg)
+            cohort_metadata = sample_manifest(output, dataset, **cohorts)
             print(f"Seed {seed}. Stage A={len(study.a_rows)}. Stage B={len(study.b_rows)}. Val={len(study.val)}", flush=True)
             metrics = study.run()
         json_write(output/"research_summary.json", {
             "seed": seed, "dataset": dataset.manifest["dataset"], "data_sha256": dataset.manifest["sha256"],
             "outer_splits": dataset.manifest["splits"], "first_stage_cut": study.cut,
             "first_stage_targets": len(study.a_rows), "second_stage_targets": len(study.b_rows),
+            "cohorts": cohort_metadata, "stage_fit_end": {"A": upstream.manifest["fit_end"], "B": dataset.manifest["fit_end"]},
             "graph_build_s": study.graph_s, "preprocessing": preprocessing,
             "peak_process_rss_bytes": memory.rss, "elapsed_s": time.perf_counter()-start, "models": metrics,
         })

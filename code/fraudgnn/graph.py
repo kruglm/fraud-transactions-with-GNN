@@ -1,3 +1,4 @@
+from copy import copy
 from dataclasses import dataclass
 
 import numpy as np
@@ -27,8 +28,6 @@ class TransactionGraph:
         self.fit_end = getattr(dataset, "manifest", {}).get("fit_end", fit_end)
         self.nodes = np.full(dataset.entities.shape, -1, dtype=np.int32)
         self.offsets = [self.n]
-        self.embedding_sizes = []
-        self.embedding_ids = []
         self.postings = []
         self.starts = []
         self.keys = []
@@ -49,14 +48,29 @@ class TransactionGraph:
             self.postings.append(events)
             self.starts.append(np.r_[0, np.cumsum(degree)])
             self.keys.append(local[order].astype(np.int64) * self.n + events)
-            known = np.unique(codes[:self.fit_end])
-            known = known[known >= 0]
-            mapping = np.zeros(count, dtype=np.int32)
+        self.size = self.offsets[-1]
+        self.offsets = np.asarray(self.offsets, dtype=np.int64)
+        self._set_embedding_vocabulary(self.fit_end)
+
+    def _set_embedding_vocabulary(self, fit_end):
+        self.fit_end = fit_end
+        self.embedding_ids = []
+        self.embedding_sizes = []
+        for i, offset in enumerate(self.offsets[:-1]):
+            observed = self.nodes[:fit_end, i]
+            known = np.unique(observed[observed >= 0]) - offset
+            mapping = np.zeros(int(self.offsets[i+1] - offset), dtype=np.int32)
             mapping[known] = np.arange(1, len(known) + 1)
             self.embedding_ids.append(mapping)
             self.embedding_sizes.append(len(known) + 1)
-        self.size = self.offsets[-1]
-        self.offsets = np.asarray(self.offsets, dtype=np.int64)
+
+    def with_fit_end(self, fit_end):
+        """Share root-time adjacency while using a different learned vocabulary."""
+        if self.fit_end == fit_end:
+            return self
+        graph = copy(self)
+        graph._set_embedding_vocabulary(fit_end)
+        return graph
 
     def edge_arrays(self, representation):
         """Materialize full edge lists on request. Sampling operates on the index."""

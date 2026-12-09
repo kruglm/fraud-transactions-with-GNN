@@ -40,6 +40,7 @@ def evaluate(labels, scores, threshold, top_k):
         raise ValueError("Expected finite scores and aligned, nonempty labels")
     ranked = np.argsort(-scores, kind="stable")
     result = ranking(labels, scores)
+    result.update(calibration_errors(labels, scores))
     result["at_0_5"] = _at_threshold(labels, scores, 0.5)
     result["at_validation_threshold"] = _at_threshold(labels, scores, threshold)
     result["top_k"] = {}
@@ -52,6 +53,17 @@ def evaluate(labels, scores, threshold, top_k):
             "evaluated": count, "precision": tp/count, "recall": tp/max(1, int(labels.sum())),
         }
     return result
+
+
+def calibration_errors(labels, scores, bins=10):
+    """Brier score and ECE with equally spaced probability bins."""
+    if np.any((scores < 0) | (scores > 1)):
+        raise ValueError("Calibration requires probabilities in [0, 1]")
+    group = np.minimum((scores*bins).astype(np.intp), bins-1)
+    observed = np.bincount(group, weights=labels, minlength=bins)
+    predicted = np.bincount(group, weights=scores, minlength=bins)
+    return {"brier": float(np.mean((labels-scores)**2)),
+            "ece": float(np.abs(observed-predicted).sum()/len(labels))}
 
 
 def precision_operating_points(labels, scores, targets):
