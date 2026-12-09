@@ -101,13 +101,33 @@ def _resampled_ap(labels, scores, block, counts):
     group_ends = np.r_[np.flatnonzero(np.diff(ordered_score)), len(order)-1]
     at_positive = group_ends[np.searchsorted(group_ends, positives)]
     positives_at_stop = np.searchsorted(positives, at_positive, side="right") - 1
+    positive_blocks = sorted_block[positives]
+    n_blocks = counts.shape[1]
+    max_sample_rows = n_blocks * int(np.bincount(block).max())
+    # For modest block counts, multiply with prefix counts only at positive
+    # endpoints. These sums of integers are exact in float32 up to 2**24.
+    use_prefix_counts = n_blocks * len(positives) <= 2_000_000 and max_sample_rows <= 2**24
+    if use_prefix_counts:
+        depth_by_block = np.empty((n_blocks, len(positives)), dtype=np.float32)
+        hits_by_block = np.empty_like(depth_by_block)
+        for index in range(n_blocks):
+            positions = np.flatnonzero(sorted_block == index)
+            hits = positives[positive_blocks == index]
+            depth_by_block[index] = np.searchsorted(positions, at_positive, side="right")
+            hits_by_block[index] = np.searchsorted(hits, at_positive, side="right")
     output = np.empty(len(counts))
     for start in range(0, len(counts), 32):
         sample = counts[start:start+32]
-        pos_weights = sample[:, sorted_block[positives]]
-        true_positives = np.cumsum(pos_weights, axis=1, dtype=np.int32)[:, positives_at_stop]
-        depths = np.cumsum(sample[:, sorted_block], axis=1, dtype=np.int32)[:, at_positive]
-        precisions = np.divide(true_positives, depths, out=np.zeros_like(depths, dtype=float), where=depths > 0)
+        pos_weights = sample[:, positive_blocks]
+        if use_prefix_counts:
+            multiplicity = sample.astype(np.float32)
+            true_positives = multiplicity @ hits_by_block
+            depths = multiplicity @ depth_by_block
+        else:
+            true_positives = np.cumsum(pos_weights, axis=1)[:, positives_at_stop]
+            depths = np.cumsum(sample[:, sorted_block], axis=1)[:, at_positive]
+        precisions = np.divide(true_positives, depths, dtype=np.float64,
+                               out=np.zeros_like(depths, dtype=float), where=depths > 0)
         n_positive = pos_weights.sum(axis=1)
         output[start:start+len(sample)] = np.divide(
             (precisions*pos_weights).sum(axis=1), n_positive,
