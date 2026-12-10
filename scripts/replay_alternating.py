@@ -15,7 +15,7 @@ import torch
 
 from fraudgnn.artifacts import json_write
 from fraudgnn.boosting import boost_input
-from fraudgnn.data import prepare
+from fraudgnn.hybrids import prepare_stages
 from fraudgnn.graph import TransactionGraph
 from fraudgnn.metrics import ranking
 from fraudgnn.models import GraphNet
@@ -35,7 +35,7 @@ def main():
     config["train"]["cache_features_on_device"] = device == "cuda"
     config["train"]["precision"] = "fp32"
     torch.set_num_threads(config["threads"])
-    dataset, _ = prepare(config)
+    upstream, dataset, _ = prepare_stages(config)
     graph = TransactionGraph(dataset, config)
     rows = dataset.rows("val", config["evaluation"].get("max_targets"))
     store, _ = stage_features(dataset, config)
@@ -45,17 +45,26 @@ def main():
     step = config["hybrid"]["cycle_step"]
     labels = dataset.labels[rows]
     offsets = np.zeros(len(dataset.ids), dtype=np.float32)
-    offsets[rows] = booster.predict(values, raw_score=True, num_threads=config["threads"])
-    scores = [{"cycle": 0, "phase": "boost_only", **ranking(labels, 1/(1+np.exp(-offsets[rows])))}]
+    offsets[rows] = booster.predict(boost_input(upstream, None, rows, "lightgbm"),
+                                    raw_score=True, num_threads=config["threads"])
+    initial = offsets[rows].copy()
+    bound = config["hybrid"].get("cycle_clip")
+    summary = json.loads((run/"research_summary.json").read_text())
+    legacy = "calibration" not in summary["models"]["alternating_residual"]["val"]
+    scores = [{"cycle": 0, "phase": "boost_only", **ranking(labels, initial)}]
     for cycle, tree in enumerate(trees, 1):
         state = torch.load(run/f"alternate_cycle_{cycle}.pt", map_location=device, weights_only=True)
+        if legacy:
+            config["model"]["sampling"].update(strict_history=False, legacy_relation_fanout=True)
         model = GraphNet(dataset, graph, state["config"]["model"]).to(device)
         model.load_state_dict(state["state_dict"])
         for phase in ("after_gnn", "after_tree"):
             if phase == "after_tree":
                 offsets[rows] += step*tree.predict(values, num_threads=config["threads"])
-            view = replace(dataset, logit_offset=offsets)
-            output, timing = _infer_torch(model, view, graph, config, rows, store, warmup=True)
+                if bound is not None:
+                    offsets[rows] = initial + np.clip(offsets[rows]-initial, -bound, bound)
+            view = replace(dataset, logit_offset=offsets, residual_clip=bound)
+            output, timing = _infer_torch(model, view, graph, config, rows, store, warmup=True, output_logits=True)
             scores.append({"cycle": cycle, "phase": phase, **ranking(labels, output),
                            "validation_inference_s": timing["total_s"]})
     json_write(args.output, {"split": "val", "targets": len(rows), "stages": scores})

@@ -1,0 +1,43 @@
+extends: profile.yaml
+capacity:
+  widths: [32, 64, 96, 128]
+  bipartite_widths: [32, 64, 128]
+  extend_widths_if_best_at_upper_bound: [192, 256]
+  width_models: [root_only, entity_only, neighbors, full, decay_relation_fixed, mlp_raw, mlp_history, mlp_embeddings]
+  wider_models: [root_only, entity_only, neighbors, full, decay_relation_fixed, mlp_history]
+  bipartite_models: [sage, relational_sage]
+  validation_budget: 16384
+  validation_targets: 8192
+  width_seeds: [42]
+  width_epochs: 4
+  refinement_seeds: [42, 43]
+  refinement_epochs: 6
+  final_budget: 65536
+  final_seeds: [42, 43, 44]
+  graph_refinements:
+    anchor: {}
+    fanout_6: {model: {temporal_fanout: 6}}
+    fanout_10: {model: {temporal_fanout: 10}}
+    depth_2_all: {model: {temporal_depth: 2, cross_relations: all}}
+    depth_2_same: {model: {temporal_depth: 2, cross_relations: same}}
+    depth_2_cross: {model: {temporal_depth: 2, cross_relations: different}}
+    head_2: {model: {head_layers: 2}}
+    head_3: {model: {head_layers: 3}}
+    dropout_005: {model: {dropout: 0.05}}
+    dropout_010: {model: {dropout: 0.10}}
+    dropout_035: {model: {dropout: 0.35}}
+    lr_00015: {train: {lr: 0.00015}}
+    lr_0015: {train: {lr: 0.0015}}
+    weight_decay_001: {train: {weight_decay: 0.01}}
+    weight_decay_0001: {train: {weight_decay: 0.001}}
+    head_2_fanout_6_dropout_010: {model: {head_layers: 2, temporal_fanout: 6, dropout: 0.1}}
+  mlp_refinements:
+    anchor: {}
+    head_2: {model: {head_layers: 2}}
+    head_3: {model: {head_layers: 3}}
+    dropout_005: {model: {dropout: 0.05}}
+    dropout_035: {model: {dropout: 0.35}}
+    lr_00015: {train: {lr: 0.00015}}
+    lr_0015: {train: {lr: 0.0015}}
+    weight_decay_001: {train: {weight_decay: 0.01}}
+  categorical_embedding_widths: [16, 32, 64]

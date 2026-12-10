@@ -1,0 +1,75 @@
+{
+  "audit_source_sha256": "4dad968b8d8dcd2ec958aff343c9d9bc69878326d7ace5adbae4dc35699aa203",
+  "checkpoint_environment": {
+    "commit": "76939be776c1e00019dbd8bf70536674bd648cd7",
+    "dirty": false,
+    "code_sha256": "93279526666c9477e1c7e5a967e500e6dfeae0eb4541556baa2259db080edbb5",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "libraries": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "torch": "2.14.1+cu130",
+      "torch-geometric": "2.6.1",
+      "lightgbm": "4.6.0",
+      "catboost": "1.2.10",
+      "xgboost": "3.4.1",
+      "matplotlib": "3.10.0",
+      "psutil": "5.9.5",
+      "filelock": "4.3.2",
+      "joblib": "1.6.0",
+      "PyYAML": "6.0.4",
+      "threadpoolctl": "3.8.0",
+      "numba": "0.64.0"
+    },
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "ram_bytes": 13605818368,
+    "torch_threads": 2,
+    "cuda_version": "13.0",
+    "gpu": "Tesla T4",
+    "gpu_total_bytes": 15637086208
+  },
+  "training_cohort": {
+    "n_unique": 65536,
+    "n_positive": 2268,
+    "sha256_ordered_ids_int64_le": "9f3f4df01507b445e72eab740227d7eb37274b4639e3ca64ec042fe06139fab1",
+    "sha256_sorted_ids_int64_le": "9f3f4df01507b445e72eab740227d7eb37274b4639e3ca64ec042fe06139fab1"
+  },
+  "counts": {
+    "root_only": {
+      "parameters": 488993,
+      "trainable_without_padding": 488961,
+      "structurally_active_on_train_inputs": 290497,
+      "active_tabular_one_hot_rows": 8613,
+      "active_entity_embedding_rows": 0
+    },
+    "entity_only": {
+      "parameters": 903681,
+      "trainable_without_padding": 903297,
+      "structurally_active_on_train_inputs": 529697,
+      "active_tabular_one_hot_rows": 8613,
+      "active_entity_embedding_rows": 7475
+    },
+    "neighbors": {
+      "parameters": 500609,
+      "trainable_without_padding": 500577,
+      "structurally_active_on_train_inputs": 498753,
+      "active_tabular_one_hot_rows": 14758,
+      "active_entity_embedding_rows": 0
+    },
+    "full": {
+      "parameters": 915297,
+      "trainable_without_padding": 914913,
+      "structurally_active_on_train_inputs": 737953,
+      "active_tabular_one_hot_rows": 14758,
+      "active_entity_embedding_rows": 7475
+    }
+  }
+}

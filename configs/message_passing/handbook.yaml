@@ -1,0 +1,6 @@
+extends: profile.yaml
+data:
+  name: handbook
+  path: data/raw/handbook
+graph:
+  relations: [CUSTOMER_ID, TERMINAL_ID]

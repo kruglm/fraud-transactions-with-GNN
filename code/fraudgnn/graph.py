@@ -31,6 +31,7 @@ class TransactionGraph:
         self.postings = []
         self.starts = []
         self.keys = []
+        self._recent = {}
         excluded = set(config["graph"].get("excluded_relations", []))
         if excluded.difference(name for name, _, _ in self.relations):
             raise ValueError(f"Unknown excluded graph relations: {excluded}")
@@ -77,6 +78,42 @@ class TransactionGraph:
         graph = copy(self)
         graph._set_embedding_vocabulary(fit_end)
         return graph
+
+    def historical_ranges(self, relation, rows, lower=None):
+        codes = self.nodes[rows, relation] - self.offsets[relation]
+        valid = codes >= 0
+        begin = np.zeros(len(rows), dtype=np.int64)
+        end = begin.copy()
+        groups = codes[valid]
+        if lower is None:
+            begin[valid] = self.starts[relation][groups]
+        else:
+            begin[valid] = np.searchsorted(self.keys[relation], groups*self.n + lower[valid])
+        end[valid] = np.searchsorted(self.keys[relation], groups*self.n + self.cutoffs[rows[valid]])
+        return begin, end
+
+    def recent_neighbors(self, fanout):
+        """Return event row indices, ordered newest first, before each event's timestamp."""
+        if not isinstance(fanout, int) or fanout < 1:
+            raise ValueError("Temporal fanout must be a positive integer")
+        if fanout not in self._recent:
+            rows = np.arange(self.n)
+            result = np.full((self.n, len(self.relations), fanout), -1, dtype=np.int32)
+            for relation, events in enumerate(self.postings):
+                begin, end = self.historical_ranges(relation, rows)
+                positions = end[:, None] - np.arange(1, fanout+1)
+                valid = positions >= begin[:, None]
+                result[:, relation][valid] = events[positions[valid]]
+            self._recent[fanout] = result
+        return self._recent[fanout]
+
+    def entity_codes(self, rows):
+        result = np.zeros((len(rows), len(self.relations)), dtype=np.int64)
+        for relation, lookup in enumerate(self.embedding_ids):
+            codes = self.nodes[rows, relation] - self.offsets[relation]
+            valid = codes >= 0
+            result[valid, relation] = lookup[codes[valid]]
+        return result
 
     def edge_arrays(self, representation):
         """Materialize full edge lists on request. Sampling operates on the index."""
@@ -126,9 +163,12 @@ class TransactionGraph:
         model = config["model"]
         sampling = model["sampling"]
         temporal = config["protocol"] == "temporal"
-        typed = model["mode"] != "homo"
+        strict = temporal and sampling.get("strict_history", True)
         method, subgraph = sampling["method"], sampling["subgraph"]
         fanouts = sampling["fanout"]
+        relation_limit = sampling.get("relations_per_transaction")
+        if relation_limit is not None and (not isinstance(relation_limit, int) or relation_limit < 1):
+            raise ValueError("relations_per_transaction must be a positive integer")
         if method not in {"recent", "uniform"} or subgraph not in {"directional", "bidirectional", "induced"}:
             raise ValueError("Unknown sampling method or subgraph type")
         if len(fanouts) != model["layers"] or any(not isinstance(f, int) or f < -1 for f in fanouts):
@@ -147,14 +187,25 @@ class TransactionGraph:
             columns = np.broadcast_to(np.arange(len(self.relations)), tx_neighbors.shape)
             valid = tx_neighbors >= 0
             hop_seed = (int(seed) + 104729 * (hop + 1)) % (2**63)
-            if not typed and 0 < fanout < len(self.relations):
+            legacy = sampling.get("legacy_relation_fanout", False) and model["mode"] == "homo"
+            limit = fanout if legacy and fanout > 0 else relation_limit
+            if limit is not None and limit < len(self.relations):
+                sample_keys = context[tx] * 1000003 + nodes[tx]
+                ties = _mix(sample_keys[:, None] + columns * 65537, hop_seed)
                 if method == "uniform":
-                    sample_keys = context[tx] * 1000003 + nodes[tx]
-                    priority = _mix(sample_keys[:, None] + columns * 65537, hop_seed)
+                    priority = np.where(valid, ties, np.iinfo(np.uint64).max)
+                    picked = np.argsort(priority, axis=1, kind="stable")[:, :limit]
+                elif legacy:
+                    picked = np.argsort(np.where(valid, columns, len(self.relations)), axis=1, kind="stable")[:, :limit]
                 else:
-                    priority = columns.astype(np.uint64)
-                priority = np.where(valid, priority, np.iinfo(np.uint64).max)
-                picked = np.argsort(priority, axis=1, kind="stable")[:, :fanout]
+                    recent = np.full(tx_neighbors.shape, -1, dtype=np.int64)
+                    for i, offset in enumerate(self.offsets[:-1]):
+                        match = valid[:, i]
+                        code = tx_neighbors[match, i] - offset
+                        end = np.searchsorted(self.keys[i], code*self.n + self.cutoffs[nodes[tx][match]])
+                        present = end > self.starts[i][code]
+                        recent[np.flatnonzero(match)[present], i] = self.postings[i][end[present]-1]
+                    picked = np.lexsort((ties, -recent, ~valid), axis=1)[:, :limit]
                 allowed = np.zeros_like(valid)
                 np.put_along_axis(allowed, picked, True, axis=1)
                 valid &= allowed
@@ -176,7 +227,8 @@ class TransactionGraph:
                 include_anchor = np.zeros(len(group), dtype=bool)
                 if temporal:
                     end = np.searchsorted(self.keys[i], group * self.n + self.cutoffs[anchors])
-                    include_anchor = self.nodes[anchors, i] == cat_nodes[match]
+                    if not strict:
+                        include_anchor = self.nodes[anchors, i] == cat_nodes[match]
                 degree = end - begin + include_anchor
                 parent, position = _sample_offsets(
                     degree, fanout, method, anchors * 1000003 + group, (hop_seed + i * 65537) % (2**63),
@@ -202,12 +254,17 @@ class TransactionGraph:
             kinds = kinds + [kind ^ 1 for kind in kinds]
         if edges:
             global_edges = np.concatenate(edges, axis=1)
+            edge_kinds = np.concatenate(kinds)
+            if strict:
+                root_to_entity = (edge_kinds % 2 == 0) & (global_edges[0] % self.size == global_edges[0] // self.size)
+                global_edges = global_edges[:, ~root_to_entity]
+                edge_kinds = edge_kinds[~root_to_entity]
             local_edges = np.searchsorted(selected, global_edges)
             width = max(1, 2 * len(self.relations))
             size = len(selected)
             if size * size * width > np.iinfo(np.int64).max:
                 raise OverflowError("Sampled graph too large. Reduce the batch size or fanout.")
-            enc = (local_edges[0] * size + local_edges[1]) * width + np.concatenate(kinds)
+            enc = (local_edges[0] * size + local_edges[1]) * width + edge_kinds
             location, edge_types = np.divmod(np.unique(enc), width)
             edge_index = np.stack(np.divmod(location, size))
         else:

@@ -1,0 +1,45 @@
+{
+  "earlier_reproduction": "matched/seed_42",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "cohorts": {
+    "A": {
+      "rows": 32768,
+      "different_positions": 0,
+      "earlier_sha256_ordered_ids_int64_le": "36e7f7a486e44ed2581caad9bb16d994eb0cf3f98f621f87145c2a0422e08f4d",
+      "earlier_positive": 1008,
+      "nested_sha256_ordered_ids_int64_le": "36e7f7a486e44ed2581caad9bb16d994eb0cf3f98f621f87145c2a0422e08f4d",
+      "nested_positive": 1008
+    },
+    "B": {
+      "rows": 32768,
+      "different_positions": 3,
+      "earlier_sha256_ordered_ids_int64_le": "225dea2d2062d071f429e21bf5722f52487d68a00a1c388901de2361007f69b3",
+      "earlier_positive": 1260,
+      "nested_sha256_ordered_ids_int64_le": "e01f65a830acb30f5d6fc956b5ccaa758e5a26d0ce7e6d3d651512d0378cd10a",
+      "nested_positive": 1260
+    },
+    "union": {
+      "rows": 65536,
+      "different_positions": 3,
+      "earlier_sha256_ordered_ids_int64_le": "e0e80c01283e918dd9dbc02bd5b5c5512c0f5ae50e568e8a62ee9a68884741e4",
+      "earlier_positive": 2268,
+      "nested_sha256_ordered_ids_int64_le": "9f3f4df01507b445e72eab740227d7eb37274b4639e3ca64ec042fe06139fab1",
+      "nested_positive": 2268
+    },
+    "test": {
+      "rows": 118108,
+      "different_positions": 0,
+      "earlier_sha256_ordered_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+      "earlier_positive": 4064,
+      "nested_sha256_ordered_ids_int64_le": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+      "nested_positive": 4064
+    }
+  },
+  "test_status": "exploratory_reused_ieee_cis"
+}

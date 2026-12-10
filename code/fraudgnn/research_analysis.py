@@ -5,18 +5,18 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from .artifacts import json_write
-from .hybrids import combine
-from .metrics import ranking, validation_threshold
+from .hybrids import combine_scores
+from .metrics import ranked_indices, ranking, validation_threshold
 
 
-def error_overlap(labels, left, right, budget):
+def error_overlap(labels, left, right, budget, transaction_ids=None):
     count = min(int(budget), len(labels))
     if count < 1:
         raise ValueError("A review budget must be positive")
     a = np.zeros(len(labels), dtype=bool)
     b = a.copy()
-    a[np.argsort(-left, kind="stable")[:count]] = True
-    b[np.argsort(-right, kind="stable")[:count]] = True
+    a[ranked_indices(left, transaction_ids)[:count]] = True
+    b[ranked_indices(right, transaction_ids)[:count]] = True
     positive = labels == 1
     return {
         "budget": count, "n_fraud": int(positive.sum()), "both": int((positive & a & b).sum()),
@@ -68,7 +68,8 @@ def analyze_pair(study, boost, gnn, history):
         pearson, spearman = None, None
     json_write(study.output/"complementarity.json", {
         "pearson": pearson, "spearman": spearman, "segments": report,
-        "error_overlap": [error_overlap(study.labels, boost, gnn, k) for k in study.config["evaluation"]["top_k"]],
+        "error_overlap": [error_overlap(study.labels, boost, gnn, k, study.dataset.ids[study.val])
+                          for k in study.config["evaluation"]["top_k"]],
     })
 
 
@@ -112,16 +113,16 @@ def cascade(study, tree, graph, boost, graph_scores, history):
                 tick = time.perf_counter()
                 p, _ = graph(rows[selected])
                 gnn_s = time.perf_counter()-tick
-                result[selected] = combine(early[selected], p, .5, "probability")
+                result[selected] = combine_scores(early[selected], p, .5, "probability")
             records.append({
                 "policy": policy, "budget": budget, "n": len(rows), "routed": count,
                 "wall_s": time.perf_counter()-start, "tree_and_routing_s": routing_s, "graph_s": gnn_s,
                 **ranking(y, result),
             })
     # Idealized labeling oracle ranks per-transaction reductions in log loss.
-    p = combine(boost, graph_scores, .5, "probability")
-    accuracy_mass = lambda scores: np.where(y, scores, 1-scores)
-    gain = np.log(np.clip(accuracy_mass(p), 1e-6, 1.)) - np.log(np.clip(accuracy_mass(boost), 1e-6, 1.))
+    p = combine_scores(boost, graph_scores, .5, "probability")
+    signed = 2*y.astype(np.float64)-1
+    gain = np.logaddexp(0, -signed*boost) - np.logaddexp(0, -signed*p)
     best = np.argsort(-gain, kind="stable")
     for budget in budgets:
         selected = best[:int(round(budget*len(rows)))]

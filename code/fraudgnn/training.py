@@ -19,10 +19,10 @@ from torch.nn import functional as F
 from threadpoolctl import threadpool_limits
 
 from .artifacts import PeakMemory, json_write, sample_manifest
-from .boosting import BOOSTERS, boost_input, fit_booster
+from .boosting import BOOSTERS, boost_input, booster_scores, fit_booster
 from .graph import history_features
-from .metrics import evaluate, evaluate_operating_points, precision_operating_points, ranking, validation_threshold
-from .models import GraphNet, TabularNet, tensor_batch
+from .metrics import calibrated_probabilities, evaluate, evaluate_operating_points, fit_calibration, precision_operating_points, ranking, validation_threshold
+from .models import SamplingStats, build_neural, tensor_batch
 
 NEURAL = {"gnn", "logistic", "mlp", "mlp_embeddings"}
 ROOT = Path(__file__).resolve().parents[2]
@@ -115,8 +115,10 @@ def stage_features(dataset, config):
         return None, 0.0
     start = time.perf_counter()
     device = config["resolved_device"]
-    store = tuple(torch.from_numpy(np.array(values, order="C", copy=True)).to(device)
-                  for values in (dataset.numeric, dataset.category))
+    arrays = (dataset.numeric, dataset.category)
+    if getattr(dataset, "extra_numeric", None) is not None:
+        arrays += (dataset.extra_numeric,)
+    store = tuple(torch.from_numpy(np.array(values, order="C", copy=True)).to(device) for values in arrays)
     _sync(device)
     return store, time.perf_counter() - start
 
@@ -138,6 +140,7 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
     seed = config["seed"]
     amp = config["train"].get("precision") == "fp16"
     result, representations, sampling, forward = [], [], 0.0, 0.0
+    stats = SamplingStats(graph.relations) if graph is not None and config["model"]["name"] == "gnn" and warmup else None
     with torch.inference_mode(), torch.autocast(device, dtype=torch.float16, enabled=amp):
         if warmup:
             batch, _ = tensor_batch(dataset, graph, config, rows[:size], seed, device, feature_store)
@@ -146,7 +149,7 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
         _sync(device)
         start = time.perf_counter()
         for ids in _batches(rows, size):
-            batch, elapsed = tensor_batch(dataset, graph, config, ids, seed, device, feature_store)
+            batch, elapsed = tensor_batch(dataset, graph, config, ids, seed, device, feature_store, stats)
             sampling += elapsed
             _sync(device)
             tick = time.perf_counter()
@@ -166,7 +169,8 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
     if representation is not None:
         scores = np.column_stack((scores, np.concatenate(representations)))
     return scores, {"total_s": total, "forward_s": forward, "sampling_s": sampling,
-                    "throughput_per_s": len(rows) / total, "batch_size": size}
+                    "throughput_per_s": len(rows) / total, "batch_size": size,
+                    "sampling": stats.summary() if stats else None}
 
 
 def _infer_boost(model, dataset, history, config, rows):
@@ -175,8 +179,7 @@ def _infer_boost(model, dataset, history, config, rows):
     result, forward = [], 0.0
 
     def predict(values):
-        options = {"validate_features": False} if kind in {"lightgbm", "history_boost"} else {}
-        return model.predict_proba(values, **options)[:, 1]
+        return booster_scores(model, values, kind, config["threads"])
 
     if config["resolved_device"] == "cuda":
         predict(boost_input(dataset, history, rows[:size], kind))
@@ -196,7 +199,7 @@ def _infer_boost(model, dataset, history, config, rows):
 def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, train_rows=None):
     model_config = config["model"]
     if model is None:
-        model = GraphNet(dataset, graph, model_config) if model_config["name"] == "gnn" else TabularNet(dataset, model_config)
+        model = build_neural(dataset, graph, model_config)
     device, train, seed = config["resolved_device"], config["train"], config["seed"]
     model.to(device)
     if train_rows is None:
@@ -258,7 +261,7 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
         elapsed += train_s
         validation_timing, scores_by_metric, selection = None, None, None
         if val_rows is not None:
-            scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store)
+            scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store, output_logits=True)
             scores_by_metric = ranking(dataset.labels[val_rows], scores)
             selection = scores_by_metric[train["selection_metric"]]
             if selection is None:
@@ -286,15 +289,19 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
         "training_s": elapsed, "fit_wall_s": time.perf_counter()-fit_start,
         "training_sampling_s": sampling, "positive_weight": float(weight),
         "epochs_completed": len(history), "early_stopped": len(history) < train["epochs"],
-        "parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
+        "parameters": sum(p.numel() for p in model.parameters()),
+        "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad)
+                                - sum(layer.embedding_dim for layer in model.modules()
+                                      if isinstance(layer, torch.nn.Embedding) and layer.padding_idx is not None
+                                      and layer.weight.requires_grad),
     }
 
 
-def _write_predictions(path, dataset, rows, scores):
+def _write_predictions(path, dataset, rows, scores, probabilities):
     with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["TransactionID", "TransactionDT", "isFraud", "probability"])
-        writer.writerows(zip(dataset.ids[rows], dataset.times[rows], dataset.labels[rows], scores))
+        writer.writerow(["TransactionID", "TransactionDT", "isFraud", "logit", "probability"])
+        writer.writerows(zip(dataset.ids[rows], dataset.times[rows], dataset.labels[rows], scores, probabilities))
 
 
 def run_one(config, dataset, graph, preparation, output):
@@ -347,7 +354,7 @@ def run_one(config, dataset, graph, preparation, output):
             model, history, best_epoch, performance = _fit_torch(dataset, graph, options, output / "model.pt", feature_store)
 
             def infer(rows):
-                return _infer_torch(model, dataset, graph, options, rows, feature_store, warmup=True)
+                return _infer_torch(model, dataset, graph, options, rows, feature_store, warmup=True, output_logits=True)
         else:
             model, history, performance = fit_booster(dataset, history_matrix, options, output / "model.pkl")
             best_epoch = None
@@ -363,15 +370,19 @@ def run_one(config, dataset, graph, preparation, output):
             scores, timing = infer(rows)
             if split == "val":
                 threshold = validation_threshold(dataset.labels[rows], scores)
+                calibration = fit_calibration(dataset.labels[rows], scores)
                 if targets := options["evaluation"].get("target_precision"):
                     operating = precision_operating_points(dataset.labels[rows], scores, targets)
+            probabilities = calibrated_probabilities(scores, calibration)
             splits[split] = {
                 "targets": len(rows),
-                "quality": evaluate(dataset.labels[rows], scores, threshold, options["evaluation"]["top_k"]),
+                "quality": evaluate(dataset.labels[rows], scores, threshold, options["evaluation"]["top_k"],
+                                    probabilities, dataset.ids[rows]),
+                "calibration": calibration,
                 "inference": timing,
                 "recall_at_validation_precision": evaluate_operating_points(dataset.labels[rows], scores, operating),
             }
-            _write_predictions(output / f"{split}_predictions.csv.gz", dataset, rows, scores)
+            _write_predictions(output / f"{split}_predictions.csv.gz", dataset, rows, scores, probabilities)
     summary = {
         "name": options.get("name", kind), "dataset": options["data"]["name"], "protocol": options["protocol"],
         "seed": seed, "device": device, "best_epoch": best_epoch, "splits": splits,

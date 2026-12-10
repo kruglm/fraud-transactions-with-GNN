@@ -16,7 +16,7 @@ from .boosting import boost_input
 from .config import merge
 from .data import prepare
 from .graph import TransactionGraph, history_features
-from .metrics import calibration_errors, evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
+from .metrics import calibrated_probabilities, calibration_errors, evaluate, evaluate_operating_points, fit_calibration, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
 from .training import _batches, _fit_torch, _infer_torch, _target_rows, _write_predictions, stage_features
 
 
@@ -83,9 +83,7 @@ def anti_gradient(labels, final_logits, positive_weight):
 
 
 def ensemble_curve(labels, base, graph, alphas, space):
-    if space == "logit":
-        base, graph = logits(base), logits(graph)
-    return [{"alpha_boost": float(a), "average_precision": ranking(labels, a*base+(1-a)*graph)["average_precision"]}
+    return [{"alpha_boost": float(a), "average_precision": ranking(labels, combine_scores(base, graph, a, space))["average_precision"]}
             for a in alphas]
 
 
@@ -93,6 +91,21 @@ def combine(left, right, alpha, space):
     if space == "logit":
         return expit(alpha*logits(left)+(1-alpha)*logits(right))
     return alpha*left+(1-alpha)*right
+
+
+def combine_scores(left, right, alpha, space):
+    if alpha == 0:
+        return right
+    if alpha == 1:
+        return left
+    if space == "logit":
+        return alpha*left+(1-alpha)*right
+    left = np.asarray(left, dtype=np.float64)
+    right = np.asarray(right, dtype=np.float64)
+    a, b = np.log(alpha), np.log1p(-alpha)
+    def log_mass(x, y):
+        return np.logaddexp(a-np.logaddexp(0, -x), b-np.logaddexp(0, -y))
+    return log_mass(left, right)-log_mass(-left, -right)
 
 
 def _fit_lightgbm(values, labels, config, categorical=(), regression=False, rounds=None):
@@ -169,13 +182,13 @@ class HybridStudy:
     def tree_predictor(self, booster, matrix):
         def predict(rows):
             x, input_s = _timed(matrix, rows)
-            p, forward = _timed(booster.predict, x, num_threads=self.threads)
+            p, forward = _timed(booster.predict, x, raw_score=True, num_threads=self.threads)
             return p, {"tree_forward_s": forward, "input_s": input_s}
         return predict
 
     def fit_neural(self, name, view, model=None, model_overrides=None, fixed=False, epochs=None,
-                   graph=None, train_rows=None):
-        patch = {"train": {"fixed_epochs": fixed}}
+                   graph=None, train_rows=None, train_overrides=None):
+        patch = {"train": {**(train_overrides or {}), "fixed_epochs": fixed}}
         if model_overrides:
             patch["model"] = model_overrides
         if epochs is not None:
@@ -201,7 +214,7 @@ class HybridStudy:
             "peak_rss_bytes": memory.rss, "peak_gpu_allocated_bytes": peak,
         }
 
-    def neural_predictor(self, model, cfg, build, representation=None, graph=None, output_logits=False):
+    def neural_predictor(self, model, cfg, build, representation=None, graph=None, output_logits=True):
         graph = self.graph if graph is None else graph
 
         def predict(rows):
@@ -225,11 +238,15 @@ class HybridStudy:
         if reference is None:
             threshold = validation_threshold(y, scores)
             points = precision_operating_points(y, scores, targets)
+            calibration = fit_calibration(y, scores)
         else:
             threshold, points = reference["threshold"], reference["operating_thresholds"]
-        metrics = evaluate(y, scores, threshold, self.config["evaluation"]["top_k"])
+            calibration = reference["calibration"]
+        metrics = evaluate(y, scores, threshold, self.config["evaluation"]["top_k"],
+                           calibrated_probabilities(scores, calibration), self.dataset.ids[rows])
         return scores, {
             "n": len(rows), "quality": metrics, "threshold": threshold, "operating_thresholds": points,
+            "calibration": calibration,
             "recall_at_validation_precision": evaluate_operating_points(y, scores, points), "inference": timing,
         }
 
@@ -241,7 +258,8 @@ class HybridStudy:
         scores, val = self._evaluate(self.val, predict)
         self.results[name] = {"group": group, "training": training, "training_cohort": training_cohort, "val": val}
         self.predictors[name] = predict
-        _write_predictions(self.output/f"{name}_val_predictions.csv.gz", self.dataset, self.val, scores)
+        _write_predictions(self.output/f"{name}_val_predictions.csv.gz", self.dataset, self.val, scores,
+                           calibrated_probabilities(scores, val["calibration"]))
         json_write(self.output/"completed_models.json", self.results)
         print(f"{name}: validation AP={val['quality']['average_precision']:.6f}", flush=True)
         return scores
@@ -337,12 +355,12 @@ class HybridStudy:
             def predict(rows, alpha=alpha, space=space):
                 left, btime = _timed(pa, rows)
                 right, gtime = _timed(pg, rows)
-                return combine(left[0], right[0], alpha, space), {"boost_s": btime, "gnn_s": gtime}
+                return combine_scores(left[0], right[0], alpha, space), {"boost_s": btime, "gnn_s": gtime}
             self.register(f"blend_{space}", "ensemble", predict, {"alpha_boost": alpha, "total_train_s": a_pair_cost})
         json_write(self.output/"ensemble_curves.json", curves)
 
         def stack_input(rows):
-            return np.column_stack((logits(pa(rows)[0]), logits(pg(rows)[0])))
+            return np.column_stack((pa(rows)[0], pg(rows)[0]))
 
         if not cfg["hybrid"].get("stacking", True):
             return
@@ -355,7 +373,7 @@ class HybridStudy:
         for name, meta in models.items():
             _, seconds = _timed(meta.fit, x, y)
             joblib.dump(meta, self.output/f"{name}.pkl")
-            self.register(name, "ensemble", self.tree_predictor_meta(meta.predict_proba, stack_input), {
+            self.register(name, "ensemble", self.tree_predictor_meta(meta, stack_input), {
                 "meta_train_s": seconds, "stage_b_extraction_s": extraction,
                 "total_train_s": a_pair_cost+seconds+extraction,
             })
@@ -366,11 +384,17 @@ class HybridStudy:
         })
 
     @staticmethod
-    def tree_predictor_meta(predict_proba, matrix):
+    def tree_predictor_meta(model, matrix):
+        def raw(values):
+            if isinstance(model, LogisticRegression):
+                return model.decision_function(values)
+            hidden = np.maximum(values @ model.coefs_[0] + model.intercepts_[0], 0)
+            return (hidden @ model.coefs_[1] + model.intercepts_[1]).ravel()
+
         def predict(rows):
             x, input_s = _timed(matrix, rows)
-            probability, forward = _timed(predict_proba, x)
-            return probability[:, 1], {"input_s": input_s, "meta_forward_s": forward}
+            values, forward = _timed(raw, x)
+            return values, {"input_s": input_s, "meta_forward_s": forward}
         return predict
 
     def reverse(self, net, net_cfg, net_cost, history):
@@ -386,7 +410,7 @@ class HybridStudy:
                 def compose(rows, features, spec=spec):
                     width = self.config["hybrid"].get("embedding_width") or features.shape[1]-1
                     state = features[:, 1:width+1]
-                    score = logits(features[:, :1])
+                    score = features[:, :1]
                     if spec == "embeddings_only":
                         return state
                     if spec == "raw_gnn_score":
@@ -411,23 +435,32 @@ class HybridStudy:
     def reverse_mlp(self):
         self.reverse_control("raw_mlp_embeddings", {"name": "mlp"}, 0, "mlp_A")
 
-    def reverse_control(self, name, overrides, representation, upstream_name=None):
-        model, config, neural = self.fit_neural(upstream_name or f"{name}_A", self.a, model_overrides=overrides,
-                                               fixed=True, graph=self.a_graph)
-        predictor = self.neural_predictor(model, config, self.upstream_view, representation=representation,
+    def reverse_control(self, name, overrides, representation, upstream_name=None, history=None, history_s=0.,
+                        train_rows=None, upstream=None):
+        upstream = self.upstream if upstream is None else upstream
+        view = chronological_view(upstream, 0, self.cut)
+        model, config, neural = self.fit_neural(upstream_name or f"{name}_A", view, model_overrides=overrides,
+                                               fixed=True, graph=self.a_graph, train_rows=train_rows)
+        predictor = self.neural_predictor(model, config, lambda: upstream, representation=representation,
                                           graph=self.a_graph)
         holdout, seconds = _timed(predictor, self.b_rows)
 
         def compose(rows, representation):
-            return np.column_stack((self.raw(rows), representation[:, 1:]))
+            return np.column_stack((self.raw(rows, history), representation[:, 1:]))
 
         booster, cost = self.fit_tree(name, lambda rows: compose(rows, holdout[0]), self.b_rows,
-                                      _categorical_indices(self.dataset), upstream_s=neural["total_train_s"]+seconds)
+                                      _categorical_indices(self.dataset), upstream_s=neural["total_train_s"]+seconds+history_s)
         cost.update(embedding_extraction_train_s=seconds, neural_train_s=neural["neural_train_s"],
-                    parameters=neural["parameters"], training_labels=len(self.union_rows),
+                    history_feature_s=history_s, parameters=neural["parameters"],
+                    trainable_parameters=neural["trainable_parameters"], training_labels=len(self.union_rows),
                     peak_gpu_allocated_bytes=neural["peak_gpu_allocated_bytes"], peak_rss_bytes=neural["peak_rss_bytes"])
-        self.register(name, "hybrid",
-                      self.tree_predictor(booster, lambda rows: compose(rows, predictor(rows)[0])), cost)
+        def inference(rows):
+            (features, embedding_timing), embedding_s = _timed(predictor, rows)
+            score, tree_timing = self.tree_predictor(booster, lambda idx: compose(idx, features))(rows)
+            return score, {**tree_timing, "embedding_extraction_s": embedding_s,
+                           "sampling": embedding_timing.get("sampling")}
+
+        self.register(name, "hybrid", inference, cost)
 
     def forward(self, booster, upstream):
         cfg, ds = self.config, self.dataset
@@ -476,10 +509,10 @@ class HybridStudy:
                 ds, logit_offset=updated, residual_clip=bound,
             ))
             scores, _ = predictor(self.val)
-            return {**ranking(self.labels, scores), **calibration_errors(self.labels, scores)}
+            return {**ranking(self.labels, scores), **calibration_errors(self.labels, expit(scores.astype(np.float64)))}
 
-        base = expit(updated[self.val])
-        baseline = {**ranking(self.labels, base), **calibration_errors(self.labels, base)}
+        base = updated[self.val].astype(np.float64)
+        baseline = {**ranking(self.labels, base), **calibration_errors(self.labels, expit(base))}
         for cycle in range(cfg["hybrid"]["cycles"]):
             view = replace(self.b, logit_offset=updated, residual_clip=bound)
             model, variant, profile = self.fit_neural(
@@ -539,7 +572,8 @@ class HybridStudy:
         for name in locked:
             pred, self.results[name]["test"] = self._evaluate(test, self.predictors[name], self.results[name]["val"])
             scores[name] = pred
-            _write_predictions(self.output/f"{name}_test_predictions.csv.gz", ds, test, pred)
+            _write_predictions(self.output/f"{name}_test_predictions.csv.gz", ds, test, pred,
+                               calibrated_probabilities(pred, self.results[name]["val"]["calibration"]))
         reference = evaluation.get("bootstrap_reference") or next(
             (name for name in locked if self.results[name]["group"] == "tabular"), None)
         if reference and evaluation["bootstrap_repeats"]:

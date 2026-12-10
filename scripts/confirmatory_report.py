@@ -10,7 +10,7 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter, LogLocator
 
 from research_report import plt, save, write_csv
-from fraudgnn.metrics import paired_ap_contrasts, ranking
+from fraudgnn.metrics import paired_ap_contrasts, prediction_scores, ranking
 
 QUALITY = ("average_precision", "pr_auc_trapezoid", "roc_auc", "brier", "ece")
 ID_COLUMNS = ["TransactionID", "TransactionDT", "isFraud"]
@@ -86,14 +86,14 @@ def mean_and_sd(rows):
 def aligned_predictions(run, names, split="test"):
     metadata, probabilities = None, {}
     for name in names:
-        current = pd.read_csv(run/f"{name}_{split}_predictions.csv.gz")
+        current = pd.read_csv(run/f"{name}_{split}_predictions.csv.gz", float_precision="round_trip")
         if metadata is None:
             metadata = current[ID_COLUMNS]
             if not metadata.TransactionID.is_unique:
                 raise ValueError(f"Duplicate test transactions in {run}")
         elif not metadata.equals(current[ID_COLUMNS]):
             raise ValueError(f"Unmatched transactions in {run} for {name}")
-        probabilities[name] = current.probability.to_numpy()
+        probabilities[name] = prediction_scores(current)
     return metadata, probabilities
 
 
@@ -358,7 +358,10 @@ def save_manifest(root, records, out):
         shutil.copyfile(run/"config.yaml", destination)
         files = {}
         for item in sorted(run.iterdir()):
-            if item.name in retained or item.name.endswith("_predictions.csv.gz"):
+            message_artifact = config.get("study") == "temporal_message_passing" and (
+                item.suffix in {".pt", ".pkl", ".npz"} or item.name.endswith(("_variant.json", "_history.json"))
+                or item.name in {"relation_removal_validation.json", "research_summary.json"})
+            if item.name in retained or item.name.endswith("_predictions.csv.gz") or message_artifact:
                 with item.open("rb") as stream:
                     files[item.name] = hashlib.file_digest(stream, "sha256").hexdigest()
         manifest.append({"directory": str(relative), "study": config.get("study"), "seed": summary["seed"],

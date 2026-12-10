@@ -1,4 +1,6 @@
 import numpy as np
+from scipy.special import expit
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import auc, average_precision_score, precision_recall_curve, roc_auc_score
 
 
@@ -35,13 +37,40 @@ def _at_threshold(labels, scores, threshold):
     }
 
 
-def evaluate(labels, scores, threshold, top_k):
+def ranked_indices(scores, transaction_ids=None):
+    if transaction_ids is None:
+        return np.argsort(-scores, kind="stable")
+    return np.lexsort((transaction_ids, -scores))
+
+
+def fit_calibration(labels, scores):
+    """Fit a monotone Platt transform on validation scores."""
+    prevalence = np.clip(labels.mean(), 1e-8, 1-1e-8)
+    if not labels.min() < labels.max() or np.ptp(scores) == 0:
+        return {"slope": 0.0, "intercept": float(np.log(prevalence/(1-prevalence)))}
+    fit = LogisticRegression(solver="lbfgs", max_iter=500).fit(scores.reshape(-1, 1), labels)
+    if fit.coef_[0, 0] <= 0:
+        return {"slope": 0.0, "intercept": float(np.log(prevalence/(1-prevalence)))}
+    return {"slope": float(fit.coef_[0, 0]), "intercept": float(fit.intercept_[0])}
+
+
+def calibrated_probabilities(scores, calibration):
+    return expit(scores.astype(np.float64) * calibration["slope"] + calibration["intercept"])
+
+
+def prediction_scores(frame):
+    """Read ranking scores from current files and legacy probability-only files."""
+    return frame["logit" if "logit" in frame else "probability"].to_numpy()
+
+
+def evaluate(labels, scores, threshold, top_k, probabilities=None, transaction_ids=None):
     if not (len(labels) == len(scores) > 0 and np.isfinite(scores).all()):
         raise ValueError("Expected finite scores and aligned, nonempty labels")
-    ranked = np.argsort(-scores, kind="stable")
+    probabilities = scores if probabilities is None else probabilities
+    ranked = ranked_indices(scores, transaction_ids)
     result = ranking(labels, scores)
-    result.update(calibration_errors(labels, scores))
-    result["at_0_5"] = _at_threshold(labels, scores, 0.5)
+    result.update(calibration_errors(labels, probabilities))
+    result["at_0_5"] = _at_threshold(labels, probabilities, 0.5)
     result["at_validation_threshold"] = _at_threshold(labels, scores, threshold)
     result["top_k"] = {}
     for k in top_k:
@@ -142,11 +171,16 @@ def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=8
 
 
 def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=86400, repeats=5000, seed=42):
+    effects = {key: ((model, 1), (reference, -1)) for key, (model, reference) in contrasts.items()}
+    return paired_ap_effects(labels, probabilities, effects, times, block_seconds, repeats, seed)
+
+
+def paired_ap_effects(labels, scores, effects, times, block_seconds=86400, repeats=5000, seed=42):
     """Use the same block draws and each model's AP samples across all contrasts."""
     if block_seconds <= 0 or repeats < 1 or len(labels) != len(times) or not labels.any():
         raise ValueError("Bootstrap requires a positive block duration, replicates and aligned positive observations")
     if not np.isfinite(times).all() or any(len(score) != len(labels) or not np.isfinite(score).all()
-                                           for score in probabilities.values()):
+                                           for score in scores.values()):
         raise ValueError("Bootstrap requires aligned finite timestamps and scores")
     _, block = np.unique(np.floor((times-times.min())/block_seconds), return_inverse=True)
     n_blocks = int(block.max()) + 1
@@ -154,16 +188,19 @@ def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=8
     drawn = rng.integers(n_blocks, size=(repeats, n_blocks))
     counts = np.zeros_like(drawn, dtype=np.int32)
     np.add.at(counts, (np.arange(repeats)[:, None], drawn), 1)
-    names = {name for pair in contrasts.values() for name in pair}
-    replicates = {name: _resampled_ap(labels, probabilities[name], block, counts) for name in names}
-    estimates = {name: average_precision_score(labels, probabilities[name]) for name in names}
+    names = {name for terms in effects.values() for name, _ in terms}
+    replicates = {name: _resampled_ap(labels, scores[name], block, counts) for name in names}
+    estimates = {name: average_precision_score(labels, scores[name]) for name in names}
     results = {}
-    for key, (model, reference) in contrasts.items():
-        delta = replicates[model] - replicates[reference]
+    for key, terms in effects.items():
+        delta = sum(coefficient*replicates[name] for name, coefficient in terms)
         finite = delta[np.isfinite(delta)]
         results[key] = {
-            "ap_delta": float(estimates[model] - estimates[reference]),
+            "ap_delta": float(sum(coefficient*estimates[name] for name, coefficient in terms)),
             "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
             "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
         }
+        if n_blocks > 1 and len(finite):
+            tails = min(np.count_nonzero(finite <= 0), np.count_nonzero(finite >= 0))
+            results[key]["p_value_block"] = min(1.0, 2*(tails+1)/(len(finite)+1))
     return results

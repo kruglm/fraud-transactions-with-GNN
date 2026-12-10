@@ -110,3 +110,19 @@ python scripts/confirmatory_report.py --runs results/runs/confirmatory --out art
 - [Журнал исследования](docs/research_log.md)
 - [Историческая таблица 1](results/coursework/table1.csv)
 - [Статья](paper/main.pdf), [слайды](slides/main.pdf) и [трёхминутный сценарий](slides/talk.md)
+
+## Временные сообщения и явная история
+
+В новой серии отдельно включаются эмбеддинги вершин сущностей и сообщения от прошлых транзакций. Основная пара выбирается на validation при одинаковых обучающих ID. Все оценки на прежнем IEEE-CIS test имеют разведочный статус. [Протокол и журнал](docs/temporal_message_passing.md)
+
+При 65 536 метках средняя AP CatBoost на пяти seed составила 0,4533, LightGBM с историей — 0,4105, временной GNN ширины 32 — 0,3592. После расширенного перебора ширина 64 и два временных перехода дали AP 0,3750 на трёх общих seed. На независимом синтетическом Handbook наибольшая AP 0,2411 была у модели только с признаками корня. [Отчёт PDF](paper/temporal_message_passing.pdf) · [LaTeX](paper/temporal_message_passing.tex) · [Таблицы, графики и архивы](results/message_passing/README.md)
+
+На Colab T4 запускайте скрининг и последовательную очередь из чистого Git checkout с доступом к данным.
+
+```bash
+python scripts/run_message_study.py --phase screening --budget 16384 --output results/runs/temporal-message-passing/screening
+python scripts/check_message_study.py results/runs/temporal-message-passing/screening/seed_42 --budget 16384
+bash scripts/run_message_series.sh results/runs/temporal-message-passing
+python scripts/check_message_study.py results/runs/temporal-message-passing --nested
+python scripts/message_report.py --runs results/runs/temporal-message-passing --out results/message_passing
+```

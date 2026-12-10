@@ -47,6 +47,8 @@ class Prepared:
     relation_context: np.ndarray | None = None
     edge_risk: np.ndarray | None = None
     residual_clip: float | None = None
+    extra_numeric: np.ndarray | None = None
+    extra_scale: tuple[np.ndarray, np.ndarray] | None = None
 
     def rows(self, split, limit=None):
         start, stop = self.manifest["splits"][split]
@@ -132,7 +134,7 @@ def _fingerprint(paths):
 
 def validate_protocol(config):
     options = config["data"]
-    if options["name"] not in {"ieee-cis", "synthetic"}:
+    if options["name"] not in {"ieee-cis", "synthetic", "handbook"}:
         raise ValueError(f"Unknown dataset: {options['name']}")
     if config["protocol"] not in {"temporal", "coursework"}:
         raise ValueError(f"Unknown protocol: {config['protocol']}")

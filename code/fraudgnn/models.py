@@ -10,6 +10,17 @@ def mlp(width):
     return nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Linear(width, width))
 
 
+def classification_head(width, config, activate_input=False):
+    depth = config.get("head_layers", 1)
+    if not isinstance(depth, int) or depth < 1:
+        raise ValueError("The classifier head needs a positive number of hidden layers")
+    dropout = config["dropout"]
+    layers = [nn.ReLU(), nn.Dropout(dropout)] if activate_input else []
+    for _ in range(depth):
+        layers.extend((nn.Linear(width, width), nn.ReLU(), nn.Dropout(dropout)))
+    return nn.Sequential(*layers, nn.Linear(width, 1))
+
+
 class TransactionEncoder(nn.Module):
     """Factorized linear projection of dense features and sparse one-hot columns."""
 
@@ -19,7 +30,8 @@ class TransactionEncoder(nn.Module):
         self.register_buffer("offsets", torch.tensor(np.cumsum([0, *sizes[:-1]])[:len(sizes)], dtype=torch.long))
         self.embedding_dim = embedding_dim
         self.has_categories = bool(sizes)
-        num_width = dataset.numeric.shape[1]
+        extra = getattr(dataset, "extra_numeric", None)
+        num_width = dataset.numeric.shape[1] + (extra.shape[1] if extra is not None else 0)
         table_rows = sum(sizes) + 1
         self.categorical = nn.Embedding(table_rows, embedding_dim or width, padding_idx=0)
         self.linear = nn.Linear(num_width + (len(sizes) * embedding_dim if embedding_dim else 0), width)
@@ -49,10 +61,7 @@ class TabularNet(nn.Module):
         width = 1 if name == "logistic" else config["hidden"]
         dimension = config["embedding_dim"] if name == "mlp_embeddings" else None
         self.encoder = TransactionEncoder(dataset, width, dimension)
-        self.head = nn.Identity() if name == "logistic" else nn.Sequential(
-            nn.ReLU(), nn.Dropout(config["dropout"]), nn.Linear(width, width),
-            nn.ReLU(), nn.Dropout(config["dropout"]), nn.Linear(width, 1),
-        )
+        self.head = nn.Identity() if name == "logistic" else classification_head(width, config, activate_input=True)
 
     def forward(self, numeric, category, representation=None):
         features = self.encoder(numeric, category)
@@ -214,7 +223,7 @@ class GraphNet(nn.Module):
             elif init == "type":
                 self.category.append(nn.Embedding(1, width))
         self.convs = nn.ModuleList(GraphLayer(config, len(graph.relations)) for _ in range(config["layers"]))
-        self.head = nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Dropout(self.dropout), nn.Linear(width, 1))
+        self.head = classification_head(width, config)
 
     def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots, relation_data=None,
                 representation=None):
@@ -245,22 +254,83 @@ class GraphNet(nn.Module):
         return logits
 
 
-def tensor_batch(dataset, graph, config, rows, seed, device, feature_store=None):
+def build_neural(dataset, graph, config):
+    if config["name"] != "gnn":
+        return TabularNet(dataset, config)
+    if config.get("architecture") == "temporal_relation":
+        from .temporal import TemporalRelationNet
+        return TemporalRelationNet(dataset, graph, config)
+    return GraphNet(dataset, graph, config)
+
+
+class SamplingStats:
+    def __init__(self, relations):
+        self.relations = [name for name, _, _ in relations]
+        self.roots = self.nodes = self.batches = self.max_nodes = self.edges = self.max_edges = 0
+        self.historical = np.zeros(len(relations), dtype=np.int64)
+        self.incident = np.zeros(len(relations), dtype=np.int64)
+        self.deeper = 0
+
+    def update(self, roots, nodes, historical, deeper, incident, edges=None):
+        self.roots += roots
+        self.batches += 1
+        self.nodes += nodes
+        self.max_nodes = max(self.max_nodes, nodes)
+        self.historical += historical
+        self.incident += incident
+        self.deeper += deeper or 0
+        edges = edges if edges is not None else int(historical.sum()) + (deeper or 0)
+        self.edges += edges
+        self.max_edges = max(self.max_edges, edges)
+
+    def summary(self):
+        return {
+            "roots": self.roots, "batches": self.batches, "sampled_nodes": self.nodes,
+            "max_batch_nodes": self.max_nodes, "sampled_edges": self.edges, "max_batch_edges": self.max_edges,
+            "historical_edges_by_relation": dict(zip(self.relations, self.historical.tolist())),
+            "selected_relations": dict(zip(self.relations, self.incident.tolist())),
+            "deeper_edges": self.deeper,
+        }
+
+
+def tensor_batch(dataset, graph, config, rows, seed, device, feature_store=None, sampling_stats=None):
     def tensor(array):
         return torch.as_tensor(np.asarray(array)).to(device, non_blocking=device == "cuda")
 
     def features(ids):
         if feature_store is None:
-            return tensor(dataset.numeric[ids]), tensor(dataset.category[ids])
-        indices = tensor(ids)
-        return tuple(values.index_select(0, indices) for values in feature_store)
+            data = [tensor(dataset.numeric[ids]), tensor(dataset.category[ids])]
+            extra = getattr(dataset, "extra_numeric", None)
+            if extra is not None:
+                data.append(tensor(extra[ids]))
+        else:
+            indices = tensor(ids)
+            data = [values.index_select(0, indices) for values in feature_store]
+        numeric, category, *extras = data
+        if extras:
+            extra = extras[0]
+            scale = getattr(dataset, "extra_scale", None)
+            if scale is not None:
+                center, width = map(tensor, scale)
+                extra = (extra-center)/width
+            numeric = torch.cat((numeric, extra), dim=1)
+        return numeric, category
 
     if config["model"]["name"] != "gnn":
         return features(rows), 0.0
+    if config["model"].get("architecture") == "temporal_relation":
+        from .temporal import temporal_batch
+        return temporal_batch(dataset, graph, config["model"], rows, features, tensor, sampling_stats)
     import time
     start = time.perf_counter()
     batch = graph.sample(rows, config, seed)
     elapsed = time.perf_counter() - start
+    if sampling_stats is not None:
+        counts = np.bincount(batch.edge_type, minlength=2*len(graph.relations))
+        destinations = np.isin(batch.edge_index[1], batch.roots)
+        incident = np.bincount(batch.edge_type[destinations], minlength=len(counts))
+        sampling_stats.update(len(rows), len(batch.nodes), counts[::2], None, incident[1::2],
+                              edges=len(batch.edge_type))
     by_type = [np.flatnonzero(batch.node_type == kind) for kind in range(len(graph.relations) + 1)]
     trx, inverse = np.unique(batch.nodes[by_type[0]], return_inverse=True)
     if config["model"]["mode"] == "homo":

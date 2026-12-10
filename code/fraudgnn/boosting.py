@@ -32,12 +32,20 @@ def boost_input(dataset, history, rows, model_name):
     return values
 
 
-def fit_booster(dataset, history, config, checkpoint):
+def booster_scores(model, values, kind, threads):
+    if kind == "catboost":
+        return model.predict(values, prediction_type="RawFormulaVal", thread_count=threads)
+    if kind in {"lightgbm", "history_boost"}:
+        return model.predict(values, raw_score=True, validate_features=False, num_threads=threads)
+    return model.predict(values, output_margin=True)
+
+
+def fit_booster(dataset, history, config, checkpoint, train_rows=None):
     kind = config["model"]["name"]
     params = config["model"]["params"]
     seed, threads = config["seed"], config["threads"]
     device = config["resolved_device"]
-    train = dataset.rows("train", config["train"].get("max_targets"))
+    train = dataset.rows("train", config["train"].get("max_targets")) if train_rows is None else train_rows
     y = dataset.labels[train]
     validation = dataset.rows("val", config["evaluation"].get("max_targets"))
     numeric = dataset.numeric.shape[1]
