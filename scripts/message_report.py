@@ -135,18 +135,24 @@ def block_inference(fields, scores, labels, times, repeats):
         yield from rows
 
 
-def slice_groups(path, meta, relations, periods):
+def degree_groups(name, validation, degree):
+    observed = validation[validation > 0]
+    bounds = np.quantile(observed, [1/3, 2/3]) if len(observed) else (0, 0)
+    level = np.searchsorted(bounds, degree, side="left")
+    yield name, "None", degree == 0, (0, 0)
+    limits = ((0, bounds[0]), (bounds[0], bounds[1]), (bounds[1], None))
+    for code, label in enumerate(("Low", "Medium", "High")):
+        yield name, label, (degree > 0) & (level == code), limits[code]
+
+
+def slice_groups(path, meta, relations, periods, fanout):
     with np.load(path/"history_slices.npz", allow_pickle=False) as data:
         if "test_ids" in data and not np.array_equal(data["test_ids"], meta.TransactionID):
             raise ValueError(f"{path}: history slices do not match test IDs")
-        degree = data["test_history"].sum(axis=1)
-        val = data["val_history"].sum(axis=1)
-        bounds = np.quantile(val[val > 0], [1/3, 2/3]) if np.any(val > 0) else (0, 0)
-        level = np.searchsorted(bounds, degree, side="left")
-        yield "degree", "None", degree == 0, (0, 0)
-        limits = ((0, bounds[0]), (bounds[0], bounds[1]), (bounds[1], None))
-        for code, name in enumerate(("Low", "Medium", "High")):
-            yield "degree", name, (degree > 0) & (level == code), limits[code]
+        validation, test = data["val_history"], data["test_history"]
+        yield from degree_groups("degree", validation.sum(axis=1), test.sum(axis=1))
+        yield from degree_groups("degree_under_fanout", np.minimum(validation, fanout).sum(axis=1),
+                                 np.minimum(test, fanout).sum(axis=1))
         ages = data["test_age_hours"].min(axis=1)
         for name, mask in (("Within 1 hour", ages <= 1), ("1–24 hours", (ages > 1) & (ages <= 24)),
                            ("1–7 days", (ages > 24) & (ages <= 168)),
@@ -172,13 +178,14 @@ def slice_groups(path, meta, relations, periods):
         yield "week", str(week), periods == week, (None, None)
 
 
-def slices_and_alerts(path, data, fields, scores, meta):
+def slices_and_alerts(path, data, fields, scores, meta, fanout):
     ids, labels, times = (meta[name].to_numpy() for name in ("TransactionID", "isFraud", "TransactionDT"))
     periods = 1+((times-times.min())//(7*86400)).astype(int)
     reference, graph = fields["selection_history"], fields["selection_graph"]
     methods = tuple(dict.fromkeys((*FACTOR_NAMES, graph, reference, "catboost_raw", "lightgbm_raw", "selected_temporal_hybrid")))
     methods = [name for name in methods if name in scores]
-    for family, group, mask, (lower, upper) in slice_groups(path, meta, data["relations"], periods):
+    global_alerts = {model: ranked_indices(scores[model], ids)[:max(ALERT_BUDGETS)] for model in methods}
+    for family, group, mask, (lower, upper) in slice_groups(path, meta, data["relations"], periods, fanout):
         if not mask.any():
             continue
         indices = np.flatnonzero(mask)
@@ -192,7 +199,7 @@ def slices_and_alerts(path, data, fields, scores, meta):
                 count = min(len(indices), budget)
                 row[f"precision@{budget}"] = labels[ranked[:count]].mean()
                 if family == "week":
-                    flagged = ranked_indices(scores[model], ids)[:budget]
+                    flagged = global_alerts[model][:budget]
                     alerts = flagged[periods[flagged] == int(group)]
                     row[f"global_alerts@{budget}"] = len(alerts)
                     row[f"global_alert_hits@{budget}"] = int(labels[alerts].sum())
@@ -233,7 +240,9 @@ def secondary_tables(records, repeats, best_tabular):
         graph, reference = choices(config)
         if fields["phase"] in {"final", "external"} and graph in by_split.get("test", {}) and reference in by_split["test"]:
             meta, scores = aligned_predictions(path, list(by_split["test"]))
-            for table, row in slices_and_alerts(path, data, fields, scores, meta):
+            graph_options = config["experiment"]["models"][graph]["model"]
+            fanout = graph_options.get("temporal_fanout", config["model"]["temporal_fanout"])
+            for table, row in slices_and_alerts(path, data, fields, scores, meta, fanout):
                 tables[table].append(row)
             if repeats:
                 for row in block_inference(fields, scores, meta.isFraud.to_numpy(), meta.TransactionDT.to_numpy(), repeats):

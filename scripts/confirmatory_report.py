@@ -86,7 +86,7 @@ def mean_and_sd(rows):
 def aligned_predictions(run, names, split="test"):
     metadata, probabilities = None, {}
     for name in names:
-        current = pd.read_csv(run/f"{name}_{split}_predictions.csv.gz")
+        current = pd.read_csv(run/f"{name}_{split}_predictions.csv.gz", float_precision="round_trip")
         if metadata is None:
             metadata = current[ID_COLUMNS]
             if not metadata.TransactionID.is_unique:
