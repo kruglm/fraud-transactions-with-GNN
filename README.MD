@@ -86,7 +86,7 @@ python scripts/research_report.py --runs results/runs --out artifacts/research
 
 На IEEE-CIS используйте чистый Git checkout и T4-профили из `configs/confirmatory/`. Все временные границы закреплены в протоколе. Ранний энкодер преобразует входы в схеме A, вторая стадия использует словарь A+B. Контрольные модели получают точное объединение сохранённых обучающих TransactionID.
 
-Основная серия использует 65 536 меток и все 118 108 тестовых объектов. В пяти запусках средняя AP составила 0,4125 у LightGBM с историей, 0,4083 у гибрида с GraphSAGE и 0,4077 у контроля с энкодером без сообщений. [Отчёт](docs/experimental_report.md#подтверждающее-исследование) · [Сводные результаты](results/confirmatory/)
+Основная серия использует 65 536 меток и все 118 108 тестовых объектов. В пяти запусках средняя AP составила 0,4125 у LightGBM с историей, 0,4083 у гибрида с GraphSAGE и 0,4077 у контроля с энкодером без сообщений. Исторический бустинг также обошёл графовый гибрид во всех трёх walk-forward фолдах. [Отчёт](docs/experimental_report.md#подтверждающее-исследование) · [Сводные результаты](results/confirmatory/)
 
 ```bash
 python run.py --plan configs/confirmatory/screen.yaml --output results/runs/confirmatory/screen
@@ -109,4 +109,4 @@ python scripts/confirmatory_report.py --runs results/runs/confirmatory --out art
 - [Протоколы и определения метрик](docs/protocol.md)
 - [Журнал исследования](docs/research_log.md)
 - [Историческая таблица 1](results/coursework/table1.csv)
-- [Шаблон статьи](paper/main.pdf) и [материалы доклада](slides/)
+- [Статья](paper/main.pdf), [слайды](slides/main.pdf) и [трёхминутный сценарий](slides/talk.md)
