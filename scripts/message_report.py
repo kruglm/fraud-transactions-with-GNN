@@ -214,13 +214,14 @@ def slices_and_alerts(path, data, fields, scores, meta, fanout):
                     row[f"global_alerts@{budget}"] = len(alerts)
                     row[f"global_alert_hits@{budget}"] = int(labels[alerts].sum())
             yield "subgroups", row
-    if graph in scores and reference in scores:
-        for comparison in dict.fromkeys((graph, "selected_temporal_hybrid", "full", "entity_only")):
-            if comparison not in scores:
-                continue
-            for budget in ALERT_BUDGETS:
-                yield "alert_overlap", {**fields, "reference": reference, "model": comparison,
-                                        **error_overlap(labels, scores[reference], scores[comparison], budget, ids)}
+    for tabular in dict.fromkeys((reference, "catboost_raw")):
+        if tabular in scores:
+            for comparison in dict.fromkeys((graph, "selected_temporal_hybrid", "full", "entity_only")):
+                if comparison not in scores or comparison == tabular:
+                    continue
+                for budget in ALERT_BUDGETS:
+                    yield "alert_overlap", {**fields, "reference": tabular, "model": comparison,
+                                            **error_overlap(labels, scores[tabular], scores[comparison], budget, ids)}
 
 
 def secondary_tables(records, repeats, best_tabular):
@@ -367,11 +368,17 @@ def plots(out, aggregate, tables):
         if not comparisons.empty:
             comparison = comparisons.loc[comparisons.phase.eq("final") & comparisons.model.eq(graph)]
             if not comparison.empty:
-                data = comparison.groupby("budget")[["both", "boost_only", "gnn_only"]].mean()
-                fig, axis = plt.subplots(figsize=(7.1, 3.8), layout="constrained")
-                data.rename(columns={"both": "Both", "boost_only": "Tabular only", "gnn_only": "Temporal only"}).plot.bar(
-                    ax=axis, color=["#8496a6", "#296697", "#1a8179"], rot=0)
-                axis.set(xlabel="Alert budget", ylabel="Mean true positives in selected alerts")
+                references = list(dict.fromkeys(comparison.reference))
+                fig, axes = plt.subplots(1, len(references), squeeze=False, figsize=(7.1, 3.8),
+                                         sharey=True, layout="constrained")
+                for tabular, axis in zip(references, axes[0]):
+                    data = comparison.loc[comparison.reference.eq(tabular)].groupby("budget")[
+                        ["both", "boost_only", "gnn_only"]].mean()
+                    data.rename(columns={"both": "Both", "boost_only": "Tabular only", "gnn_only": "Temporal only"}).plot.bar(
+                        ax=axis, color=["#8496a6", "#296697", "#1a8179"], rot=0, legend=False)
+                    axis.set(title=tabular.replace("_", " "), xlabel="Alert budget")
+                axes[0, 0].set_ylabel("Mean true positives")
+                fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=3, fontsize=8)
                 save(fig, out/"alert_overlap")
 
     screen = aggregate.loc[aggregate.phase.eq("screening") & aggregate.split.eq("val")]

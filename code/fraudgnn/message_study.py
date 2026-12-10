@@ -18,11 +18,12 @@ def _spread(rows, count):
     return rows[np.linspace(0, len(rows)-1, count, dtype=np.int64)]
 
 
-def nested_rows(rows, count, anchor_count):
+def nested_rows(rows, count, anchor_count, *, anchor=None):
     """Keep the original equal-rank main budget and nest all other budgets around it."""
     if not 0 < count <= len(rows):
         raise ValueError(f"Budget needs {count} labels from only {len(rows)} available rows")
-    anchor = _spread(rows, min(anchor_count, len(rows)))
+    if anchor is None:
+        anchor = _spread(rows, min(anchor_count, len(rows)))
     if count == len(anchor):
         return anchor
     if count < len(anchor):
@@ -31,11 +32,16 @@ def nested_rows(rows, count, anchor_count):
     return np.sort(np.concatenate((anchor, _spread(np.setdiff1d(rows, anchor, assume_unique=True), count-len(anchor)))))
 
 
-def assign_budget(study, budget, main_budget):
+def assign_budget(study, budget, main_budget, previous_selector=False):
     if budget % 2 or main_budget % 2:
         raise ValueError("Both label budgets must split evenly into A and B")
-    study.a_rows = nested_rows(study.a.rows("train"), budget//2, main_budget//2)
-    study.b_rows = nested_rows(study.b.rows("train"), budget//2, main_budget//2)
+    if previous_selector:
+        a_anchor = study.a.rows("train", main_budget//2)
+        b_anchor = study.b.rows("train", main_budget//2)
+    else:
+        a_anchor = b_anchor = None
+    study.a_rows = nested_rows(study.a.rows("train"), budget//2, main_budget//2, anchor=a_anchor)
+    study.b_rows = nested_rows(study.b.rows("train"), budget//2, main_budget//2, anchor=b_anchor)
     study.union_rows = np.concatenate((study.a_rows, study.b_rows))
 
 

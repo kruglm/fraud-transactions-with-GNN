@@ -146,6 +146,16 @@ class MessagePassingTests(unittest.TestCase):
         for smaller, larger in zip(budgets, budgets[1:]):
             self.assertTrue(np.isin(smaller, larger).all())
 
+    def test_explicit_anchor_keeps_the_earlier_absolute_rank_selection(self):
+        population = np.arange(212594, 354324)
+        earlier = np.linspace(population[0], population[-1], 32768, dtype=np.int64)
+        relative = nested_rows(population, 32768, 32768)
+        self.assertEqual(int((earlier != relative).sum()), 3)
+        recovered = nested_rows(population, 32768, 32768, anchor=earlier)
+        np.testing.assert_array_equal(recovered, earlier)
+        smaller = nested_rows(population, 16384, 32768, anchor=earlier)
+        self.assertTrue(np.isin(smaller, recovered).all())
+
 
 if __name__ == "__main__":
     unittest.main()

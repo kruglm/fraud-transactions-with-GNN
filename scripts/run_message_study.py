@@ -108,7 +108,7 @@ def main():
         start = time.perf_counter()
         with PeakMemory(gpu=device == "cuda") as peak, threadpool_limits(limits=cfg["threads"]):
             study = HybridStudy(dataset, cfg, out, upstream)
-            assign_budget(study, budget, main_budget)
+            assign_budget(study, budget, main_budget, cfg["experiment"].get("previous_label_selector", False))
             cohorts = {"A": study.a_rows, "B": study.b_rows, "union": study.union_rows, "val": study.val}
             test = _target_rows(dataset, "test", cfg)
             if cfg["evaluation"]["test"]:
