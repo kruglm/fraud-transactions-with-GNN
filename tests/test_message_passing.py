@@ -60,6 +60,20 @@ class MessagePassingTests(unittest.TestCase):
         self.assertFalse(earlier_mask[0, 0, 0, 0].any())
         np.testing.assert_array_equal(numeric[earlier[0, 0, 0, 1]].flatten(), [2, 0])
 
+    def test_removing_messages_keeps_own_entities_and_other_relations(self):
+        config, data, graph = fixture()
+        settings = {"temporal_depth": 2, "embeddings": True}
+        base = merge(config, {"model": settings})
+        masked = merge(base, {"model": {"masked_message_relations": ["card2"]}})
+        rows = np.array([6, 7])
+        intact, _ = tensor_batch(data, graph, base, rows, 42, "cpu")
+        removed, _ = tensor_batch(data, graph, masked, rows, 42, "cpu")
+        torch.testing.assert_close(intact[3], removed[3])
+        torch.testing.assert_close(intact[6][:, 0], removed[6][:, 0])
+        self.assertTrue(intact[6][:, 1].any())
+        self.assertFalse(removed[6][:, 1].any())
+        self.assertFalse(removed[10][..., 1, :].any())
+
     def test_factorial_controls_and_future_invariance(self):
         config, data, graph = fixture()
         for depth in (0, 1, 2):

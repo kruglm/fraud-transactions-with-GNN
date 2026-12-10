@@ -1,0 +1,34 @@
+{
+  "graph": {
+    "winner": "decay_relation_fixed",
+    "validation_average_precision": {
+      "full": 0.4174124434234196,
+      "decay_1h": 0.41531916092892973,
+      "decay_24h": 0.4105073821258907,
+      "decay_7d": 0.41720446127282207,
+      "decay_30d": 0.41822574192090795,
+      "window_1h": 0.41321801531158053,
+      "window_24h": 0.41579974320681773,
+      "window_7d": 0.41541334937411867,
+      "window_30d": 0.4206470726291879,
+      "decay_relation_fixed": 0.4225424194465238,
+      "decay_shared_learned": 0.417353642024682,
+      "decay_relation_learned": 0.41343042325609813,
+      "temporal_gate": 0.41200908120034774,
+      "temporal_sum": 0.3479860320313,
+      "temporal_mean": 0.4214419016604033,
+      "deep_same_relation": 0.39537558585713345,
+      "deep_cross_relation": 0.3973879236794366
+    }
+  },
+  "history": {
+    "winner": "lightgbm_history",
+    "validation_average_precision": {
+      "lightgbm_history": 0.46922647824150376,
+      "lightgbm_compact": 0.45753695611946515,
+      "lightgbm_extended": 0.4652606306211262,
+      "lightgbm_second_order": 0.4678083860057394,
+      "mlp_history": 0.413048831465275
+    }
+  }
+}
