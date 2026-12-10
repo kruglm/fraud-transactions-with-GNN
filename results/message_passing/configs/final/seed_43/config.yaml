@@ -1,0 +1,593 @@
+data:
+  cache: data/cache
+  name: ieee-cis
+  path: data/raw/ieee-cis
+  preprocessing:
+    fit_scope: train
+    fit_train_fraction: 0.6
+    include_time: true
+    numeric_impute: median
+    numeric_missing_indicator: false
+    scale: true
+  split:
+    fractions:
+    - 0.6
+    - 0.2
+    - 0.2
+    keep_time_ties: true
+deterministic: true
+device: cuda
+evaluation:
+  bootstrap_reference: boost_union
+  bootstrap_repeats: 0
+  fixed_finalists:
+  - boost_B
+  - boost_union
+  - history_boost_union
+  - mlp_union
+  - raw_mlp_embeddings
+  - raw_embeddings
+  - raw_root_only_embeddings
+  max_targets: 12288
+  target_precision:
+  - 0.8
+  - 0.9
+  test: true
+  test_groups:
+  - upstream_control
+  - tabular
+  - neural
+  - ensemble
+  - hybrid
+  - alternating
+  test_max_targets: null
+  top_k:
+  - 100
+  - 500
+  - 1000
+experiment:
+  budget: 65536
+  curve:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  external:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  - catboost_raw
+  final:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - sage
+  - relational_sage
+  - temporal_gate
+  - mlp_gate
+  - '@graph'
+  - lightgbm_raw
+  - catboost_raw
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - '@history'
+  - mlp_raw
+  - mlp_embeddings
+  - mlp_history
+  - hybrid_sage
+  - hybrid_mlp
+  - hybrid_entities
+  - selected_temporal_hybrid
+  graph_candidates:
+  - full
+  - decay_1h
+  - decay_24h
+  - decay_7d
+  - decay_30d
+  - window_1h
+  - window_24h
+  - window_7d
+  - window_30d
+  - decay_relation_fixed
+  - decay_shared_learned
+  - decay_relation_learned
+  - temporal_gate
+  - temporal_sum
+  - temporal_mean
+  - deep_same_relation
+  - deep_cross_relation
+  history_candidates:
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - lightgbm_second_order
+  - mlp_history
+  main_budget: 65536
+  models:
+    catboost_raw:
+      family: tree
+      model:
+        name: catboost
+        params:
+          depth: 6
+          iterations: 220
+    decay_1h:
+      family: neural
+      model:
+        decay: fixed
+        embeddings: true
+        tau_hours: 1
+    decay_24h:
+      family: neural
+      model:
+        decay: fixed
+        embeddings: true
+        tau_hours: 24
+    decay_30d:
+      family: neural
+      model:
+        decay: fixed
+        embeddings: true
+        tau_hours: 720
+    decay_7d:
+      family: neural
+      model:
+        decay: fixed
+        embeddings: true
+        tau_hours: 168
+    decay_relation_fixed:
+      family: neural
+      model: &id001
+        decay: fixed
+        embeddings: true
+        tau_by_relation:
+          CUSTOMER_ID: 168
+          P_emaildomain: 168
+          R_emaildomain: 168
+          card1: 168
+          card2: 168
+          card3: 168
+          card5: 168
+          default: 24
+    decay_relation_learned:
+      family: neural
+      model:
+        decay: learned
+        embeddings: true
+        per_relation_tau: true
+    decay_shared_learned:
+      family: neural
+      model:
+        decay: learned
+        embeddings: true
+    deep_cross_relation:
+      family: neural
+      model:
+        cross_relations: different
+        embeddings: true
+        temporal_depth: 2
+        temporal_fanout: 2
+    deep_same_relation:
+      family: neural
+      model:
+        cross_relations: same
+        embeddings: true
+        temporal_depth: 2
+        temporal_fanout: 2
+    entity_only:
+      family: neural
+      model:
+        embeddings: true
+        temporal_depth: 0
+    full:
+      family: neural
+      model:
+        embeddings: true
+        temporal_depth: 1
+    hybrid_entities:
+      family: hybrid
+      model:
+        embeddings: true
+        temporal_depth: 0
+    hybrid_mlp:
+      family: hybrid
+      model:
+        name: mlp
+    hybrid_sage:
+      family: hybrid
+      model:
+        architecture: bipartite
+        embeddings: true
+        mode: homo
+        relation_aggregation: mean
+    lightgbm_compact:
+      family: tree
+      features: compact
+      model:
+        name: lightgbm
+    lightgbm_compact_no_time:
+      family: tree
+      features: compact
+      model:
+        name: lightgbm
+      remove_time: true
+    lightgbm_extended:
+      family: tree
+      features: extended
+      model:
+        name: lightgbm
+    lightgbm_history:
+      family: tree
+      features: legacy
+      model:
+        name: lightgbm
+    lightgbm_raw:
+      family: tree
+      model:
+        name: lightgbm
+    lightgbm_second_order:
+      family: tree
+      features: second_order
+      model:
+        name: lightgbm
+    lightgbm_time_only:
+      family: tree
+      model:
+        name: lightgbm
+      time_only: true
+    mlp_embeddings:
+      family: neural
+      model:
+        name: mlp_embeddings
+    mlp_gate:
+      family: neural
+      features: gate
+      model:
+        name: mlp
+    mlp_history:
+      family: neural
+      features: extended
+      model:
+        name: mlp
+    mlp_raw:
+      family: neural
+      model:
+        name: mlp
+    neighbors:
+      family: neural
+      model:
+        embeddings: false
+        temporal_depth: 1
+    relational_3:
+      family: neural
+      model:
+        architecture: bipartite
+        embeddings: true
+        layers: 3
+        mode: relational
+        relation_aggregation: mean
+        sampling:
+          fanout:
+          - -1
+          - 3
+          - -1
+    relational_sage:
+      family: neural
+      model:
+        architecture: bipartite
+        embeddings: true
+        mode: relational
+        relation_aggregation: mean
+    root_only:
+      family: neural
+      model:
+        embeddings: false
+        temporal_depth: 0
+    sage:
+      family: neural
+      model:
+        architecture: bipartite
+        embeddings: true
+        mode: homo
+        relation_aggregation: mean
+    selected_temporal_hybrid:
+      family: hybrid
+      features: legacy
+      model: *id001
+    shallow_k2:
+      family: neural
+      model:
+        embeddings: true
+        temporal_fanout: 2
+    temporal_gate:
+      family: neural
+      model:
+        decay: learned
+        embeddings: true
+        per_relation_tau: true
+        temporal_gate: true
+    temporal_mean:
+      family: neural
+      model:
+        embeddings: true
+        relation_aggregation: mean
+    temporal_sum:
+      family: neural
+      model:
+        embeddings: true
+        relation_aggregation: sum
+    window_1h:
+      family: neural
+      model:
+        embeddings: true
+        horizon_hours: 1
+    window_24h:
+      family: neural
+      model:
+        embeddings: true
+        horizon_hours: 24
+    window_30d:
+      family: neural
+      model:
+        embeddings: true
+        horizon_hours: 720
+    window_7d:
+      family: neural
+      model:
+        embeddings: true
+        horizon_hours: 168
+  phase: final
+  phase_overrides:
+    curve:
+      evaluation:
+        test: true
+    external:
+      evaluation:
+        test: true
+    final:
+      evaluation:
+        test: true
+    pilot:
+      evaluation:
+        max_targets: 4096
+      train:
+        early_stopping_min_epochs: 1
+        epochs: 2
+    screening:
+      evaluation:
+        max_targets: 8192
+      train:
+        early_stopping_min_epochs: 3
+        epochs: 4
+    walk:
+      evaluation:
+        test: true
+  pilot:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - catboost_raw
+  - lightgbm_extended
+  - mlp_history
+  - temporal_gate
+  - mlp_gate
+  screening:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - sage
+  - relational_sage
+  - relational_3
+  - decay_1h
+  - decay_24h
+  - decay_7d
+  - decay_30d
+  - window_1h
+  - window_24h
+  - window_7d
+  - window_30d
+  - decay_relation_fixed
+  - decay_shared_learned
+  - decay_relation_learned
+  - temporal_gate
+  - temporal_sum
+  - temporal_mean
+  - deep_same_relation
+  - deep_cross_relation
+  - lightgbm_raw
+  - catboost_raw
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - lightgbm_second_order
+  - lightgbm_compact_no_time
+  - lightgbm_time_only
+  - mlp_raw
+  - mlp_embeddings
+  - mlp_history
+  - mlp_gate
+  selected_models:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - sage
+  - relational_sage
+  - temporal_gate
+  - mlp_gate
+  - decay_relation_fixed
+  - lightgbm_raw
+  - catboost_raw
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - mlp_raw
+  - mlp_embeddings
+  - mlp_history
+  - hybrid_sage
+  - hybrid_mlp
+  - hybrid_entities
+  - selected_temporal_hybrid
+  selection_lock:
+    graph:
+      validation_average_precision:
+        decay_1h: 0.41531916092892973
+        decay_24h: 0.4105073821258907
+        decay_30d: 0.41822574192090795
+        decay_7d: 0.41720446127282207
+        decay_relation_fixed: 0.4225424194465238
+        decay_relation_learned: 0.41343042325609813
+        decay_shared_learned: 0.417353642024682
+        deep_cross_relation: 0.3973879236794366
+        deep_same_relation: 0.39537558585713345
+        full: 0.4174124434234196
+        temporal_gate: 0.41200908120034774
+        temporal_mean: 0.4214419016604033
+        temporal_sum: 0.3479860320313
+        window_1h: 0.41321801531158053
+        window_24h: 0.41579974320681773
+        window_30d: 0.4206470726291879
+        window_7d: 0.41541334937411867
+      winner: decay_relation_fixed
+    history:
+      validation_average_precision:
+        lightgbm_compact: 0.45753695611946515
+        lightgbm_extended: 0.4652606306211262
+        lightgbm_history: 0.46922647824150376
+        lightgbm_second_order: 0.4678083860057394
+        mlp_history: 0.413048831465275
+      winner: lightgbm_history
+  walk:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  - catboost_raw
+graph:
+  missing: drop
+  relations:
+  - card1
+  - card2
+  - card3
+  - card4
+  - card5
+  - card6
+  - ProductCD
+  - addr1
+  - addr2
+  - P_emaildomain
+  - R_emaildomain
+hybrid:
+  alphas:
+  - 0.0
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+  - 0.6
+  - 0.7
+  - 0.8
+  - 0.9
+  - 1.0
+  budgets:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.4
+  - 0.6
+  - 1.0
+  cascade: true
+  cycle_step: 0.6
+  cycle_trees: 10
+  cycles: 2
+  embedding_layers:
+  - 2
+  exact_budget: true
+  forward_variants:
+  - gnn_score_only
+  - gnn_raw_score
+  - mlp_raw_score
+  - gnn_leaves
+  - mlp_leaves
+  - residual_graph_only
+  - residual_gnn
+  - residual_with_score
+  - residual_mlp
+  - residual_compact
+  leaf_trees: 24
+  reverse_variants:
+  - embeddings_only
+  - raw_embeddings
+  - raw_gnn_score
+  - raw_embeddings_score
+  - history_embeddings
+  routes:
+  - uncertainty
+  - history
+  - combined
+  - random
+  stage_b_fit: outer_train
+  tree:
+    colsample_bytree: 0.85
+    learning_rate: 0.06
+    n_estimators: 160
+    num_leaves: 31
+    subsample: 0.9
+model:
+  aggregation: auto
+  architecture: temporal_relation
+  dropout: 0.2
+  embedding_dim: 16
+  embeddings: false
+  heads: 2
+  hidden: 32
+  layers: 2
+  mode: relational
+  name: gnn
+  node_init: normal
+  operator: sage
+  params: {}
+  relation_aggregation: available
+  sampling:
+    fanout:
+    - -1
+    - 3
+    method: recent
+    subgraph: directional
+  temporal_depth: 1
+  temporal_fanout: 3
+output: results/runs
+protocol: temporal
+resolved_device: cuda
+seed: 43
+study: temporal_message_passing
+threads: 2
+train:
+  batch_size: 256
+  cache_features_on_device: true
+  early_stopping_min_epochs: 6
+  early_stopping_patience: 3
+  epochs: 10
+  eval_batch_size: 512
+  gradient_clip: 1.0
+  lr: 0.0005
+  max_targets: 32768
+  min_lr: 1.0e-05
+  precision: fp32
+  scheduler_factor: 0.5
+  scheduler_patience: 2
+  selection_metric: average_precision
+  weight_decay: 0.1

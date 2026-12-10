@@ -1,0 +1,16 @@
+{
+  "source": "https://raw.githubusercontent.com/Fraud-Detection-Handbook/fraud-detection-handbook/81cf7d1714bb7b2f5b496407d9055d91dc68dc25/Chapter_3_GettingStarted/SimulatedDataset.ipynb",
+  "notebook_sha256": "3906c03740e37ecf1606f548fa937a2e8664127f76a54edad43d1bd64e9a731b",
+  "parameters": {
+    "n_customers": 5000,
+    "n_terminals": 10000,
+    "nb_days": 183,
+    "r": 5
+  },
+  "rows": 1754155,
+  "positives": 14681,
+  "time_seconds": [
+    31,
+    15811197
+  ]
+}

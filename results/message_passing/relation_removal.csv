@@ -1,0 +1,6 @@
+series,phase,dataset,budget,seed,selection_graph,selection_history,screening_best_tabular,relation_group,relations,masked_ap,intact_ap,ap_loss
+final,final,ieee-cis,65536,42,decay_relation_fixed,lightgbm_history,catboost_raw,card1–card6,card1 card2 card3 card4 card5 card6,0.4419320539436471,0.45508899067008457,0.013156936726437474
+final,final,ieee-cis,65536,42,decay_relation_fixed,lightgbm_history,catboost_raw,addr1–addr2,addr1 addr2,0.4522765557597255,0.45508899067008457,0.002812434910359096
+final,final,ieee-cis,65536,42,decay_relation_fixed,lightgbm_history,catboost_raw,ProductCD,ProductCD,0.4513275861442055,0.45508899067008457,0.0037614045258790862
+final,final,ieee-cis,65536,42,decay_relation_fixed,lightgbm_history,catboost_raw,P_emaildomain,P_emaildomain,0.4549816012196603,0.45508899067008457,0.00010738945042426673
+final,final,ieee-cis,65536,42,decay_relation_fixed,lightgbm_history,catboost_raw,R_emaildomain,R_emaildomain,0.45302715060734466,0.45508899067008457,0.002061840062739906

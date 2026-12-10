@@ -20,9 +20,9 @@ def outputs(root):
 
 
 def trial_rows(root, records):
-    configs = {str(path.relative_to(root)): config for path, _, config, _ in records}
+    lookup = {str(path.relative_to(root)): (config, summary) for path, summary, config, _ in records}
     for row in table_rows(root, records):
-        cfg = configs[row["run"]]
+        cfg, summary = lookup[row["run"]]
         experiment = cfg["experiment"]
         spec = experiment["models"][row["model"]]
         model = {**cfg["model"], **spec["model"]}
@@ -40,12 +40,31 @@ def trial_rows(root, records):
                if architecture == "mlp_embeddings" else None,
                "entity_embeddings": model["embeddings"] if architecture == "temporal_relation" else None,
                "temporal_fanout": model["temporal_fanout"] if architecture == "temporal_relation" else None,
+               "trainable_parameters": summary["models"][row["model"]]["training"].get("trainable_parameters"),
                "lr": train["lr"], "weight_decay": train["weight_decay"], "epochs": train["epochs"],
                "test_status": "exploratory_reused_ieee_cis" if row["split"] == "test" else ""}
 
 
 def cohorts(summary):
     return {name: data["sha256_ordered_ids_int64_le"] for name, data in summary["cohorts"].items()}
+
+
+def compare_width32_screen(runs, reference):
+    baseline = reference/"screening"/"seed_42"/"research_summary.json"
+    repeated = runs/"width"/"w32"/"seed_42"/"research_summary.json"
+    if not baseline.exists() or not repeated.exists():
+        return []
+    before, after = (json.loads(path.read_text()) for path in (baseline, repeated))
+    if before["data_sha256"] != after["data_sha256"] or cohorts(before) != cohorts(after):
+        raise ValueError("The width-32 screen and its reference do not share the validation cohorts")
+    rows = []
+    for model, result in after["models"].items():
+        original = model.removeprefix("w32_")
+        previous = before["models"][original]["val"]["quality"][AP]
+        repeated_ap = result["val"]["quality"][AP]
+        rows.append({"model": original, "validation_ap_original": previous, "validation_ap_repeated": repeated_ap,
+                     "ap_delta": repeated_ap-previous, "parameters": result["training"]["parameters"]})
+    return rows
 
 
 def matched_results(reference, records, repetitions):
@@ -72,9 +91,12 @@ def matched_results(reference, records, repetitions):
         for label in score:
             model = stored["models"][selected[label]] if label in selected else current["models"][label]
             costs = model["training"]
+            metrics = model["test"]["quality"]
             value_rows.append({"seed": seed, "model": label, "original_model": selected.get(label),
                                "budget": costs["training_labels"], "targets": len(meta),
-                               "average_precision": model["test"]["quality"][AP],
+                               **{name: metrics[name] for name in (AP, "roc_auc", "pr_auc_trapezoid", "brier", "ece")},
+                               **{f"precision@{k}": value["precision"] for k, value in metrics["top_k"].items()},
+                               **{f"recall@{k}": value["recall"] for k, value in metrics["top_k"].items()},
                                "parameters": costs.get("parameters"), "total_train_s": costs["total_train_s"],
                                "inference_s": model["test"]["inference"]["pipeline_wall_s"]})
         factorial_names = dict(zip(("root_only", "entity_only", "neighbors", "full"),
@@ -157,6 +179,7 @@ def main():
         if rows.cohort.nunique() != 1 or rows.training_labels.nunique() != 1:
             raise ValueError(f"{phase}, {split}: different scoring cohorts or label budgets")
     save_manifest(args.runs, records, args.out)
+    write_csv(args.out/"width32_replay.csv", compare_width32_screen(args.runs, args.reference))
     with threadpool_limits(limits=2):
         test, blocks = matched_results(args.reference, records, args.bootstrap_repeats)
     write_csv(args.out/"matched_test.csv", test)
