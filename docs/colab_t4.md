@@ -123,9 +123,14 @@ python scripts/run_alternating_study.py --output results/runs/confirmatory/alter
 python scripts/run_hybrids.py --config configs/confirmatory/relation_repeat.yaml \
   --output results/runs/confirmatory/gate-repeat --seeds 42 43 44 45 46
 python scripts/confirmatory_report.py --runs results/runs/confirmatory --out artifacts/confirmatory-report
+python scripts/replay_test_logits.py --relation-runs results/runs/confirmatory/gate-repeat \
+  --alternating-run results/runs/confirmatory/alternating/selected-test/seed_42 \
+  --out results/runs/confirmatory/logit-replay
 python scripts/archive_confirmatory.py --runs results/runs/confirmatory --archive results/runs/confirmatory-artifacts.tar.gz
 ```
 
 Перед остановкой Colab проверьте число завершённых запусков, файл `manifest.json` и контрольную сумму архива. Отчётность считывает сохранённые валидационные и тестовые прогнозы. Для быстрой отладки сборки таблиц допустим `--bootstrap-repeats 0`. Итоговая отчётность использует 5000 повторений.
+
+Проверка логитов использует checkpoint каждой выбранной модели. Она повторяет только инференс, сверяет `sigmoid` с сохранёнными вероятностями и оценивает ранжирование до округления. Запустите её, пока веса доступны в Colab. Для gate вычисляются те же парные контрасты и размеры блоков.
 
 В типизированном блоке relation gating последний слой пропускает обновления категориальных вершин: классификационная голова и экспортируемые представления используют транзакционные вершины. Тест сверяет транзакционные выходы исходного и сокращённого вычислений. Остальные слои обновляют обе доли графа.

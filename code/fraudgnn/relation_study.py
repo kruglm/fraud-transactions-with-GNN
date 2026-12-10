@@ -97,15 +97,9 @@ def relation_inputs(dataset, history, risk):
     return result
 
 
-def run_relation_study(study):
-    cfg, dataset = study.config, study.dataset
-    end = dataset.manifest["splits"]["test" if cfg["evaluation"]["test"] else "val"][1]
-    risk, risk_s = prefix_risks(study, end)
-    tick = time.perf_counter()
-    history = history_features(dataset, study.graph)
+def relation_views(dataset, history, risk):
     relation = relation_inputs(dataset, history, risk)
     history_raw = np.ascontiguousarray(relation[:, :, :5].reshape(len(dataset.ids), -1))
-    history_s = time.perf_counter()-tick
     scaled_risk = np.column_stack((np.clip(risk[:, 0], -16, 16)/8, risk[:, 1]))
     weight = np.where(risk[:, 1] == 1, .5+expit(risk[:, 0]), 1).astype(np.float32)
     view_options = {
@@ -118,19 +112,31 @@ def run_relation_study(study):
         "no_card1_gate": {"relation_context": relation}, "fixed_gate": {"relation_context": relation},
         "mlp_risk_history": {"extra": np.column_stack((history_raw, scaled_risk))},
     }
+    return relation, view_options
+
+
+def relation_view(dataset, extra=None, relation_context=None, edge_risk=None, drop_context=()):
+    if drop_context:
+        relation_context = relation_context.copy()
+        relation_context[:, :, drop_context] = 0
+    view = feature_view(dataset, extra=extra)
+    return replace(view, relation_context=relation_context, edge_risk=edge_risk)
+
+
+def run_relation_study(study):
+    cfg, dataset = study.config, study.dataset
+    end = dataset.manifest["splits"]["test" if cfg["evaluation"]["test"] else "val"][1]
+    risk, risk_s = prefix_risks(study, end)
+    tick = time.perf_counter()
+    history = history_features(dataset, study.graph)
+    relation, view_options = relation_views(dataset, history, risk)
+    history_s = time.perf_counter()-tick
     variants = cfg["hybrid"].get("gate_variants", view_options)
     default_model = {"mode": "relational", "operator": "sage", "relation_context_width": relation.shape[2]}
 
-    def build(extra=None, relation_context=None, edge_risk=None, drop_context=()):
-        if drop_context:
-            relation_context = relation_context.copy()
-            relation_context[:, :, drop_context] = 0
-        view = feature_view(dataset, extra=extra)
-        return replace(view, relation_context=relation_context, edge_risk=edge_risk)
-
     for name in variants:
         options = view_options[name]
-        make_view = functools.partial(build, **options)
+        make_view = functools.partial(relation_view, dataset, **options)
         graph = study.graph
         overrides = dict(default_model)
         uses_risk = name in {"risk_input_gnn", "risk_edges_gnn", "learned_gate", "no_history_gate",
