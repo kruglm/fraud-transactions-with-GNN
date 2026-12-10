@@ -137,11 +137,11 @@ def block_interval_plot(interval_file, out):
         axis.axvline(0, color="#636D73", linewidth=1)
         for offset, size, color in zip(np.linspace(-.24, .24, len(sizes)), sizes, colors):
             block = compared.loc[compared.block_days.eq(size)].dropna(subset=["lo_95", "hi_95"])
-            axis.hlines(block.seed + offset, block.lo_95, block.hi_95, color=color, label=f"{size:g} days")
+            axis.hlines(block.seed + offset, block.lo_95, block.hi_95, color=color, label=f"{size:g} d")
         estimate = compared.drop_duplicates(subset="seed")
         axis.scatter(estimate.ap_delta, estimate.seed, color="#172D3B", s=17, zorder=3)
     axes[0].set(ylabel="Training seed", yticks=sorted(intervals.seed.unique()))
-    axes[1].legend(loc="best", fontsize=8, title="Block length", title_fontsize=8)
+    fig.legend(*axes[1].get_legend_handles_labels(), loc="outside lower center", ncols=len(sizes), fontsize=8)
     save(fig, out/"block_intervals")
 
 
