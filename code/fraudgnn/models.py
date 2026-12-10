@@ -81,9 +81,14 @@ class RelationMessages(nn.Module):
         else:
             self.conv = nn.Linear(width, width, bias=False)
 
-    def forward(self, features, edge):
+    def forward(self, features, edge, weights=None):
         senders, receivers = edge
         destinations, inverse = torch.unique(receivers, sorted=True, return_inverse=True)
+        if weights is not None:
+            message = features[senders] * weights[:, None]
+            totals = scatter(message, inverse, dim=0, dim_size=len(destinations), reduce="sum")
+            denominator = scatter(weights, inverse, dim_size=len(destinations), reduce="sum")
+            return destinations, self.conv.lin_l(totals / denominator[:, None].clamp_min(1e-8))
         if self.operator in {"gatv2", "sage"}:
             if self.operator == "gatv2":
                 sources, senders = torch.unique(senders, sorted=True, return_inverse=True)
@@ -111,6 +116,8 @@ class GraphLayer(nn.Module):
         self.mode = config["mode"]
         operator = config["operator"]
         width, heads = config["hidden"], config["heads"]
+        self.gating = config.get("relation_gate", "none")
+        self.risk_edges = config.get("risk_edges", False)
         self.relation_aggregation = config["relation_aggregation"]
         aggregation = config["aggregation"]
         if self.mode not in {"homo", "hetero", "relational"}:
@@ -123,6 +130,15 @@ class GraphLayer(nn.Module):
             raise ValueError(f"Unsupported aggregation {aggregation} for {operator}")
         if self.relation_aggregation not in {"sum", "mean"}:
             raise ValueError("relation_aggregation must be sum or mean")
+        if self.gating not in {"none", "learned", "fixed"}:
+            raise ValueError(f"Unknown relation gate: {self.gating}")
+        if (self.gating != "none" or self.risk_edges) and self.mode == "homo":
+            raise ValueError("Relation gates and risk-weighted edges require typed edges")
+        if self.risk_edges and (operator != "sage" or aggregation != "mean"):
+            raise ValueError("Risk weights are supported by typed mean GraphSAGE")
+        if self.gating == "learned":
+            self.gates = nn.ModuleList(nn.Sequential(nn.Linear(config["relation_context_width"], 8), nn.ReLU(),
+                                                     nn.Linear(8, 1)) for _ in range(n_relations))
         if self.mode == "homo":
             self.conv = {
                 "gcn": lambda: GCNConv(width, width),
@@ -138,7 +154,7 @@ class GraphLayer(nn.Module):
             root_types = n_relations + 1 if self.mode == "hetero" else 1
             self.root = nn.ModuleList(nn.Linear(width, width) for _ in range(root_types))
 
-    def forward(self, features, by_type, edges):
+    def forward(self, features, by_type, edges, context=None, transaction_only=False):
         if self.mode == "homo":
             return self.conv(features, edges)
         if self.mode == "hetero":
@@ -149,9 +165,26 @@ class GraphLayer(nn.Module):
         else:
             root = self.root[0](features)
         indices, updates = [], []
-        for conv, edge in zip(self.messages, edges):
+        for kind, (conv, edge) in enumerate(zip(self.messages, edges)):
+            if transaction_only and kind % 2 == 0:
+                # The classifier and exposed representations only consume transactions.
+                continue
             if edge.numel():
-                destination, message = conv(features, edge)
+                weights = None
+                if self.risk_edges and kind % 2 == 0:
+                    lookup, _, risk = context
+                    weights = risk[lookup[edge[0]]].to(features.dtype)
+                destination, message = conv(features, edge, weights)
+                if self.gating != "none" and kind % 2 == 1:
+                    lookup, relation, _ = context
+                    relation_id = kind//2
+                    inputs = relation[lookup[destination], relation_id]
+                    if self.gating == "learned":
+                        confidence = self.gates[relation_id](inputs).sigmoid()
+                    else:
+                        count = inputs[:, :1].expm1()
+                        confidence = count/(count+5)
+                    message = message * confidence.to(message.dtype)
                 indices.append(destination)
                 updates.append(message)
         if updates:
@@ -183,7 +216,8 @@ class GraphNet(nn.Module):
         self.convs = nn.ModuleList(GraphLayer(config, len(graph.relations)) for _ in range(config["layers"]))
         self.head = nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Dropout(self.dropout), nn.Linear(width, 1))
 
-    def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots, representation=None):
+    def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots, relation_data=None,
+                representation=None):
         transaction = self.encoder(numeric, categories)[trx_inverse]
         features = transaction.new_zeros((len(embedding_ids), self.width))
         features[by_type[0]] = transaction
@@ -192,8 +226,15 @@ class GraphNet(nn.Module):
                 codes = embedding_ids[nodes] if self.use_embeddings else torch.zeros_like(nodes)
                 features[nodes] = table(codes).to(features.dtype)
         selected = features[roots] if representation == 0 else None
+        context = None
+        if relation_data is not None:
+            lookup = torch.zeros_like(embedding_ids)
+            lookup[by_type[0]] = trx_inverse
+            context = (lookup, *relation_data)
+        last = len(self.convs)
         for layer, conv in enumerate(self.convs, 1):
-            features = F.dropout(F.relu(conv(features, by_type, edges)), self.dropout, self.training)
+            updates = conv(features, by_type, edges, context, transaction_only=layer == last)
+            features = F.dropout(F.relu(updates), self.dropout, self.training)
             if representation == layer:
                 selected = features[roots]
         logits = self.head(features[roots]).squeeze(-1)
@@ -226,7 +267,17 @@ def tensor_batch(dataset, graph, config, rows, seed, device, feature_store=None)
         edges = tensor(batch.edge_index)
     else:
         edges = tuple(tensor(batch.edge_index[:, batch.edge_type == kind]) for kind in range(2*len(graph.relations)))
-    return (
+    arguments = (
         *features(trx), tensor(inverse),
         tuple(tensor(ids) for ids in by_type), tensor(batch.embedding_id.astype(np.int64)), edges, tensor(batch.roots),
-    ), elapsed
+    )
+    model = config["model"]
+    if model.get("relation_gate", "none") != "none" or model.get("risk_edges", False):
+        relation = None if dataset.relation_context is None else tensor(dataset.relation_context[trx])
+        risk = None if dataset.edge_risk is None else tensor(dataset.edge_risk[trx])
+        if model.get("relation_gate", "none") != "none" and relation is None:
+            raise ValueError("The configured relation gate needs causal relation context")
+        if model.get("risk_edges", False) and risk is None:
+            raise ValueError("Risk-weighted edges need out-of-fold risks")
+        arguments = (*arguments, (relation, risk))
+    return arguments, elapsed

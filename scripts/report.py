@@ -65,7 +65,10 @@ def all_rows(records):
                 "fit_scope": config["data"]["preprocessing"]["fit_scope"], "epochs": config["train"]["epochs"],
                 "train_limit": config["train"].get("max_targets"), "eval_limit": config["evaluation"].get("max_targets"),
                 "training_targets": summary.get("training_targets"), "evaluated_targets": result.get("targets"),
-                "config_key": config_key(config), "code_sha256": env["code_sha256"], "cpu": env["cpu"], "gpu": env["gpu"],
+                "config_key": config_key(config), "commit": env.get("commit"), "code_sha256": env["code_sha256"],
+                "data_key": hashlib.sha256(json.dumps(summary.get("data_sha256"), sort_keys=True).encode()).hexdigest(),
+                "cohort_hash": summary.get("cohorts", {}).get(split, {}).get("sha256_ordered_ids_int64_le"),
+                "cpu": env["cpu"], "gpu": env["gpu"],
                 **measurements(result, summary["performance"]),
                 "parameters": summary["performance"].get("parameters"),
                 "fitted_trees": summary["performance"].get("fitted_trees"),
@@ -80,13 +83,17 @@ def all_rows(records):
 
 def seed_groups(rows):
     groups = {}
+    keys = ("study", "dataset", "protocol", "name", "config_key", "commit", "code_sha256", "data_key", "cohort_hash",
+            "split", "device", "cpu", "gpu")
     for row in rows:
-        signature = tuple(row[key] for key in ("study", "dataset", "protocol", "name", "config_key", "code_sha256",
-                                               "split", "device", "cpu", "gpu"))
-        groups.setdefault(signature, {})[row["seed"]] = row
+        signature = tuple(row[key] for key in keys)
+        seeds = groups.setdefault(signature, {})
+        seed = row["seed"]
+        if seed in seeds:
+            raise ValueError(f"Duplicate seed {seed}: {seeds[seed]['run_id']} and {row['run_id']}")
+        seeds[seed] = row
     aggregates = []
     for signature, seed_to_row in groups.items():
-        keys = ("study", "dataset", "protocol", "name", "config_key", "code_sha256", "split", "device", "cpu", "gpu")
         result = dict(zip(keys, signature))
         result["seeds"] = ",".join(map(str, sorted(seed_to_row)))
         result["n_seeds"] = len(seed_to_row)
@@ -120,7 +127,9 @@ def comparison(rows):
             ):
                 value = current[new] if current else None
                 entry[new] = value
-                entry[f"delta_{new}"] = value - float(old[reference]) if value is not None else None
+                difference = (f"arithmetic_gap_{new}_vs_unknown_historical_pr_auc"
+                              if reference == "pr_auc" else f"delta_{new}")
+                entry[difference] = value - float(old[reference]) if value is not None else None
             table.append(entry)
     return table
 

@@ -1,0 +1,10 @@
+extends: ../experiments/hybrid_smoke.yaml
+study: confirmatory_synthetic
+train:
+  max_targets: 32
+evaluation:
+  fixed_finalists: [boost_B, boost_union, history_boost_union, mlp_union, raw_mlp_embeddings, raw_embeddings, raw_root_only_embeddings]
+  bootstrap_reference: boost_union
+hybrid:
+  stage_b_fit: outer_train
+  exact_budget: true

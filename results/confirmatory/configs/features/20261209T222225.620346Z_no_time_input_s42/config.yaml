@@ -1,0 +1,85 @@
+data:
+  cache: data/cache
+  name: ieee-cis
+  path: data/raw/ieee-cis
+  preprocessing:
+    fit_scope: train
+    include_time: false
+    numeric_impute: median
+    numeric_missing_indicator: false
+    scale: true
+  split:
+    fractions:
+    - 0.6
+    - 0.2
+    - 0.2
+    keep_time_ties: true
+deterministic: true
+device: cuda
+evaluation:
+  max_targets: 8192
+  target_precision:
+  - 0.8
+  - 0.9
+  test: false
+  test_max_targets: null
+  top_k:
+  - 100
+  - 500
+  - 1000
+graph:
+  missing: drop
+  relations:
+  - card1
+  - card2
+  - card3
+  - card4
+  - card5
+  - card6
+  - ProductCD
+  - addr1
+  - addr2
+  - P_emaildomain
+  - R_emaildomain
+model:
+  aggregation: auto
+  dropout: 0.3
+  embedding_dim: 16
+  embeddings: true
+  heads: 2
+  hidden: 64
+  layers: 1
+  mode: homo
+  name: gnn
+  node_init: normal
+  operator: sage
+  params: {}
+  relation_aggregation: sum
+  sampling:
+    fanout:
+    - 10
+    method: uniform
+    subgraph: bidirectional
+name: no_time_input
+output: results/runs/features
+protocol: temporal
+resolved_device: cuda
+seed: 42
+study: confirmatory_features
+threads: 2
+train:
+  batch_size: 256
+  cache_features_on_device: true
+  early_stopping_min_epochs: 1
+  early_stopping_patience: null
+  epochs: 2
+  eval_batch_size: 512
+  gradient_clip: 1.0
+  lr: 0.0005
+  max_targets: 12288
+  min_lr: 1.0e-05
+  precision: fp32
+  scheduler_factor: 0.5
+  scheduler_patience: 2
+  selection_metric: average_precision
+  weight_decay: 0.1

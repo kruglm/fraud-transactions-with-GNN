@@ -14,10 +14,11 @@ from pathlib import Path
 import numpy as np
 import psutil
 import torch
+import yaml
 from torch.nn import functional as F
 from threadpoolctl import threadpool_limits
 
-from .artifacts import PeakMemory, json_write
+from .artifacts import PeakMemory, json_write, sample_manifest
 from .boosting import BOOSTERS, boost_input, fit_booster
 from .graph import history_features
 from .metrics import evaluate, evaluate_operating_points, precision_operating_points, ranking, validation_threshold
@@ -29,9 +30,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _source_hash():
     digest = hashlib.sha256()
-    sources = [ROOT / "run.py", ROOT / "pyproject.toml", ROOT / "code/requirements.txt"]
-    for folder, suffix in (("code/fraudgnn", "*.py"), ("configs", "*.yaml")):
-        sources.extend((ROOT / folder).rglob(suffix))
+    sources = [ROOT / "run.py", ROOT / "pyproject.toml"]
+    for folder, pattern in (("code", "*"), ("scripts", "*"), ("configs", "*"), (".github/workflows", "*.yml")):
+        sources.extend(path for path in (ROOT / folder).rglob(pattern)
+                       if path.suffix in {".py", ".sh", ".yaml", ".yml", ".lock", ".txt"})
     for path in sorted(sources):
         if path.is_file():
             digest.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes())
@@ -44,7 +46,8 @@ SOURCE_HASH = _source_hash()
 def _environment(device):
     versions = {}
     for package in ("numpy", "pandas", "scipy", "scikit-learn", "torch", "torch-geometric",
-                    "lightgbm", "catboost", "xgboost-cpu", "xgboost", "matplotlib", "psutil"):
+                    "lightgbm", "catboost", "xgboost-cpu", "xgboost", "matplotlib", "psutil",
+                    "filelock", "joblib", "PyYAML", "threadpoolctl", "numba"):
         try:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
@@ -69,9 +72,30 @@ def _environment(device):
     }
 
 
+def run_environment(config, device):
+    environment = _environment(device)
+    if config["data"]["name"] != "synthetic" and (not environment["commit"] or environment["dirty"]):
+        raise ValueError("IEEE-CIS runs require a clean Git checkout. Commit experiment changes before running.")
+    return environment
+
+
+def write_run_metadata(output, config, environment):
+    json_write(output/"config.json", config)
+    (output/"config.yaml").write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=True), encoding="utf-8")
+    json_write(output/"environment.json", environment)
+
+
+def time_bounds(dataset):
+    return {name: {"rows": [lo, hi], "first_time": float(dataset.times[lo]), "last_time": float(dataset.times[hi-1])}
+            for name, (lo, hi) in dataset.manifest["splits"].items()}
+
+
 def _target_rows(dataset, split, config):
     options = config["train"] if split == "train" else config["evaluation"]
-    return dataset.rows(split, options.get("max_targets"))
+    limit = options.get("max_targets")
+    if split == "test":
+        limit = options.get("test_max_targets", limit)
+    return dataset.rows(split, limit)
 
 
 def _batches(rows, size):
@@ -98,13 +122,16 @@ def stage_features(dataset, config):
 
 
 def add_logit_offset(score, dataset, rows):
+    if dataset.residual_clip is not None:
+        score = score.clamp(-dataset.residual_clip, dataset.residual_clip)
     if dataset.logit_offset is None:
         return score
     offset = torch.as_tensor(dataset.logit_offset[rows], dtype=torch.float32, device=score.device)
     return score.float() + offset
 
 
-def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False, representation=None):
+def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=False, representation=None,
+                 output_logits=False):
     model.eval()
     device = config["resolved_device"]
     size = config["train"]["eval_batch_size"]
@@ -130,7 +157,8 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
             score = add_logit_offset(score, dataset, ids)
             _sync(device)
             forward += time.perf_counter() - tick
-            result.append(score.float().sigmoid().cpu().numpy())
+            score = score.float()
+            result.append((score if output_logits else score.sigmoid()).cpu().numpy())
             if representation is not None:
                 representations.append(hidden.float().cpu().numpy())
         scores = np.concatenate(result)
@@ -165,18 +193,26 @@ def _infer_boost(model, dataset, history, config, rows):
     return scores, {"total_s": total, "forward_s": forward, "sampling_s": 0.0, "throughput_per_s": len(rows)/total, "batch_size": size}
 
 
-def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None):
+def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, train_rows=None):
     model_config = config["model"]
     if model is None:
         model = GraphNet(dataset, graph, model_config) if model_config["name"] == "gnn" else TabularNet(dataset, model_config)
     device, train, seed = config["resolved_device"], config["train"], config["seed"]
     model.to(device)
-    train_rows = _target_rows(dataset, "train", config)
+    if train_rows is None:
+        train_rows = _target_rows(dataset, "train", config)
+    else:
+        lo, hi = dataset.manifest["splits"]["train"]
+        if len(train_rows) == 0 or np.any((train_rows < lo) | (train_rows >= hi)) or len(np.unique(train_rows)) != len(train_rows):
+            raise ValueError("Explicit training rows must be unique and inside the training split")
     val_rows = None if train.get("fixed_epochs", False) else _target_rows(dataset, "val", config)
     positives = int(dataset.labels[train_rows].sum())
     if not 0 < positives < len(train_rows):
         raise ValueError("Weighted BCE requires both classes in the training split")
-    weight = torch.tensor((len(train_rows)-positives)/positives, device=device)
+    power = train.get("positive_weight_power", 1.0)
+    if not 0 <= power <= 1:
+        raise ValueError("Positive-class weight power must be in [0, 1]")
+    weight = torch.tensor(((len(train_rows)-positives)/positives)**power, device=device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=train["lr"], weight_decay=train["weight_decay"])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode="max", factor=train["scheduler_factor"],
@@ -186,8 +222,15 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None):
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     rng = np.random.default_rng(seed)
     history, best, best_epoch, sampling, elapsed = [], -np.inf, None, 0.0, 0.0
+    patience = train.get("early_stopping_patience")
+    min_epochs = train.get("early_stopping_min_epochs", 1)
     if train["epochs"] < 1:
         raise ValueError("Expected at least one training epoch")
+    if patience is not None and (not isinstance(patience, int) or patience < 1):
+        raise ValueError("Early stopping patience must be a positive integer")
+    if patience is not None and val_rows is not None and (not isinstance(min_epochs, int) or not 1 <= min_epochs <= train["epochs"]):
+        raise ValueError("Minimum early stopping epochs must be inside the training budget")
+    fit_start = time.perf_counter()
     for epoch in range(1, train["epochs"]+1):
         model.train()
         order = rng.permutation(train_rows)
@@ -235,10 +278,14 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None):
             scheduler.step(selection)
         detail = f" validation {train['selection_metric']}={selection:.5f}" if selection is not None else ""
         print(f"  epoch {epoch}/{train['epochs']} loss={loss:.5f}{detail}", flush=True)
+        if selection is not None and patience is not None and epoch >= min_epochs and epoch - best_epoch >= patience:
+            break
     best_state = torch.load(checkpoint, map_location=device, weights_only=True)
     model.load_state_dict(best_state["state_dict"])
     return model, history, best_epoch, {
-        "training_s": elapsed, "training_sampling_s": sampling, "positive_weight": float(weight),
+        "training_s": elapsed, "fit_wall_s": time.perf_counter()-fit_start,
+        "training_sampling_s": sampling, "positive_weight": float(weight),
+        "epochs_completed": len(history), "early_stopped": len(history) < train["epochs"],
         "parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
     }
 
@@ -279,9 +326,12 @@ def run_one(config, dataset, graph, preparation, output):
     if device == "cuda":
         torch.cuda.reset_peak_memory_stats()
 
+    environment = run_environment(options, device)
     output.mkdir(parents=True, exist_ok=False)
-    json_write(output / "config.json", options)
-    json_write(output / "environment.json", _environment(device))
+    write_run_metadata(output, options, environment)
+    evaluation_splits = ("val", "test") if options["evaluation"]["test"] else ("val",)
+    cohorts = {split: _target_rows(dataset, split, options) for split in ("train", *evaluation_splits)}
+    cohort_metadata = sample_manifest(output, dataset, **cohorts)
     start = time.perf_counter()
     memory = PeakMemory(gpu=device == "cuda")
     with memory, threadpool_limits(limits=options["threads"]):
@@ -308,8 +358,8 @@ def run_one(config, dataset, graph, preparation, output):
         json_write(output / "history.json", history)
         splits = {}
         threshold, operating = 0.5, {}
-        for split in (("val", "test") if options["evaluation"]["test"] else ("val",)):
-            rows = _target_rows(dataset, split, options)
+        for split in evaluation_splits:
+            rows = cohorts[split]
             scores, timing = infer(rows)
             if split == "val":
                 threshold = validation_threshold(dataset.labels[rows], scores)
@@ -326,7 +376,7 @@ def run_one(config, dataset, graph, preparation, output):
         "name": options.get("name", kind), "dataset": options["data"]["name"], "protocol": options["protocol"],
         "seed": seed, "device": device, "best_epoch": best_epoch, "splits": splits,
         "data_sha256": dataset.manifest["sha256"],
-        "training_targets": len(_target_rows(dataset, "train", options)),
+        "training_targets": len(cohorts["train"]), "cohorts": cohort_metadata, "time_bounds": time_bounds(dataset),
         "performance": {**preparation, **performance, "historical_features_s": aggregate_s,
                         "elapsed_s": time.perf_counter() - start, "peak_run_rss_bytes": memory.rss,
                         "features_to_device_s": feature_upload_s,

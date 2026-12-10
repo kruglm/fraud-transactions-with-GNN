@@ -93,3 +93,44 @@ python scripts/research_report.py --runs results/runs --out artifacts/research
 ```
 
 Сначала запускайте подготовку кэша одним процессом. Два холодных процесса конкурируют за RAM Colab даже при свободной памяти GPU. Гибридный запуск сохраняет артефакты каждого метода, фиксацию финалистов и парные интервалы по дням. Перед закрытием runtime выгрузите `results/runs` в собственное хранилище. В публичную ветку проекта включаются сводные таблицы и рисунки. [Протокол исследования](experimental_report.md)
+
+## Подтверждающие серии
+
+Работайте из чистого checkout. Профили используют кэш FP32 на T4 и выполняются последовательно. Сначала наполняется кэш и собирается скрининг. Следующие конфигурации графов формируются только из validation AP. [Команды скрининга, настройки и основного сравнения](../README.MD#подтверждающая-серия)
+
+Основная серия использовала Tesla T4 с 15 360 МиБ, два потока CPU, Python 3.13.18, PyTorch 2.14.1+cu130, PyG 2.6.1 и LightGBM 4.6.0. Полный список версий зафиксирован у каждого запуска. CPU lock предназначен для CI и синтетических проверок. [Манифест окружения](../results/confirmatory/manifest.json)
+
+```bash
+python run.py --plan configs/confirmatory/features.yaml --output results/runs/confirmatory/features
+python run.py --plan configs/confirmatory/convergence.yaml --set evaluation.test=true --output results/runs/confirmatory/convergence
+python run.py --config configs/confirmatory/profile.yaml --set study=confirmatory_convergence \
+  --set name=mlp_extended --set model.name=mlp --set train.epochs=20 --set evaluation.test=true \
+  --output results/runs/confirmatory/convergence-extended
+
+folds=('[0.35,0.45,0.55]' '[0.45,0.55,0.65]' '[0.55,0.65,0.75]')
+for i in "${!folds[@]}"; do
+  python scripts/run_hybrids.py --config configs/confirmatory/walk_forward.yaml \
+    --output "results/runs/confirmatory/walk-$((i+1))" --set "data.split.boundaries=${folds[i]}"
+done
+
+python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml \
+  --set evaluation.test=false --set train.epochs=2 --set train.max_targets=8192 \
+  --set evaluation.max_targets=8192 --set train.early_stopping_min_epochs=1 \
+  --set 'hybrid.gate_variants=[plain_gnn,risk_edges_gnn,learned_gate,mlp_risk_history]' \
+  --output results/runs/confirmatory/gate-pilot
+python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml --output results/runs/confirmatory/gate
+python scripts/run_alternating_study.py --output results/runs/confirmatory/alternating
+python scripts/run_hybrids.py --config configs/confirmatory/relation_repeat.yaml \
+  --output results/runs/confirmatory/gate-repeat --seeds 42 43 44 45 46
+python scripts/confirmatory_report.py --runs results/runs/confirmatory --out artifacts/confirmatory-report
+python scripts/replay_test_logits.py --relation-runs results/runs/confirmatory/gate-repeat \
+  --alternating-run results/runs/confirmatory/alternating/selected-test/seed_42 \
+  --out results/runs/confirmatory/logit-replay
+python scripts/archive_confirmatory.py --runs results/runs/confirmatory --archive results/runs/confirmatory-artifacts.tar.gz
+```
+
+Перед остановкой Colab проверьте число завершённых запусков, файл `manifest.json` и контрольную сумму архива. Отчётность считывает сохранённые валидационные и тестовые прогнозы. Для быстрой отладки сборки таблиц допустим `--bootstrap-repeats 0`. Итоговая отчётность использует 5000 повторений.
+
+Проверка логитов использует checkpoint каждой выбранной модели. Она повторяет только инференс, сверяет `sigmoid` с сохранёнными вероятностями и оценивает ранжирование до округления. Запустите её, пока веса доступны в Colab. Для gate вычисляются те же парные контрасты и размеры блоков.
+
+В типизированном блоке relation gating последний слой пропускает обновления категориальных вершин: классификационная голова и экспортируемые представления используют транзакционные вершины. Тест сверяет транзакционные выходы исходного и сокращённого вычислений. Остальные слои обновляют обе доли графа.

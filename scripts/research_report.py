@@ -39,11 +39,9 @@ def flatten(records):
     for path, summary in records:
         config = json.loads((path/"config.json").read_text())
         environment = json.loads((path/"environment.json").read_text())
-        common = {key: config[key] for key in ("data", "graph", "model", "train")}
-        common["tree"] = config["hybrid"]["tree"]
+        common = {key: value for key, value in config.items() if key not in {"seed", "output"}}
         common["data_sha256"] = summary["data_sha256"]
-        common["embedding_width"] = config["hybrid"].get("embedding_width")
-        signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
+        signature = hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()
         for name, result in summary["models"].items():
             options = result["training"]
             for split in ("val", "test"):
@@ -57,6 +55,10 @@ def flatten(records):
                     "dataset": summary["dataset"], "seed": summary["seed"], "model": name, "group": result["group"],
                     "training_configuration": signature, "code_sha256": environment["code_sha256"],
                     "commit": environment["commit"], "gpu": environment["gpu"],
+                    "run_id": f"{path.parent.name}/{path.name}",
+                    "training_cohort": result.get("training_cohort"),
+                    "training_labels": options.get("training_labels"),
+                    "cohort_hash": summary.get("cohorts", {}).get(split, {}).get("sha256_ordered_ids_int64_le"),
                     "split": split, "targets": evaluation["n"], "train_a": summary["first_stage_targets"],
                     "train_b": summary["second_stage_targets"], **{key: metric[key] for key in FIELDS},
                     "f1_at_locked_threshold": metric["at_validation_threshold"]["f1"],
@@ -87,10 +89,15 @@ def flatten(records):
 
 def hybrid_seed_summary(rows):
     groups = {}
-    fields = ("dataset", "model", "split", "train_a", "train_b", "targets", "training_configuration")
+    fields = ("dataset", "model", "split", "train_a", "train_b", "targets", "cohort_hash",
+              "training_configuration", "commit", "code_sha256", "gpu")
     for entry in rows:
         key = tuple(entry[field] for field in fields)
-        groups.setdefault(key, {})[entry["seed"]] = entry
+        seeds = groups.setdefault(key, {})
+        seed = entry["seed"]
+        if seed in seeds:
+            raise ValueError(f"Duplicate seed {seed} for {entry['model']}: {seeds[seed]['run_id']} and {entry['run_id']}")
+        seeds[seed] = entry
     statistics = []
     for key, seeds in groups.items():
         row = dict(zip(fields, key))

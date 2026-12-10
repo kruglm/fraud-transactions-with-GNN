@@ -1,118 +1,73 @@
-\documentclass[aspectratio=169]{beamer}
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Liberation Sans}
+\usepackage[russian]{babel}
+\usepackage{amsmath,booktabs,graphicx}
+\graphicspath{{../results/confirmatory/}}
+\input{../results/confirmatory/article_results.tex}
 
-% \graphicspath{{figs}}  % your figures here
-
-\usepackage{cmap}
-\usepackage{tikz}
-\usepackage{array}
-\usepackage{multicol}
-\usepackage{booktabs}
-\usepackage{csquotes}
-\usepackage{amssymb,amsfonts,amsmath}
-
-\usecolortheme{beaver}
-\usefonttheme[onlymath]{serif}  % math fonts as in article
+\definecolor{ink}{HTML}{182D3B}
+\definecolor{accent}{HTML}{00767C}
+\definecolor{muted}{HTML}{536574}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[page number]
-\setbeamertemplate{blocks}[rounded=true,shadow=true]
-\setbeamersize{text margin left=0.5cm,text margin right=0.5cm}
-\setbeamerfont{author}{size=\normalsize}
-\setbeamerfont{institute}{size=\normalsize}
-\setbeamerfont{date}{size=\normalsize}
-
-\title{Title}
-\author{
-    Name Surname\\
-    Consultant: Name Surname, PhD/DSc\\
-    Expert: Name Surname, PhD/DSc
-}
-\institute{
-    Course: My first scientific paper\\
-    Intelligent Systems Department, MIPT
-}
-\date{Date}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{IEEE-CIS \enspace | \enspace \insertframenumber}\hspace{0.65cm}\vspace{0.35cm}}
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
 
 \begin{document}
-
-\begin{frame}
-    \thispagestyle{empty}
-    \maketitle
+\begin{frame}{Есть ли сигнал в графовых сообщениях?}
+  \Large
+  Проверяем, улучшает ли граф ранжирование мошеннических транзакций при одинаковом объёме разметки.
+  \vfill
+  \normalsize\textcolor{muted}{IEEE-CIS · Градиентный бустинг и графовые нейросети · Colab T4}
 \end{frame}
 
-\begin{frame}{Title or a main part of it}
-    Couple of motivational sentences ...
-    \begin{block}{Goal}
-        Investigate ... 
-    \end{block}
-    \begin{block}{Problem}
-        Put the brief idea here ...
-    \end{block}
-    \begin{block}{Solution}
-        Your results appears twice, as a promise here and as a contribution later ...
-        \begin{enumerate}[1)]
-            \item Set ...
-            \item Put ...
-            \item Get ...
-        \end{enumerate}
-    \end{block}
+\begin{frame}{Что доступно модели в момент транзакции}
+  \begin{columns}[T]
+  \column{.51\textwidth}
+    \Large\textcolor{accent}{590\,540}\normalsize\ транзакций\\[0.35em]
+    \Large\textcolor{accent}{3,50\%}\normalsize\ мошеннических\\[0.8em]
+    Вершины графа представляют транзакции и значения атрибутов. Из окрестности берём только предыдущие транзакции.
+  \column{.47\textwidth}
+    \textbf{Одинаковые обучающие метки}\\[0.4em]
+    $A$ обучает энкодер. $B$ обучает бустинг на исходных полях и замороженном эмбеддинге.\\[0.55em]
+    LightGBM, MLP и бустинг с историей используют точное объединение выбранных $A$ и $B$.
+  \end{columns}
+  \vfill
+  \textcolor{muted}{Хронология 60/20/20. Полный тест содержит 118\,108 транзакций.}
 \end{frame}
 
-\begin{frame}{One-slide talk}
-    What the audience sees on the figure.
-    \begin{columns}
-    \begin{column}{0.5\textwidth}
-        \begin{enumerate}[1)]
-            \item Notation
-            \item Subjects
-        \end{enumerate}
-    \end{column}
-        \begin{column}{0.5\textwidth}
-            \begin{figure}[h]
-                \centering
-                \includegraphics[width=0.8\textwidth]{example-image}
-                \caption{Caption}
-            \end{figure}    
-        \end{column}
-    \end{columns}
-    What are the consequences?
+\begin{frame}{Результат при равном бюджете меток}
+  \centering\includegraphics[width=.90\textwidth,height=.64\textheight,keepaspectratio]{matched_repeats.pdf}
+  \vfill
+  \raggedright\small\SlideMatched
 \end{frame}
 
-\begin{frame}{Problem statement}
-    Given a dataset $\mathfrak{D} = \left\{ (\mathbf{x}_i, y_i) \right\}_{i=1}^{N}$ ...
+\begin{frame}{Где граф меняет ошибки}
+  \centering\includegraphics[width=.81\textwidth,height=.64\textheight,keepaspectratio]{relation_by_history.pdf}
+  \vfill
+  \raggedright\small\SlideErrors
 \end{frame}
 
-\begin{frame}{Solution}
-    We propose ...
+\begin{frame}{Что остаётся проверить}
+  \Large\SlideNext
+  \vfill
+  \normalsize\textcolor{muted}{Оценка учитывает пять seed, парные временные блоки и три walk-forward фолда.}
 \end{frame}
 
-\begin{frame}{Experiments}
-    We consider a MNIST dataset ...
-    \begin{columns}
-        \begin{column}{0.5\textwidth}
-            \begin{figure}[h]
-                \centering
-                \includegraphics[width=0.7\textwidth]{example-image-a}
-                \caption{Caption A}
-            \end{figure}    
-        \end{column}
-        \begin{column}{0.5\textwidth}
-            \begin{figure}[h]
-                \centering
-                \includegraphics[width=0.7\textwidth]{example-image-b}
-                \caption{Caption B}
-            \end{figure}    
-        \end{column}
-    \end{columns}
-    Results show ...
+\appendix
+\begin{frame}{Кривые сходимости}
+  \centering\includegraphics[width=.9\textwidth,height=.78\textheight,keepaspectratio]{convergence.pdf}
 \end{frame}
-
-\begin{frame}{Conclusion}
-    \begin{enumerate}[1)]
-        \item We consider a problem ...
-        \item We propose ...
-        \item Experiments show ...
-        \item Our method outperforms ...
-    \end{enumerate}
+\begin{frame}{Проверка на трёх временных окнах}
+  \centering\includegraphics[width=.9\textwidth,height=.74\textheight,keepaspectratio]{walk_forward.pdf}
 \end{frame}
-
-\end{document} 
+\begin{frame}{Парные интервалы для разности AP}
+  \centering\includegraphics[width=.95\textwidth,height=.67\textheight,keepaspectratio]{block_intervals.pdf}
+  \vfill
+  \raggedright\small По 5\,000 повторений на размер блока для каждого seed.
+\end{frame}
+\end{document}

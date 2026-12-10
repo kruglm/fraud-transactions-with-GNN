@@ -1,0 +1,5 @@
+base: screen_profile.yaml
+study: confirmatory_screen
+grid:
+  model.mode: [homo, hetero, relational]
+  model.operator: [gcn, sage, gatv2, graphconv, gin]

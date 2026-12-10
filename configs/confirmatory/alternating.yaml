@@ -1,0 +1,19 @@
+extends: matched.yaml
+study: confirmatory_alternating
+train:
+  epochs: 2
+  early_stopping_patience: null
+  early_stopping_min_epochs: 1
+  max_targets: 16384
+evaluation:
+  test: false
+  fixed_finalists: [boost_B, residual_gnn, alternating_residual]
+  bootstrap_reference: boost_B
+hybrid:
+  exact_budget: false
+  neural_controls: false
+  stacking: false
+  cascade: false
+  reverse_variants: []
+  forward_variants: [residual_gnn]
+  cycles: 2

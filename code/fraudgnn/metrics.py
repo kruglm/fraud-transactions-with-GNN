@@ -40,6 +40,7 @@ def evaluate(labels, scores, threshold, top_k):
         raise ValueError("Expected finite scores and aligned, nonempty labels")
     ranked = np.argsort(-scores, kind="stable")
     result = ranking(labels, scores)
+    result.update(calibration_errors(labels, scores))
     result["at_0_5"] = _at_threshold(labels, scores, 0.5)
     result["at_validation_threshold"] = _at_threshold(labels, scores, threshold)
     result["top_k"] = {}
@@ -52,6 +53,17 @@ def evaluate(labels, scores, threshold, top_k):
             "evaluated": count, "precision": tp/count, "recall": tp/max(1, int(labels.sum())),
         }
     return result
+
+
+def calibration_errors(labels, scores, bins=10):
+    """Brier score and ECE with equally spaced probability bins."""
+    if np.any((scores < 0) | (scores > 1)):
+        raise ValueError("Calibration requires probabilities in [0, 1]")
+    group = np.minimum((scores*bins).astype(np.intp), bins-1)
+    observed = np.bincount(group, weights=labels, minlength=bins)
+    predicted = np.bincount(group, weights=scores, minlength=bins)
+    return {"brier": float(np.mean((labels-scores)**2)),
+            "ece": float(np.abs(observed-predicted).sum()/len(labels))}
 
 
 def precision_operating_points(labels, scores, targets):
@@ -77,19 +89,81 @@ def evaluate_operating_points(labels, scores, points):
 
 def paired_block_bootstrap(labels, lhs, rhs, times, block_seconds=86400, repeats=200, seed=42):
     """Percentile interval for AP difference, resampling whole time blocks."""
-    if block_seconds <= 0 or repeats < 1:
-        raise ValueError("Bootstrap block duration and repeats must be positive")
-    key = np.floor((times-times.min())/block_seconds)
-    edges = np.r_[0, np.flatnonzero(np.diff(key))+1, len(times)]
-    blocks = [np.arange(a, b) for a, b in zip(edges, edges[1:])]
+    return paired_ap_intervals(labels, {"lhs": lhs, "rhs": rhs}, "rhs", times, block_seconds, repeats, seed)["lhs"]
+
+
+def _resampled_ap(labels, scores, block, counts):
+    # Score order is unchanged by resampling. Use block multiplicities at every tie endpoint.
+    order = np.argsort(-scores, kind="stable")
+    ordered_score = scores[order]
+    sorted_block = block[order]
+    positives = np.flatnonzero(labels[order])
+    group_ends = np.r_[np.flatnonzero(np.diff(ordered_score)), len(order)-1]
+    at_positive = group_ends[np.searchsorted(group_ends, positives)]
+    positives_at_stop = np.searchsorted(positives, at_positive, side="right") - 1
+    positive_blocks = sorted_block[positives]
+    n_blocks = counts.shape[1]
+    max_sample_rows = n_blocks * int(np.bincount(block).max())
+    # For modest block counts, multiply with prefix counts only at positive
+    # endpoints. These sums of integers are exact in float32 up to 2**24.
+    use_prefix_counts = n_blocks * len(positives) <= 2_000_000 and max_sample_rows <= 2**24
+    if use_prefix_counts:
+        depth_by_block = np.empty((n_blocks, len(positives)), dtype=np.float32)
+        hits_by_block = np.empty_like(depth_by_block)
+        for index in range(n_blocks):
+            positions = np.flatnonzero(sorted_block == index)
+            hits = positives[positive_blocks == index]
+            depth_by_block[index] = np.searchsorted(positions, at_positive, side="right")
+            hits_by_block[index] = np.searchsorted(hits, at_positive, side="right")
+    output = np.empty(len(counts))
+    for start in range(0, len(counts), 32):
+        sample = counts[start:start+32]
+        pos_weights = sample[:, positive_blocks]
+        if use_prefix_counts:
+            multiplicity = sample.astype(np.float32)
+            true_positives = multiplicity @ hits_by_block
+            depths = multiplicity @ depth_by_block
+        else:
+            true_positives = np.cumsum(pos_weights, axis=1)[:, positives_at_stop]
+            depths = np.cumsum(sample[:, sorted_block], axis=1)[:, at_positive]
+        precisions = np.divide(true_positives, depths, dtype=np.float64,
+                               out=np.zeros_like(depths, dtype=float), where=depths > 0)
+        n_positive = pos_weights.sum(axis=1)
+        output[start:start+len(sample)] = np.divide(
+            (precisions*pos_weights).sum(axis=1), n_positive,
+            out=np.full(len(sample), np.nan), where=n_positive > 0,
+        )
+    return output
+
+
+def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=86400, repeats=5000, seed=42):
+    pairs = {name: (name, reference) for name in probabilities if name != reference}
+    return paired_ap_contrasts(labels, probabilities, pairs, times, block_seconds, repeats, seed)
+
+
+def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=86400, repeats=5000, seed=42):
+    """Use the same block draws and each model's AP samples across all contrasts."""
+    if block_seconds <= 0 or repeats < 1 or len(labels) != len(times) or not labels.any():
+        raise ValueError("Bootstrap requires a positive block duration, replicates and aligned positive observations")
+    if not np.isfinite(times).all() or any(len(score) != len(labels) or not np.isfinite(score).all()
+                                           for score in probabilities.values()):
+        raise ValueError("Bootstrap requires aligned finite timestamps and scores")
+    _, block = np.unique(np.floor((times-times.min())/block_seconds), return_inverse=True)
+    n_blocks = int(block.max()) + 1
     rng = np.random.default_rng(seed)
-    estimates = []
-    for _ in range(repeats):
-        ids = np.concatenate([blocks[i] for i in rng.integers(len(blocks), size=len(blocks))])
-        if labels[ids].any():
-            estimates.append(average_precision_score(labels[ids], lhs[ids]) - average_precision_score(labels[ids], rhs[ids]))
-    return {
-        "ap_delta": float(average_precision_score(labels, lhs)-average_precision_score(labels, rhs)),
-        "interval_95": np.quantile(estimates, [.025, .975]).tolist() if len(blocks) > 1 and estimates else None,
-        "blocks": len(blocks), "block_seconds": block_seconds, "replicates": len(estimates),
-    }
+    drawn = rng.integers(n_blocks, size=(repeats, n_blocks))
+    counts = np.zeros_like(drawn, dtype=np.int32)
+    np.add.at(counts, (np.arange(repeats)[:, None], drawn), 1)
+    names = {name for pair in contrasts.values() for name in pair}
+    replicates = {name: _resampled_ap(labels, probabilities[name], block, counts) for name in names}
+    estimates = {name: average_precision_score(labels, probabilities[name]) for name in names}
+    results = {}
+    for key, (model, reference) in contrasts.items():
+        delta = replicates[model] - replicates[reference]
+        finite = delta[np.isfinite(delta)]
+        results[key] = {
+            "ap_delta": float(estimates[model] - estimates[reference]),
+            "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
+            "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
+        }
+    return results

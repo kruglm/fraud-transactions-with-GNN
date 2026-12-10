@@ -1,0 +1,8 @@
+extends: profile.yaml
+train:
+  epochs: 2
+  early_stopping_patience: null
+  early_stopping_min_epochs: 1
+  max_targets: 12288
+evaluation:
+  max_targets: 8192

@@ -1,0 +1,17 @@
+extends: matched.yaml
+study: confirmatory_relation_gating
+model:
+  mode: relational
+  hidden: 32
+  layers: 2
+  sampling: {fanout: [4, 4]}
+train:
+  max_targets: 24576
+  epochs: 10
+  early_stopping_min_epochs: 10
+evaluation:
+  fixed_finalists: [plain_gnn, history_gnn, risk_input_gnn, risk_edges_gnn, learned_gate, history_gate, no_history_gate, no_novelty_gate, no_card1_gate, fixed_gate, mlp_risk_history]
+  bootstrap_reference: plain_gnn
+hybrid:
+  relation_study: true
+  risk_prefix_fractions: [0.25, 0.5, 0.75]
