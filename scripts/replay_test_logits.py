@@ -41,6 +41,11 @@ def predict_logits(study, rows, name, view):
     state = torch.load(study.output/f"{name}.pt", map_location="cpu", weights_only=True)
     config = state["config"]
     model_config = config["model"]
+    prediction = study.output/f"{name}_test_predictions.csv.gz"
+    if not prediction.exists() and name.startswith("alternate_cycle_"):
+        prediction = study.output/"alternating_residual_test_predictions.csv.gz"
+    if "logit" not in pd.read_csv(prediction, nrows=0):
+        model_config["sampling"].update(strict_history=False, legacy_relation_fanout=True)
     model = (GraphNet(view, study.graph, model_config) if model_config["name"] == "gnn"
              else TabularNet(view, model_config))
     model.load_state_dict(state["state_dict"])
@@ -82,13 +87,22 @@ def replay_alternating(study, rows):
 
 
 def compare_predictions(study, rows, name, logits):
-    original = pd.read_csv(study.output/f"{name}_test_predictions.csv.gz", dtype={"probability": np.float32})
+    original = pd.read_csv(study.output/f"{name}_test_predictions.csv.gz")
     dataset = study.dataset
     labels = dataset.labels[rows]
     if not np.array_equal(original.TransactionID, dataset.ids[rows]) or not np.array_equal(original.isFraud, labels):
         raise ValueError(f"Prediction replay cohort mismatch for {name} in {study.output}")
     probability = original.probability.to_numpy()
-    replay_probability = torch.from_numpy(logits).to(study.config["resolved_device"]).sigmoid().cpu().numpy()
+    if "logit" in original:
+        from fraudgnn.metrics import calibrated_probabilities
+        summary = json.loads((study.output/"research_summary.json").read_text())
+        calibration = summary["models"][name]["val"]["calibration"]
+        replay_probability = calibrated_probabilities(logits, calibration)
+        if not np.allclose(logits, original.logit.to_numpy(), rtol=1e-6, atol=1e-6):
+            raise ValueError(f"Replayed raw scores differ from {name} in {study.output}")
+    else:
+        probability = probability.astype(np.float32)
+        replay_probability = torch.from_numpy(logits).to(study.config["resolved_device"]).sigmoid().cpu().numpy()
     max_error = float(np.max(np.abs(replay_probability-probability)))
     if max_error > 1e-6:
         raise ValueError(f"Replayed probabilities differ from {name} in {study.output} by {max_error:.3g}")

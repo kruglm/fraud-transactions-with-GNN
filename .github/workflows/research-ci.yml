@@ -27,3 +27,12 @@ jobs:
           python scripts/run_hybrids.py --config configs/confirmatory/smoke.yaml \
             --output "$run_temp/results" --set "data.path=$run_temp/raw" --set "data.cache=$run_temp/cache"
           python scripts/check_confirmatory_run.py "$run_temp/results/seed_42" --test-targets 60
+      - name: Temporal message passing and exact-budget smoke test
+        run: |
+          run_temp=$(mktemp -d)
+          python scripts/run_message_study.py --phase pilot --budget 64 --output "$run_temp/results" \
+            --set device=cpu --set threads=1 --set data.name=synthetic --set "data.path=$run_temp/raw" \
+            --set "data.cache=$run_temp/cache" --set train.cache_features_on_device=false \
+            --set model.hidden=8 --set evaluation.test=true --set hybrid.tree.n_estimators=8 \
+            --set experiment.models.catboost_raw.model.params.iterations=8
+          python scripts/check_message_study.py "$run_temp/results/seed_42" --budget 64

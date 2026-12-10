@@ -10,7 +10,7 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter, LogLocator
 
 from research_report import plt, save, write_csv
-from fraudgnn.metrics import paired_ap_contrasts, ranking
+from fraudgnn.metrics import paired_ap_contrasts, prediction_scores, ranking
 
 QUALITY = ("average_precision", "pr_auc_trapezoid", "roc_auc", "brier", "ece")
 ID_COLUMNS = ["TransactionID", "TransactionDT", "isFraud"]
@@ -93,7 +93,7 @@ def aligned_predictions(run, names, split="test"):
                 raise ValueError(f"Duplicate test transactions in {run}")
         elif not metadata.equals(current[ID_COLUMNS]):
             raise ValueError(f"Unmatched transactions in {run} for {name}")
-        probabilities[name] = current.probability.to_numpy()
+        probabilities[name] = prediction_scores(current)
     return metadata, probabilities
 
 

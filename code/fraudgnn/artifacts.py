@@ -24,7 +24,8 @@ def sample_manifest(output, dataset, **cohorts):
             raise ValueError(f"Cohort {name} has duplicate transactions")
         ids_by_split[name] = ids
         manifest[name] = {
-            "n_unique": len(population), "sha256_ordered_ids_int64_le": hashlib.sha256(ids.tobytes()).hexdigest(),
+            "n_unique": len(population), "n_positive": int(dataset.labels[rows].sum()),
+            "sha256_ordered_ids_int64_le": hashlib.sha256(ids.tobytes()).hexdigest(),
             "sha256_sorted_ids_int64_le": hashlib.sha256(population.tobytes()).hexdigest(),
         }
     np.savez_compressed(output/"transaction_ids.npz", **ids_by_split)

@@ -47,6 +47,8 @@ class Prepared:
     relation_context: np.ndarray | None = None
     edge_risk: np.ndarray | None = None
     residual_clip: float | None = None
+    extra_numeric: np.ndarray | None = None
+    extra_scale: tuple[np.ndarray, np.ndarray] | None = None
 
     def rows(self, split, limit=None):
         start, stop = self.manifest["splits"][split]

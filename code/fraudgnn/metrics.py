@@ -1,4 +1,6 @@
 import numpy as np
+from scipy.special import expit
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import auc, average_precision_score, precision_recall_curve, roc_auc_score
 
 
@@ -35,13 +37,40 @@ def _at_threshold(labels, scores, threshold):
     }
 
 
-def evaluate(labels, scores, threshold, top_k):
+def ranked_indices(scores, transaction_ids=None):
+    if transaction_ids is None:
+        return np.argsort(-scores, kind="stable")
+    return np.lexsort((transaction_ids, -scores))
+
+
+def fit_calibration(labels, scores):
+    """Fit a monotone Platt transform on validation scores."""
+    prevalence = np.clip(labels.mean(), 1e-8, 1-1e-8)
+    if not labels.min() < labels.max() or np.ptp(scores) == 0:
+        return {"slope": 0.0, "intercept": float(np.log(prevalence/(1-prevalence)))}
+    fit = LogisticRegression(solver="lbfgs", max_iter=500).fit(scores.reshape(-1, 1), labels)
+    if fit.coef_[0, 0] <= 0:
+        return {"slope": 0.0, "intercept": float(np.log(prevalence/(1-prevalence)))}
+    return {"slope": float(fit.coef_[0, 0]), "intercept": float(fit.intercept_[0])}
+
+
+def calibrated_probabilities(scores, calibration):
+    return expit(scores.astype(np.float64) * calibration["slope"] + calibration["intercept"])
+
+
+def prediction_scores(frame):
+    """Read ranking scores from current files and legacy probability-only files."""
+    return frame["logit" if "logit" in frame else "probability"].to_numpy()
+
+
+def evaluate(labels, scores, threshold, top_k, probabilities=None, transaction_ids=None):
     if not (len(labels) == len(scores) > 0 and np.isfinite(scores).all()):
         raise ValueError("Expected finite scores and aligned, nonempty labels")
-    ranked = np.argsort(-scores, kind="stable")
+    probabilities = scores if probabilities is None else probabilities
+    ranked = ranked_indices(scores, transaction_ids)
     result = ranking(labels, scores)
-    result.update(calibration_errors(labels, scores))
-    result["at_0_5"] = _at_threshold(labels, scores, 0.5)
+    result.update(calibration_errors(labels, probabilities))
+    result["at_0_5"] = _at_threshold(labels, probabilities, 0.5)
     result["at_validation_threshold"] = _at_threshold(labels, scores, threshold)
     result["top_k"] = {}
     for k in top_k:
@@ -166,4 +195,7 @@ def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=8
             "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
             "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
         }
+        if n_blocks > 1 and len(finite):
+            tails = min(np.count_nonzero(finite <= 0), np.count_nonzero(finite >= 0))
+            results[key]["p_value_block"] = min(1.0, 2*(tails+1)/(len(finite)+1))
     return results
