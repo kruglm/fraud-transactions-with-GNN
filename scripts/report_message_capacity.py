@@ -144,13 +144,22 @@ def figures(trials, tests, destination):
 
     frame = pd.DataFrame(tests)
     ordered = frame.groupby("model")[AP].mean().sort_values().index
+    labels = {
+        "catboost_original": "CatBoost", "history_original": "LightGBM + history",
+        "wide_neighbors": "Wide messages only", "matched_root": "Wide root-only",
+        "tuned_mlp": "Tuned MLP", "wide_graph": "Wide temporal GNN",
+        "root_original": "Root-only (32)", "matched_entities": "Wide entity embeddings",
+        "uniform_original": "Uniform temporal GNN (32)", "graph_original": "Selected temporal GNN (32)",
+        "wide_bipartite": "Wide GraphSAGE", "mlp_history_original": "MLP + history (32)",
+        "matched_mlp_history": "Matched MLP + history",
+    }
     fig, axis = plt.subplots(figsize=(8, 5), layout="constrained")
     for position, name in enumerate(ordered):
         points = frame.loc[frame.model.eq(name), AP]
         axis.scatter(points, [position]*len(points), color="#4d7b8d" if name.endswith("_original") else "#2a8779", zorder=3)
         axis.scatter(points.mean(), position, marker="|", color="#182e40", s=180, zorder=4)
     axis.set(xlabel="Exploratory test average precision", yticks=range(len(ordered)),
-             yticklabels=[name.replace("_", " ") for name in ordered])
+             yticklabels=[labels.get(name, name.replace("_", " ")) for name in ordered])
     axis.grid(axis="x", alpha=.22)
     save(fig, destination/"capacity_retest")
 

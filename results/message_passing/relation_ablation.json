@@ -1,0 +1,94 @@
+{
+  "audit_source_sha256": "4dad968b8d8dcd2ec958aff343c9d9bc69878326d7ace5adbae4dc35699aa203",
+  "checkpoint_environment": {
+    "commit": "76939be776c1e00019dbd8bf70536674bd648cd7",
+    "dirty": false,
+    "code_sha256": "93279526666c9477e1c7e5a967e500e6dfeae0eb4541556baa2259db080edbb5",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "libraries": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "torch": "2.14.1+cu130",
+      "torch-geometric": "2.6.1",
+      "lightgbm": "4.6.0",
+      "catboost": "1.2.10",
+      "xgboost": "3.4.1",
+      "matplotlib": "3.10.0",
+      "psutil": "5.9.5",
+      "filelock": "4.3.2",
+      "joblib": "1.6.0",
+      "PyYAML": "6.0.4",
+      "threadpoolctl": "3.8.0",
+      "numba": "0.64.0"
+    },
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "ram_bytes": 13605818368,
+    "torch_threads": 2,
+    "cuda_version": "13.0",
+    "gpu": "Tesla T4",
+    "gpu_total_bytes": 15637086208
+  },
+  "model": "decay_relation_fixed",
+  "seed": 42,
+  "intact_validation_ap": 0.45508899067008457,
+  "validation_cohort": {
+    "n_unique": 12288,
+    "n_positive": 487,
+    "sha256_ordered_ids_int64_le": "54fbafcf00da00bea45ce5ff01b829a30d48dda7ca94b5fe6e9f8a3cd9225bc4",
+    "sha256_sorted_ids_int64_le": "54fbafcf00da00bea45ce5ff01b829a30d48dda7ca94b5fe6e9f8a3cd9225bc4"
+  },
+  "per_relation": {
+    "card1": {
+      "masked_validation_ap": 0.45557297553632586,
+      "ap_loss": -0.0004839848662412938
+    },
+    "card2": {
+      "masked_validation_ap": 0.45179295671652037,
+      "ap_loss": 0.0032960339535642036
+    },
+    "card3": {
+      "masked_validation_ap": 0.45402457663578577,
+      "ap_loss": 0.0010644140342987995
+    },
+    "card4": {
+      "masked_validation_ap": 0.4535890077715245,
+      "ap_loss": 0.0014999828985600705
+    },
+    "card5": {
+      "masked_validation_ap": 0.4554015778507972,
+      "ap_loss": -0.00031258718071264235
+    },
+    "card6": {
+      "masked_validation_ap": 0.452409299760205,
+      "ap_loss": 0.002679690909879573
+    },
+    "ProductCD": {
+      "masked_validation_ap": 0.4513275861442055,
+      "ap_loss": 0.0037614045258790862
+    },
+    "addr1": {
+      "masked_validation_ap": 0.4547343213410529,
+      "ap_loss": 0.0003546693290316649
+    },
+    "addr2": {
+      "masked_validation_ap": 0.4533028459697618,
+      "ap_loss": 0.0017861447003227893
+    },
+    "P_emaildomain": {
+      "masked_validation_ap": 0.4549816012196603,
+      "ap_loss": 0.00010738945042426673
+    },
+    "R_emaildomain": {
+      "masked_validation_ap": 0.45302715060734466,
+      "ap_loss": 0.002061840062739906
+    }
+  }
+}

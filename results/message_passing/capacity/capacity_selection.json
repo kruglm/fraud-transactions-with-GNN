@@ -1,0 +1,176 @@
+{
+  "width_validation_ap": {
+    "w32_root_only": 0.41950991129833537,
+    "w32_entity_only": 0.4383795177201395,
+    "w32_neighbors": 0.4124082888407453,
+    "w32_full": 0.4174124434234196,
+    "w32_decay_relation_fixed": 0.4225424194465238,
+    "w32_mlp_raw": 0.4230736882088125,
+    "w32_mlp_history": 0.413048831465275,
+    "w32_mlp_embeddings": 0.41680544935980285,
+    "w32_sage": 0.4150780913191753,
+    "w32_relational_sage": 0.42203926888270615,
+    "w64_root_only": 0.4205038080544369,
+    "w64_entity_only": 0.42914476460672946,
+    "w64_neighbors": 0.41246655264259097,
+    "w64_full": 0.42853902085319034,
+    "w64_decay_relation_fixed": 0.4320719948497499,
+    "w64_mlp_raw": 0.4412293090607431,
+    "w64_mlp_history": 0.4378791984918157,
+    "w64_mlp_embeddings": 0.428648504363037,
+    "w64_sage": 0.43546422950647734,
+    "w64_relational_sage": 0.42735444650989574,
+    "w96_root_only": 0.41275531769853036,
+    "w96_entity_only": 0.4076907351570896,
+    "w96_neighbors": 0.40068943787099975,
+    "w96_full": 0.414833987753848,
+    "w96_decay_relation_fixed": 0.41825809086737037,
+    "w96_mlp_raw": 0.4420245365359527,
+    "w96_mlp_history": 0.44190561931583167,
+    "w96_mlp_embeddings": 0.42555697183680646,
+    "w128_root_only": 0.4177596763214224,
+    "w128_entity_only": 0.4255257429743485,
+    "w128_neighbors": 0.4169960474707222,
+    "w128_full": 0.41315396561860374,
+    "w128_decay_relation_fixed": 0.41306343927484634,
+    "w128_mlp_raw": 0.43710069170794214,
+    "w128_mlp_history": 0.4451670545967775,
+    "w128_mlp_embeddings": 0.4354579073187535,
+    "w128_sage": 0.4188754150006244,
+    "w128_relational_sage": 0.4226522755788929,
+    "w192_mlp_history": 0.43868881091954115,
+    "w256_mlp_history": 0.4309611367558838
+  },
+  "refinement_validation_ap": {
+    "graph_anchor": 0.4248155409585046,
+    "graph_fanout_6": 0.4278093327420437,
+    "graph_fanout_10": 0.4275062318324486,
+    "graph_depth_2_all": 0.4297062878429755,
+    "graph_depth_2_same": 0.4200500942828747,
+    "graph_depth_2_cross": 0.427496696141045,
+    "graph_head_2": 0.42331566886700117,
+    "graph_head_3": 0.4170055818216155,
+    "graph_dropout_005": 0.42725732644516634,
+    "graph_dropout_010": 0.4278514674714269,
+    "graph_dropout_035": 0.42082290962533647,
+    "graph_lr_00015": 0.4254764859231258,
+    "graph_lr_0015": 0.4126792400809255,
+    "graph_weight_decay_001": 0.42666764953866243,
+    "graph_weight_decay_0001": 0.4255283533458657,
+    "graph_head_2_fanout_6_dropout_010": 0.4203958910573071,
+    "mlp_anchor": 0.4389223578406028,
+    "mlp_head_2": 0.4317553351095901,
+    "mlp_head_3": 0.4360011927153453,
+    "mlp_dropout_005": 0.4418527896927119,
+    "mlp_dropout_035": 0.440372776812863,
+    "mlp_lr_00015": 0.4258938955177375,
+    "mlp_lr_0015": 0.4383392031077855,
+    "mlp_weight_decay_001": 0.44088373361046274,
+    "graph_decay_alternative": 0.42364760170453675,
+    "embedded_dim_16": 0.4374989088132486,
+    "embedded_dim_32": 0.43560154337194384,
+    "embedded_dim_64": 0.41830525504059
+  },
+  "graph_anchor": "w64_decay_relation_fixed",
+  "mlp_anchor": "w128_mlp_history",
+  "selected_graph": "graph_depth_2_all",
+  "selected_mlp": "mlp_dropout_005",
+  "bipartite_promotion": "w64_sage",
+  "stage_epochs": {
+    "width": 4,
+    "refinement": 6,
+    "final": 10
+  },
+  "final_trials": {
+    "wide_graph": {
+      "family": "neural",
+      "model": {
+        "embeddings": true,
+        "decay": "fixed",
+        "tau_by_relation": {
+          "default": 24,
+          "card1": 168,
+          "card2": 168,
+          "card3": 168,
+          "card5": 168,
+          "P_emaildomain": 168,
+          "R_emaildomain": 168,
+          "CUSTOMER_ID": 168
+        },
+        "hidden": 64,
+        "temporal_depth": 2,
+        "cross_relations": "all"
+      },
+      "capacity_family": "decay_relation_fixed"
+    },
+    "tuned_mlp": {
+      "family": "neural",
+      "features": "extended",
+      "model": {
+        "name": "mlp",
+        "hidden": 128,
+        "dropout": 0.05
+      },
+      "capacity_family": "mlp_history"
+    },
+    "wide_neighbors": {
+      "family": "neural",
+      "model": {
+        "embeddings": false,
+        "decay": "fixed",
+        "tau_by_relation": {
+          "default": 24,
+          "card1": 168,
+          "card2": 168,
+          "card3": 168,
+          "card5": 168,
+          "P_emaildomain": 168,
+          "R_emaildomain": 168,
+          "CUSTOMER_ID": 168
+        },
+        "hidden": 64,
+        "temporal_depth": 2,
+        "cross_relations": "all"
+      },
+      "capacity_family": "decay_relation_fixed"
+    },
+    "matched_root": {
+      "family": "neural",
+      "model": {
+        "temporal_depth": 0,
+        "embeddings": false,
+        "hidden": 64
+      },
+      "train": {}
+    },
+    "matched_entities": {
+      "family": "neural",
+      "model": {
+        "temporal_depth": 0,
+        "embeddings": true,
+        "hidden": 64
+      },
+      "train": {}
+    },
+    "matched_mlp_history": {
+      "family": "neural",
+      "features": "extended",
+      "model": {
+        "name": "mlp",
+        "hidden": 64
+      },
+      "train": {}
+    },
+    "wide_bipartite": {
+      "family": "neural",
+      "model": {
+        "architecture": "bipartite",
+        "mode": "homo",
+        "embeddings": true,
+        "relation_aggregation": "mean",
+        "hidden": 64
+      },
+      "capacity_family": "sage"
+    }
+  }
+}
