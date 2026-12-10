@@ -1,0 +1,51 @@
+{
+  "selected": {
+    "variant": "clipped",
+    "settings": [
+      "hybrid.cycle_clip=2.0"
+    ],
+    "validation_ap": 0.4347080384762138
+  },
+  "comparisons": [
+    {
+      "variant": "reference",
+      "settings": [],
+      "validation_ap": 0.4182588236711967
+    },
+    {
+      "variant": "small_step",
+      "settings": [
+        "hybrid.cycle_step=0.15"
+      ],
+      "validation_ap": 0.40769966480022074
+    },
+    {
+      "variant": "medium_step",
+      "settings": [
+        "hybrid.cycle_step=0.3"
+      ],
+      "validation_ap": 0.41098948503702853
+    },
+    {
+      "variant": "clipped",
+      "settings": [
+        "hybrid.cycle_clip=2.0"
+      ],
+      "validation_ap": 0.4347080384762138
+    },
+    {
+      "variant": "sqrt_class_weight",
+      "settings": [
+        "train.positive_weight_power=0.5"
+      ],
+      "validation_ap": 0.4235139875342673
+    },
+    {
+      "variant": "unweighted",
+      "settings": [
+        "train.positive_weight_power=0.0"
+      ],
+      "validation_ap": 0.4258621722872963
+    }
+  ]
+}
