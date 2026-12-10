@@ -319,6 +319,7 @@ def plots(out, aggregate, tables, curves):
         budgets = sorted(curves.budget.unique())
         axis.set(xlabel="Labeled training transactions", xscale="log", xticks=budgets,
                  xticklabels=[f"{n:,}" for n in budgets])
+        axis.minorticks_off()
         save(fig, out/"label_budget")
 
         rows = [row for row in matching if row["phase"] == "final" and row["split"] == "test"]
@@ -340,9 +341,15 @@ def plots(out, aggregate, tables, curves):
         frontier = ordered.loc[ordered[AP+"_mean"] > best]
         axis.plot(frontier[x], frontier[AP+"_mean"], color="#176d76", linewidth=1.6, marker="o", label="Pareto frontier")
         axis.scatter(ordered[x], ordered[AP+"_mean"], color="#526a7c", s=23, alpha=.7, label="Main-budget models")
-        for model in {graph, reference, "catboost_raw", "hybrid_sage", "mlp_history"}:
+        annotations = {
+            graph: "Temporal GNN", reference: "LightGBM + history", "catboost_raw": "CatBoost",
+            "hybrid_sage": "GraphSAGE hybrid", "mlp_history": "MLP + history",
+        }
+        for model, label in annotations.items():
             for _, point in ordered.loc[ordered.model.eq(model)].iterrows():
-                axis.annotate(model, (point[x], point[AP+"_mean"]), xytext=(3, 5), textcoords="offset points", fontsize=7)
+                edge = point[x] > ordered[x].max()*.65
+                axis.annotate(label, (point[x], point[AP+"_mean"]), xytext=(-4 if edge else 4, 5),
+                              ha="right" if edge else "left", textcoords="offset points", fontsize=7)
         axis.set(xlabel="Test pipeline + graph and feature preparation (s)", ylabel="Average precision", xscale="log")
         axis.legend(fontsize=8, loc="best")
         save(fig, out/"pareto")
