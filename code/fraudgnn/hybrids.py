@@ -187,8 +187,8 @@ class HybridStudy:
         return predict
 
     def fit_neural(self, name, view, model=None, model_overrides=None, fixed=False, epochs=None,
-                   graph=None, train_rows=None):
-        patch = {"train": {"fixed_epochs": fixed}}
+                   graph=None, train_rows=None, train_overrides=None):
+        patch = {"train": {**(train_overrides or {}), "fixed_epochs": fixed}}
         if model_overrides:
             patch["model"] = model_overrides
         if epochs is not None:

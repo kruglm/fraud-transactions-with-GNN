@@ -145,6 +145,18 @@ def degree_groups(name, validation, degree):
         yield name, label, (degree > 0) & (level == code), limits[code]
 
 
+def recency_groups(factor, ages, prefix=""):
+    intervals = (
+        ("Within 1 hour", ages <= 1),
+        ("1–24 hours", (ages > 1) & (ages <= 24)),
+        ("1–7 days", (ages > 24) & (ages <= 168)),
+        ("Older than 7 days", np.isfinite(ages) & (ages > 168)),
+        ("No history", ~np.isfinite(ages)),
+    )
+    for label, mask in intervals:
+        yield factor, prefix+label, mask, (None, None)
+
+
 def slice_groups(path, meta, relations, periods, fanout):
     with np.load(path/"history_slices.npz", allow_pickle=False) as data:
         if "test_ids" in data and not np.array_equal(data["test_ids"], meta.TransactionID):
@@ -153,12 +165,10 @@ def slice_groups(path, meta, relations, periods, fanout):
         yield from degree_groups("degree", validation.sum(axis=1), test.sum(axis=1))
         yield from degree_groups("degree_under_fanout", np.minimum(validation, fanout).sum(axis=1),
                                  np.minimum(test, fanout).sum(axis=1))
-        ages = data["test_age_hours"].min(axis=1)
-        for name, mask in (("Within 1 hour", ages <= 1), ("1–24 hours", (ages > 1) & (ages <= 24)),
-                           ("1–7 days", (ages > 24) & (ages <= 168)),
-                           ("Older than 7 days", np.isfinite(ages) & (ages > 168)),
-                           ("No history", ~np.isfinite(ages))):
-            yield "recency", name, mask, (None, None)
+        ages = data["test_age_hours"]
+        yield from recency_groups("recency", ages.min(axis=1))
+        for index, name in enumerate(relations):
+            yield from recency_groups("relation_recency", ages[:, index], f"{name} · ")
         novel = data["test_novel"]
         # Earlier validation-only artifacts omit availability; full runs supply it.
         available = data["test_available"] if "test_available" in data else (data["test_history"] > 0) | novel
@@ -186,7 +196,7 @@ def slices_and_alerts(path, data, fields, scores, meta, fanout):
     methods = [name for name in methods if name in scores]
     global_alerts = {model: ranked_indices(scores[model], ids)[:max(ALERT_BUDGETS)] for model in methods}
     for family, group, mask, (lower, upper) in slice_groups(path, meta, data["relations"], periods, fanout):
-        if not mask.any():
+        if not mask.any() and family not in {"degree", "degree_under_fanout"}:
             continue
         indices = np.flatnonzero(mask)
         for model in methods:
@@ -197,7 +207,7 @@ def slices_and_alerts(path, data, fields, scores, meta, fanout):
             ranked = indices[ranked_indices(scores[model][indices], ids[indices])]
             for budget in ALERT_BUDGETS:
                 count = min(len(indices), budget)
-                row[f"precision@{budget}"] = labels[ranked[:count]].mean()
+                row[f"precision@{budget}"] = labels[ranked[:count]].mean() if count else None
                 if family == "week":
                     flagged = global_alerts[model][:budget]
                     alerts = flagged[periods[flagged] == int(group)]

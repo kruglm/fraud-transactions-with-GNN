@@ -131,7 +131,8 @@ def run_models(study, names, views, gate):
                 del selected
                 preparation += time.perf_counter()-tick
             view = replace(base, extra_numeric=history, extra_scale=scale)
-            model, variant, cost = study.fit_neural(name, view, model_overrides=model_cfg, train_rows=study.union_rows)
+            model, variant, cost = study.fit_neural(name, view, model_overrides=model_cfg, train_rows=study.union_rows,
+                                                   train_overrides=spec.get("train"))
             predict = study.neural_predictor(model, variant, lambda view=view: view)
             if model_cfg.get("decay") in {"fixed", "learned"}:
                 cost["tau_hours"] = model.block.time_scales().detach().tolist()
@@ -145,7 +146,8 @@ def run_models(study, names, views, gate):
         cost["history_feature_s"] = preparation
         cost["total_train_s"] += preparation
         cost["training_labels"] = len(study.union_rows)
-        json_write(study.output/f"{name}_variant.json", {"features": feature_set, "model": merge(config["model"], model_cfg)})
+        json_write(study.output/f"{name}_variant.json", {"features": feature_set, "model": merge(config["model"], model_cfg),
+                                                       "train": merge(config["train"], spec.get("train", {}))})
         study.register(name, group, predict, cost, training_cohort="union")
 
 

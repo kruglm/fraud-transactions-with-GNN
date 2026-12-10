@@ -8,7 +8,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .history import HOUR
-from .models import TransactionEncoder
+from .models import TransactionEncoder, classification_head
 
 
 class TemporalRelationAggregator(nn.Module):
@@ -79,7 +79,7 @@ class TemporalRelationNet(nn.Module):
             nn.Linear(width, width), nn.LayerNorm(width),
         )
         self.dropout = nn.Dropout(config["dropout"])
-        self.head = nn.Sequential(nn.Linear(width, width), nn.ReLU(), self.dropout, nn.Linear(width, 1))
+        self.head = classification_head(width, config)
 
     def forward(self, numeric, category, root, entity, neighbor=None, ages=None, mask=None, root_context=None,
                 earlier=None, earlier_ages=None, earlier_mask=None, earlier_context=None, representation=None):

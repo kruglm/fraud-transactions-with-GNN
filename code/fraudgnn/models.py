@@ -10,6 +10,17 @@ def mlp(width):
     return nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Linear(width, width))
 
 
+def classification_head(width, config, activate_input=False):
+    depth = config.get("head_layers", 1)
+    if not isinstance(depth, int) or depth < 1:
+        raise ValueError("The classifier head needs a positive number of hidden layers")
+    dropout = config["dropout"]
+    layers = [nn.ReLU(), nn.Dropout(dropout)] if activate_input else []
+    for _ in range(depth):
+        layers.extend((nn.Linear(width, width), nn.ReLU(), nn.Dropout(dropout)))
+    return nn.Sequential(*layers, nn.Linear(width, 1))
+
+
 class TransactionEncoder(nn.Module):
     """Factorized linear projection of dense features and sparse one-hot columns."""
 
@@ -50,10 +61,7 @@ class TabularNet(nn.Module):
         width = 1 if name == "logistic" else config["hidden"]
         dimension = config["embedding_dim"] if name == "mlp_embeddings" else None
         self.encoder = TransactionEncoder(dataset, width, dimension)
-        self.head = nn.Identity() if name == "logistic" else nn.Sequential(
-            nn.ReLU(), nn.Dropout(config["dropout"]), nn.Linear(width, width),
-            nn.ReLU(), nn.Dropout(config["dropout"]), nn.Linear(width, 1),
-        )
+        self.head = nn.Identity() if name == "logistic" else classification_head(width, config, activate_input=True)
 
     def forward(self, numeric, category, representation=None):
         features = self.encoder(numeric, category)
@@ -215,7 +223,7 @@ class GraphNet(nn.Module):
             elif init == "type":
                 self.category.append(nn.Embedding(1, width))
         self.convs = nn.ModuleList(GraphLayer(config, len(graph.relations)) for _ in range(config["layers"]))
-        self.head = nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Dropout(self.dropout), nn.Linear(width, 1))
+        self.head = classification_head(width, config)
 
     def forward(self, numeric, categories, trx_inverse, by_type, embedding_ids, edges, roots, relation_data=None,
                 representation=None):

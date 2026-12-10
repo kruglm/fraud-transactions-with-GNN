@@ -1,6 +1,7 @@
 """Audit active parameters and optionally remove individual relations at inference."""
 import argparse
 from dataclasses import replace
+import hashlib
 import json
 import os
 import sys
@@ -112,6 +113,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     inputs = load_inputs(args.run)
-    json_write(args.out, audit(args.run, *inputs))
+    with Path(__file__).open("rb") as source:
+        audit_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
+    provenance = {
+        "audit_source_sha256": audit_sha256,
+        "checkpoint_environment": json.loads((args.run/"environment.json").read_text()),
+    }
+    json_write(args.out, {**provenance, **audit(args.run, *inputs)})
     if args.relation_ablation:
-        json_write(args.relation_ablation, remove_relations(args.run, *inputs))
+        json_write(args.relation_ablation, {**provenance, **remove_relations(args.run, *inputs)})

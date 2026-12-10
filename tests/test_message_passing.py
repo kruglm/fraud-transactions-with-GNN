@@ -92,6 +92,18 @@ class MessagePassingTests(unittest.TestCase):
                     other = model(*tensor_batch(changed, changed_graph, cfg, roots, 3, "cpu")[0])
                 torch.testing.assert_close(score, other, atol=0, rtol=0)
 
+    def test_classifier_capacity_can_grow_without_changing_scores_shape(self):
+        config, data, graph = fixture()
+        for name in ("gnn", "mlp"):
+            small = merge(config, {"model": {"name": name, "head_layers": 1}})
+            wide_head = merge(small, {"model": {"head_layers": 3}})
+            original = build_neural(data, graph, small["model"])
+            deeper = build_neural(data, graph, wide_head["model"])
+            delta = sum(p.numel() for p in deeper.parameters()) - sum(p.numel() for p in original.parameters())
+            self.assertEqual(delta, 2 * (8*8+8))
+            batch, _ = tensor_batch(data, graph, wide_head, np.array([4, 5]), 3, "cpu")
+            self.assertEqual(tuple(deeper(*batch).shape), (2,))
+
     def test_history_count_and_amount_match_an_explicit_prefix(self):
         _, data, graph = fixture()
         _, extended, gate = temporal_history(data, graph)
