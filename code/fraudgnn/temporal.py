@@ -117,12 +117,16 @@ def temporal_batch(dataset, graph, model, rows, features, tensor, stats=None):
     horizon = model.get("horizon_hours")
     if horizon is not None and horizon <= 0:
         raise ValueError("The fixed history horizon must be positive")
+    excluded = set(model.get("masked_message_relations", ()))
+    active = np.array([name not in excluded for name, _, _ in graph.relations]) if excluded else None
 
     def previous(source):
         roots = np.maximum(source, 0)
         indices = history[roots]
         ages = (dataset.times[roots][..., None, None] - dataset.times[np.maximum(indices, 0)]).astype(np.float32)
         valid = (indices >= 0) & (source[..., None, None] >= 0)
+        if active is not None:
+            valid &= active[:, None]
         if horizon is not None:
             valid &= ages <= horizon*HOUR
         return indices, np.where(valid, ages, 0), valid

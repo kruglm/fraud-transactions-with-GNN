@@ -171,11 +171,16 @@ def paired_ap_intervals(labels, probabilities, reference, times, block_seconds=8
 
 
 def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=86400, repeats=5000, seed=42):
+    effects = {key: ((model, 1), (reference, -1)) for key, (model, reference) in contrasts.items()}
+    return paired_ap_effects(labels, probabilities, effects, times, block_seconds, repeats, seed)
+
+
+def paired_ap_effects(labels, scores, effects, times, block_seconds=86400, repeats=5000, seed=42):
     """Use the same block draws and each model's AP samples across all contrasts."""
     if block_seconds <= 0 or repeats < 1 or len(labels) != len(times) or not labels.any():
         raise ValueError("Bootstrap requires a positive block duration, replicates and aligned positive observations")
     if not np.isfinite(times).all() or any(len(score) != len(labels) or not np.isfinite(score).all()
-                                           for score in probabilities.values()):
+                                           for score in scores.values()):
         raise ValueError("Bootstrap requires aligned finite timestamps and scores")
     _, block = np.unique(np.floor((times-times.min())/block_seconds), return_inverse=True)
     n_blocks = int(block.max()) + 1
@@ -183,15 +188,15 @@ def paired_ap_contrasts(labels, probabilities, contrasts, times, block_seconds=8
     drawn = rng.integers(n_blocks, size=(repeats, n_blocks))
     counts = np.zeros_like(drawn, dtype=np.int32)
     np.add.at(counts, (np.arange(repeats)[:, None], drawn), 1)
-    names = {name for pair in contrasts.values() for name in pair}
-    replicates = {name: _resampled_ap(labels, probabilities[name], block, counts) for name in names}
-    estimates = {name: average_precision_score(labels, probabilities[name]) for name in names}
+    names = {name for terms in effects.values() for name, _ in terms}
+    replicates = {name: _resampled_ap(labels, scores[name], block, counts) for name in names}
+    estimates = {name: average_precision_score(labels, scores[name]) for name in names}
     results = {}
-    for key, (model, reference) in contrasts.items():
-        delta = replicates[model] - replicates[reference]
+    for key, terms in effects.items():
+        delta = sum(coefficient*replicates[name] for name, coefficient in terms)
         finite = delta[np.isfinite(delta)]
         results[key] = {
-            "ap_delta": float(estimates[model] - estimates[reference]),
+            "ap_delta": float(sum(coefficient*estimates[name] for name, coefficient in terms)),
             "interval_95": np.quantile(finite, [.025, .975]).tolist() if n_blocks > 1 and len(finite) else None,
             "blocks": n_blocks, "block_seconds": block_seconds, "replicates": len(finite),
         }

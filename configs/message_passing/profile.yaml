@@ -83,6 +83,7 @@ experiment:
     temporal_mean: {family: neural, model: {embeddings: true, relation_aggregation: mean}}
     deep_same_relation: {family: neural, model: {embeddings: true, temporal_depth: 2, temporal_fanout: 2, cross_relations: same}}
     deep_cross_relation: {family: neural, model: {embeddings: true, temporal_depth: 2, temporal_fanout: 2, cross_relations: different}}
+    shallow_k2: {family: neural, model: {embeddings: true, temporal_fanout: 2}}
     lightgbm_raw: {family: tree, model: {name: lightgbm}}
     catboost_raw: {family: tree, model: {name: catboost, params: {iterations: 220, depth: 6}}}
     lightgbm_history: {family: tree, features: legacy, model: {name: lightgbm}}

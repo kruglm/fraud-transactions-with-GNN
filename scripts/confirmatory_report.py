@@ -358,7 +358,10 @@ def save_manifest(root, records, out):
         shutil.copyfile(run/"config.yaml", destination)
         files = {}
         for item in sorted(run.iterdir()):
-            if item.name in retained or item.name.endswith("_predictions.csv.gz"):
+            message_artifact = config.get("study") == "temporal_message_passing" and (
+                item.suffix in {".pt", ".pkl", ".npz"} or item.name.endswith(("_variant.json", "_history.json"))
+                or item.name in {"relation_removal_validation.json", "research_summary.json"})
+            if item.name in retained or item.name.endswith("_predictions.csv.gz") or message_artifact:
                 with item.open("rb") as stream:
                     files[item.name] = hashlib.file_digest(stream, "sha256").hexdigest()
         manifest.append({"directory": str(relative), "study": config.get("study"), "seed": summary["seed"],

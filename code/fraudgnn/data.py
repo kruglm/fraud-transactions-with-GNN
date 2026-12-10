@@ -134,7 +134,7 @@ def _fingerprint(paths):
 
 def validate_protocol(config):
     options = config["data"]
-    if options["name"] not in {"ieee-cis", "synthetic"}:
+    if options["name"] not in {"ieee-cis", "synthetic", "handbook"}:
         raise ValueError(f"Unknown dataset: {options['name']}")
     if config["protocol"] not in {"temporal", "coursework"}:
         raise ValueError(f"Unknown protocol: {config['protocol']}")

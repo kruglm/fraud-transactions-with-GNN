@@ -9,6 +9,7 @@ from .graph import history_features
 from .history import second_order_history, temporal_history
 from .hybrids import _categorical_indices, _timed
 from .artifacts import PeakMemory, json_write
+from .metrics import ranking
 
 import numpy as np
 
@@ -52,6 +53,24 @@ def variant_model(study, spec):
         scales = model.pop("tau_by_relation")
         model["tau_hours"] = [scales.get(name, scales["default"]) for name, _, _ in study.graph.relations]
     return model
+
+
+def measure_relation_removal(study, model, config, view):
+    names = [name for name, _, _ in study.graph.relations]
+    groups = {
+        "card1–card6": [name for name in names if name.startswith("card")],
+        "addr1–addr2": [name for name in names if name.startswith("addr")],
+        **{name: [name] for name in ("ProductCD", "P_emaildomain", "R_emaildomain") if name in names},
+    }
+    data = {}
+    for group, relations in groups.items():
+        if not relations:
+            continue
+        masked = merge(config, {"model": {"masked_message_relations": relations}})
+        predict = study.neural_predictor(model, masked, lambda: view)
+        scores, timing = predict(study.val)
+        data[group] = {"relations": relations, **ranking(study.labels, scores), "inference": timing}
+    json_write(study.output/"relation_removal_validation.json", data)
 
 
 def run_models(study, names, views, gate):
@@ -114,6 +133,13 @@ def run_models(study, names, views, gate):
             view = replace(base, extra_numeric=history, extra_scale=scale)
             model, variant, cost = study.fit_neural(name, view, model_overrides=model_cfg, train_rows=study.union_rows)
             predict = study.neural_predictor(model, variant, lambda view=view: view)
+            if model_cfg.get("decay") in {"fixed", "learned"}:
+                cost["tau_hours"] = model.block.time_scales().detach().tolist()
+            experiment = config["experiment"]
+            lock = experiment.get("selection_lock") or {}
+            if (experiment["phase"] == "final" and config["seed"] == 42
+                    and name == lock.get("graph", {}).get("winner")):
+                measure_relation_removal(study, model, variant, view)
             if scale is not None:
                 np.savez_compressed(study.output/f"{name}_history_scale.npz", center=scale[0], scale=scale[1])
         cost["history_feature_s"] = preparation

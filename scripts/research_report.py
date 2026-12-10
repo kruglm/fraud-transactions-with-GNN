@@ -18,7 +18,7 @@ from report import all_rows, comparison, load_runs, seed_groups, write_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"code"))
-from fraudgnn.metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, precision_operating_points, validation_threshold
+from fraudgnn.metrics import evaluate, evaluate_operating_points, paired_block_bootstrap, prediction_scores, precision_operating_points, validation_threshold
 from fraudgnn.research_analysis import error_overlap
 FIELDS = ("roc_auc", "average_precision", "pr_auc_trapezoid")
 
@@ -169,12 +169,13 @@ def aligned_full_baselines(baselines, records):
                 if not (np.array_equal(predictions["TransactionDT"], cohort["TransactionDT"]) and
                         np.array_equal(predictions["isFraud"], cohort["isFraud"])):
                     raise ValueError(f"{run['name']} has mismatched labels or times for {split}")
-                y, p = cohort["isFraud"].to_numpy(), predictions["probability"].to_numpy()
+                y, p = cohort["isFraud"].to_numpy(), prediction_scores(predictions)
                 if split == "val":
                     threshold = validation_threshold(y, p)
                     points = precision_operating_points(y, p, [.8, .9])
                 assert points is not None
-                scores = evaluate(y, p, threshold, [100, 500, 1000])
+                scores = evaluate(y, p, threshold, [100, 500, 1000], predictions["probability"].to_numpy(),
+                                  cohort["TransactionID"].to_numpy())
                 op = evaluate_operating_points(y, p, points)
                 result.append({
                     "model": run["name"], "seed": run["seed"], "split": split, "targets": len(cohort),
@@ -212,17 +213,19 @@ def full_model_errors(baselines, out):
                 continue
             left, right = pd.read_csv(tree_file), pd.read_csv(graph_file)
             columns = ["TransactionID", "TransactionDT", "isFraud"]
-            pair = left.merge(right, on=columns, validate="one_to_one", suffixes=("_boost", "_gnn"))
+            pair = left[columns].assign(score_boost=prediction_scores(left)).merge(
+                right[columns].assign(score_gnn=prediction_scores(right)), on=columns, validate="one_to_one")
             if len(pair) != len(left) or len(pair) != len(right):
                 raise ValueError("Leading full baselines do not share the same target cohort")
             y = pair["isFraud"].to_numpy()
-            boost, gnn = pair["probability_boost"].to_numpy(), pair["probability_gnn"].to_numpy()
+            boost, gnn = pair["score_boost"].to_numpy(), pair["score_gnn"].to_numpy()
             prefix = {"seed": seed, "split": split, "boost": tree_result["name"], "gnn": graph_result["name"]}
-            report.extend({**prefix, **error_overlap(y, boost, gnn, k)} for k in (100, 500, 1000))
+            report.extend({**prefix, **error_overlap(y, boost, gnn, k, pair["TransactionID"].to_numpy())}
+                          for k in (100, 500, 1000))
             decisions.append({
                 **prefix, "selection": "maximum AP on validation within each family",
                 "pearson": float(np.corrcoef(boost, gnn)[0,1]) if np.ptp(boost) and np.ptp(gnn) else None,
-                "spearman": float(pair["probability_boost"].corr(pair["probability_gnn"], method="spearman"))
+                "spearman": float(pair["score_boost"].corr(pair["score_gnn"], method="spearman"))
                 if np.ptp(boost) and np.ptp(gnn) else None,
             })
     if report:
@@ -240,8 +243,8 @@ def block_sensitivity(path, out):
         raise ValueError("Paired block sensitivity requires identical test objects")
     rows = []
     for days in (.5, 1, 2, 7):
-        result = paired_block_bootstrap(left["isFraud"].to_numpy(), left["probability"].to_numpy(),
-                                        right["probability"].to_numpy(), left["TransactionDT"].to_numpy(),
+        result = paired_block_bootstrap(left["isFraud"].to_numpy(), prediction_scores(left),
+                                        prediction_scores(right), left["TransactionDT"].to_numpy(),
                                         block_seconds=days*86400, repeats=200)
         rows.append({"days": days, **result})
     write_csv(out/"bootstrap_block_sensitivity.csv", rows)
@@ -267,8 +270,8 @@ def matched_representation_comparisons(records, baseline_runs, out):
             metadata = ["TransactionDT", "isFraud"]
             if not data[metadata].equals(reference[metadata]):
                 raise ValueError(f"Paired comparison with {model} requires identical test objects")
-            interval = paired_block_bootstrap(data["isFraud"].to_numpy(), data["probability"].to_numpy(),
-                                              reference["probability"].to_numpy(), data["TransactionDT"].to_numpy(),
+            interval = paired_block_bootstrap(data["isFraud"].to_numpy(), prediction_scores(data),
+                                              prediction_scores(reference), data["TransactionDT"].to_numpy(),
                                               repeats=200, seed=summary["seed"])
             rows.append({"seed": summary["seed"], "model": "raw_embeddings", "reference": model, **interval})
     if rows:
@@ -312,7 +315,7 @@ def pr_curves(path, summary, out):
     fig, axis = plt.subplots(figsize=(7, 5), layout="constrained")
     for name in named:
         table = pd.read_csv(path/f"{name}_val_predictions.csv.gz")
-        precision, recall, _ = precision_recall_curve(table["isFraud"], table["probability"])
+        precision, recall, _ = precision_recall_curve(table["isFraud"], prediction_scores(table))
         axis.plot(recall, precision, label=name)
     axis.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1))
     axis.legend(fontsize=8)
@@ -326,8 +329,8 @@ def test_curves(path, summary, out):
     fig, axis = plt.subplots(figsize=(7, 5), layout="constrained")
     tails = []
     for name in chosen:
-        table = pd.read_csv(path/f"{name}_test_predictions.csv.gz").sort_values("probability", ascending=False, kind="stable")
-        precision, recall, _ = precision_recall_curve(table["isFraud"], table["probability"])
+        table = pd.read_csv(path/f"{name}_test_predictions.csv.gz")
+        precision, recall, _ = precision_recall_curve(table["isFraud"], prediction_scores(table))
         axis.plot(recall, precision, label=name.replace("_"," "))
         tails.append({
             "model": name, "fraud_at_100": int(table["isFraud"].iloc[:100].sum()),

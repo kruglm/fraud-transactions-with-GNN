@@ -47,6 +47,23 @@ def resolve_names(config, phase, lock, requested):
     return list(dict.fromkeys(names))
 
 
+def combination_novelty(dataset, graph):
+    names = [name for name, _, _ in graph.relations]
+    pair = ("CUSTOMER_ID", "TERMINAL_ID") if dataset.manifest["dataset"] == "handbook" else ("card1", "P_emaildomain")
+    if not all(name in names for name in pair):
+        return None, None
+    columns = [names.index(name) for name in pair]
+    keys = graph.nodes[:, columns]
+    available = (keys >= 0).all(axis=1)
+    _, inverse = np.unique(keys[available], axis=0, return_inverse=True)
+    times = dataset.times[available]
+    first = np.full(int(inverse.max())+1 if len(inverse) else 0, np.inf)
+    np.minimum.at(first, inverse, times)
+    novel = np.zeros(len(keys), dtype=bool)
+    novel[available] = times == first[inverse]
+    return novel, available
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT/"configs/message_passing/profile.yaml")
@@ -82,7 +99,7 @@ def main():
         upstream, dataset, preprocessing = prepare_stages(base)
     args.output.mkdir(parents=True, exist_ok=True)
     summaries = []
-    views = gate = None
+    views = gate = pair_novel = pair_available = None
     for seed in args.seeds:
         cfg = merge(base, {"seed": seed})
         out = args.output/f"seed_{seed}"
@@ -99,12 +116,19 @@ def main():
             metadata = sample_manifest(out, dataset, **cohorts)
             if views is None:
                 views, gate = history_views(dataset, study.graph)
+                pair_novel, pair_available = combination_novelty(dataset, study.graph)
                 if any(cfg["experiment"]["models"][name].get("features") == "second_order" for name in names):
                     extend_views(views, study.graph, gate, "second_order")
-            slices = {split: {"history": np.rint(np.expm1(gate[indices, :, 0])).astype(np.int32),
+            slices = {split: {"ids": dataset.ids[indices],
+                              "history": np.rint(np.expm1(gate[indices, :, 0])).astype(np.int32),
                               "age_hours": np.where(gate[indices, :, -1] > 0, np.expm1(gate[indices, :, 1]), np.inf),
-                              "novel": gate[indices, :, 3].astype(bool)}
+                              "novel": gate[indices, :, 3].astype(bool),
+                              "available": gate[indices, :, 4] == 0}
                       for split, indices in cohorts.items() if split in {"val", "test"}}
+            if pair_novel is not None:
+                for split, items in slices.items():
+                    items["pair_novel"] = pair_novel[cohorts[split]]
+                    items["pair_available"] = pair_available[cohorts[split]]
             np.savez_compressed(out/"history_slices.npz",
                                 **{f"{split}_{key}": values for split, items in slices.items() for key, values in items.items()})
             run_models(study, names, views, gate)
