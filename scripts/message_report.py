@@ -143,32 +143,33 @@ def slice_groups(path, meta, relations, periods):
         val = data["val_history"].sum(axis=1)
         bounds = np.quantile(val[val > 0], [1/3, 2/3]) if np.any(val > 0) else (0, 0)
         level = np.searchsorted(bounds, degree, side="left")
-        yield "degree", "None", degree == 0
+        yield "degree", "None", degree == 0, (0, 0)
+        limits = ((0, bounds[0]), (bounds[0], bounds[1]), (bounds[1], None))
         for code, name in enumerate(("Low", "Medium", "High")):
-            yield "degree", name, (degree > 0) & (level == code)
+            yield "degree", name, (degree > 0) & (level == code), limits[code]
         ages = data["test_age_hours"].min(axis=1)
         for name, mask in (("Within 1 hour", ages <= 1), ("1–24 hours", (ages > 1) & (ages <= 24)),
                            ("1–7 days", (ages > 24) & (ages <= 168)),
                            ("Older than 7 days", np.isfinite(ages) & (ages > 168)),
                            ("No history", ~np.isfinite(ages))):
-            yield "recency", name, mask
+            yield "recency", name, mask, (None, None)
         novel = data["test_novel"]
         # Earlier validation-only artifacts omit availability; full runs supply it.
         available = data["test_available"] if "test_available" in data else (data["test_history"] > 0) | novel
-        yield "novelty", "All observed values seen", (available.any(axis=1)) & ~novel.any(axis=1)
-        yield "novelty", "Some observed values new", novel.any(axis=1) & (available & ~novel).any(axis=1)
-        yield "novelty", "Every observed value new", novel.any(axis=1) & ~(available & ~novel).any(axis=1)
+        yield "novelty", "All observed values seen", (available.any(axis=1)) & ~novel.any(axis=1), (None, None)
+        yield "novelty", "Some observed values new", novel.any(axis=1) & (available & ~novel).any(axis=1), (None, None)
+        yield "novelty", "Every observed value new", novel.any(axis=1) & ~(available & ~novel).any(axis=1), (None, None)
         if "test_pair_novel" in data:
             pair, present = data["test_pair_novel"], data["test_pair_available"]
             names = ("CUSTOMER_ID", "TERMINAL_ID") if "CUSTOMER_ID" in relations else ("card1", "P_emaildomain")
             pair_value_new = novel[:, [relations.index(name) for name in names]].any(axis=1)
-            yield "pair", "Previously observed pair", present & ~pair
-            yield "pair", "New pair with familiar values", present & pair & ~pair_value_new
-            yield "pair", "New pair with a new value", present & pair & pair_value_new
+            yield "pair", "Previously observed pair", present & ~pair, (None, None)
+            yield "pair", "New pair with familiar values", present & pair & ~pair_value_new, (None, None)
+            yield "pair", "New pair with a new value", present & pair & pair_value_new, (None, None)
         for index, name in enumerate(relations):
-            yield "relation_with_history", name, data["test_history"][:, index] > 0
+            yield "relation_with_history", name, data["test_history"][:, index] > 0, (None, None)
     for week in np.unique(periods):
-        yield "week", str(week), periods == week
+        yield "week", str(week), periods == week, (None, None)
 
 
 def slices_and_alerts(path, data, fields, scores, meta):
@@ -177,12 +178,13 @@ def slices_and_alerts(path, data, fields, scores, meta):
     reference, graph = fields["selection_history"], fields["selection_graph"]
     methods = tuple(dict.fromkeys((*FACTOR_NAMES, graph, reference, "catboost_raw", "lightgbm_raw", "selected_temporal_hybrid")))
     methods = [name for name in methods if name in scores]
-    for family, group, mask in slice_groups(path, meta, data["relations"], periods):
+    for family, group, mask, (lower, upper) in slice_groups(path, meta, data["relations"], periods):
         if not mask.any():
             continue
         indices = np.flatnonzero(mask)
         for model in methods:
             row = {**fields, "factor": family, "group": group, "model": model,
+                   "degree_lower_exclusive": lower if group != "None" else None, "degree_upper_inclusive": upper,
                    "targets": len(indices), "positive": int(labels[indices].sum()),
                    **ranking(labels[indices], scores[model][indices])}
             ranked = indices[ranked_indices(scores[model][indices], ids[indices])]

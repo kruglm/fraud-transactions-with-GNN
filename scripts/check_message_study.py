@@ -55,14 +55,19 @@ def verify(run, budget):
 def verify_nested(root):
     phases = ("curve_16384", "curve_32768", "final", "curve_131072")
     budgets = (16384, 32768, 65536, 131072)
+    lock = json.loads((root/"screening"/"selection.json").read_text())
     previous = None
     for phase, budget in zip(phases, budgets):
         paths = sorted((root/phase).glob("seed_*/transaction_ids.npz"))
-        expected = 5 if phase == "final" else 3
-        if len(paths) != expected:
-            raise ValueError(f"{phase}: expected {expected} seeds, found {len(paths)}")
+        expected = range(42, 47) if phase == "final" else range(42, 45)
+        if [path.parent.name for path in paths] != [f"seed_{seed}" for seed in expected]:
+            raise ValueError(f"{phase}: expected seeds {list(expected)}")
         current = None
         for path in paths:
+            config = json.loads((path.parent/"config.json").read_text())
+            experiment = config["experiment"]
+            if experiment["selection_lock"] != lock or experiment["budget"] != budget:
+                raise ValueError(f"{path}: screening lock or configured budget changed")
             with np.load(path, allow_pickle=False) as archive:
                 cohorts = {key: archive[key] for key in ("A", "B", "val", "test")}
             if len(cohorts["A"])*2 != budget or len(cohorts["B"])*2 != budget:
