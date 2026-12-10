@@ -30,9 +30,17 @@ def verify(run, budget):
             raise ValueError(f"{run}: cohort hash mismatch in {split}")
         if split in {"val", "test"} and np.intersect1d(ids, cohorts["union"]).size:
             raise ValueError(f"{run}: {split} overlaps training")
+    evaluation_metadata = {}
     for name, result in summary["models"].items():
         if result["training_cohort"] != "union" or result["training"]["training_labels"] != budget:
             raise ValueError(f"{run}: {name} has a different training budget")
+        kind = result["group"]
+        if kind == "hybrid":
+            checkpoints = (f"{name}_A.pt", f"{name}.pkl")
+        else:
+            checkpoints = (f"{name}.pt" if kind == "neural" else f"{name}.pkl",)
+        if any(not (run/file).is_file() or (run/file).stat().st_size == 0 for file in checkpoints):
+            raise ValueError(f"{run}: {name} has an incomplete checkpoint")
         for split in ("val", "test"):
             if split not in cohorts:
                 continue
@@ -49,6 +57,10 @@ def verify(run, budget):
                     or int(data["label"].sum()) != summary["cohorts"][split]["n_positive"]
                     or not ((data["p"] >= 0) & (data["p"] <= 1)).all()):
                 raise ValueError(f"{run}: {name} produced a misaligned evaluation cohort")
+            metadata = data[["time", "label"]]
+            reference = evaluation_metadata.setdefault(split, metadata.copy())
+            if not np.array_equal(metadata, reference):
+                raise ValueError(f"{run}: {name} produced different times or labels for {split}")
     return len(summary["models"])
 
 

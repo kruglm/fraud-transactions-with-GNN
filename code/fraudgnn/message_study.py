@@ -19,7 +19,7 @@ def _spread(rows, count):
 
 
 def nested_rows(rows, count, anchor_count, *, anchor=None):
-    """Keep the original equal-rank main budget and nest all other budgets around it."""
+    """Keep an evenly ranked main cohort and nest the other budgets around it."""
     if not 0 < count <= len(rows):
         raise ValueError(f"Budget needs {count} labels from only {len(rows)} available rows")
     if anchor is None:

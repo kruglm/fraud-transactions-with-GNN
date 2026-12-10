@@ -301,7 +301,7 @@ def paper_table(aggregate, output):
     output.write_text(header+"\n".join(rows)+"\n\\bottomrule\n\\end{tabularx}}\n", encoding="utf-8")
 
 
-def plots(out, aggregate, tables):
+def plots(out, aggregate, tables, curves):
     testing = aggregate.loc[aggregate.split.eq("test") & aggregate.dataset.eq("ieee-cis")]
     final = testing.loc[testing.phase.eq("final")]
     if final.empty:
@@ -315,7 +315,6 @@ def plots(out, aggregate, tables):
         labels = {reference: "Locked tabular history", "root_only": "A · Root features", "entity_only": "B · Entity embeddings",
                   "neighbors": "C · Historical messages", "full": "D · Embeddings + messages"}
         labels.setdefault(graph, "Locked temporal GNN")
-        curves = pd.concat([final, testing.loc[testing.phase.eq("curve")]], ignore_index=True)
         fig, axis = plotted_series(curves, AP, "budget", labels)
         budgets = sorted(curves.budget.unique())
         axis.set(xlabel="Labeled training transactions", xscale="log", xticks=budgets,
@@ -376,7 +375,8 @@ def plots(out, aggregate, tables):
                         ["both", "boost_only", "gnn_only"]].mean()
                     data.rename(columns={"both": "Both", "boost_only": "Tabular only", "gnn_only": "Temporal only"}).plot.bar(
                         ax=axis, color=["#8496a6", "#296697", "#1a8179"], rot=0, legend=False)
-                    axis.set(title=tabular.replace("_", " "), xlabel="Alert budget")
+                    titles = {"catboost_raw": "CatBoost", "lightgbm_history": "LightGBM + history"}
+                    axis.set(title=titles.get(tabular, tabular.replace("_", " ")), xlabel="Alert budget")
                 axes[0, 0].set_ylabel("Mean true positives")
                 fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=3, fontsize=8)
                 save(fig, out/"alert_overlap")
@@ -430,6 +430,12 @@ def main():
     curve_models = set(FACTOR_NAMES) | set(frame.selection_graph.dropna()) | set(frame.selection_history.dropna())
     curve = test.loc[test.phase.isin(("curve", "final")) & test.model.isin(curve_models)]
     curve.to_csv(args.out/"label_curves.csv", index=False)
+    test_seeds = frame.loc[frame.split.eq("test") & frame.phase.isin(("curve", "final")) & frame.model.isin(curve_models)]
+    labels = test_seeds.groupby("budget").seed.agg(set).tolist()
+    common = set.intersection(*labels) if labels else set()
+    matched_curves = test_seeds.loc[test_seeds.seed.isin(common)].groupby(["model", "budget"])[AP].agg(["mean", "std", "size"])
+    matched_curves = matched_curves.rename(columns={"mean": AP+"_mean", "std": AP+"_sd", "size": "n_seeds"}).reset_index()
+    matched_curves.to_csv(args.out/"label_curves_common_seeds.csv", index=False)
     test.loc[test.phase.eq("walk")].to_csv(args.out/"walk_forward.csv", index=False)
     test.loc[test.phase.eq("external")].to_csv(args.out/"external_validation.csv", index=False)
     screening = aggregate.loc[aggregate.series.eq("screening") & aggregate.split.eq("val")].copy()
@@ -462,7 +468,7 @@ def main():
         tables = secondary_tables(records, args.bootstrap_repeats, best_tabular)
     for name, entries in tables.items():
         write_csv(args.out/f"{name}.csv", entries)
-    plots(args.out, aggregate, tables)
+    plots(args.out, aggregate, tables, matched_curves)
     paper_table(aggregate, args.out/"paper_tables.tex")
     for name, source in (("selection.json", args.runs/"screening"/"selection.json"),
                          ("handbook_source.json", args.runs/"handbook_source.json")):
