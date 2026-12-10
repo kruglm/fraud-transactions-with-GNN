@@ -439,6 +439,17 @@ def main():
     cost_columns.extend(name for name in rows[0] if name.endswith(("_s", "_bytes", "_per_s")) or name in {
         "parameters", "trainable_parameters", "trees", "tree_leaves", "preprocessing_cache_hit"})
     frame[cost_columns].to_csv(args.out/"cost.csv", index=False)
+    write_csv(args.out/"run_cost.csv", [
+        {**run_fields(path, values, config),
+         "elapsed_after_preprocessing_s": values["elapsed_s"],
+         "preprocessing_s": sum(stage["preprocessing_s"] for stage in values["preprocessing"].values()),
+         "graph_build_s": values["graph_build_s"],
+         "extended_history_s": values["history_build_s"].get("extended"),
+         "second_order_with_extended_history_s": values["history_build_s"].get("second_order"),
+         "peak_rss_bytes": values["peak_process_rss_bytes"],
+         "peak_gpu_bytes": values["peak_process_gpu_bytes"], "gpu": environment["gpu"]}
+        for path, values, config, environment in records
+    ])
     save_manifest(args.runs, records, args.out)
     with threadpool_limits(limits=2):
         tables = secondary_tables(records, args.bootstrap_repeats, best_tabular)
