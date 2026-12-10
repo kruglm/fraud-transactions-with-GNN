@@ -174,6 +174,7 @@ def week_and_alert_tables(records, out):
 
 def relation_slices(records, out):
     rows = []
+    alerts = []
     for run, summary, config, _ in records:
         study = config.get("study")
         if study not in {"confirmatory_relation_gating", "confirmatory_relation_repeat"}:
@@ -199,6 +200,12 @@ def relation_slices(records, out):
             splits.extend(("Test week", str(i+1), periods == i) for i in np.unique(periods))
             splits.extend(("At least one past match", name, test["counts"][:, i] > 0)
                           for i, name in enumerate(test["relation_names"]))
+        for method in methods:
+            top = np.argsort(-scores[method], kind="stable")[:500]
+            for period in np.unique(periods):
+                flagged = top[periods[top] == period]
+                alerts.append({"study": study, "seed": summary["seed"], "method": method, "week": int(period)+1,
+                               "budget": len(top), "alerts": len(flagged), "true_positive": int(labels[flagged].sum())})
         for family, group, mask in splits:
             if not mask.any():
                 continue
@@ -210,6 +217,7 @@ def relation_slices(records, out):
     if not rows:
         return
     write_csv(out/"relation_slices.csv", rows)
+    write_csv(out/"relation_alerts_by_week.csv", alerts)
     fig, (axis, delta) = plt.subplots(1,2,figsize=(10,4.2), layout="constrained")
     volume = [r for r in rows if r["factor"] == "History volume"]
     repeats = [r for r in volume if r["study"] == "confirmatory_relation_repeat"]

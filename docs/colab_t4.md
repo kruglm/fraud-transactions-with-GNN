@@ -98,6 +98,8 @@ python scripts/research_report.py --runs results/runs --out artifacts/research
 
 Работайте из чистого checkout. Профили используют кэш FP32 на T4 и выполняются последовательно. Сначала наполняется кэш и собирается скрининг. Следующие конфигурации графов формируются только из validation AP. [Команды скрининга, настройки и основного сравнения](../README.MD#подтверждающая-серия)
 
+Основная серия использовала Tesla T4 с 15 360 МиБ, два потока CPU, Python 3.13.18, PyTorch 2.14.1+cu130, PyG 2.6.1 и LightGBM 4.6.0. Полный список версий зафиксирован у каждого запуска. CPU lock предназначен для CI и синтетических проверок. [Манифест окружения](../results/confirmatory/manifest.json)
+
 ```bash
 python run.py --plan configs/confirmatory/features.yaml --output results/runs/confirmatory/features
 python run.py --plan configs/confirmatory/convergence.yaml --set evaluation.test=true --output results/runs/confirmatory/convergence
@@ -113,6 +115,7 @@ done
 
 python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml \
   --set evaluation.test=false --set train.epochs=2 --set train.max_targets=8192 \
+  --set evaluation.max_targets=8192 --set train.early_stopping_min_epochs=1 \
   --set 'hybrid.gate_variants=[plain_gnn,risk_edges_gnn,learned_gate,mlp_risk_history]' \
   --output results/runs/confirmatory/gate-pilot
 python scripts/run_hybrids.py --config configs/confirmatory/relation_gating.yaml --output results/runs/confirmatory/gate
