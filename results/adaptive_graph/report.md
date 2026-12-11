@@ -19,6 +19,7 @@
 | catboost_history | 354 324 | test | 1 | 0.4686 | — | 2.38 |
 | full_gnn | 354 324 | test | 1 | 0.3952 | — | 2.46 |
 | legacy_temporal | 354 324 | test | 1 | 0.3931 | — | 8.53 |
+| best_classical | 354 324 | test | 1 | 0.3917 | — | 14.48 |
 | neighbor_only | 354 324 | test | 1 | 0.3906 | — | 2.17 |
 | entity_only | 354 324 | test | 1 | 0.3702 | — | 1.91 |
 | root_only | 354 324 | test | 1 | 0.3462 | — | 1.01 |
@@ -26,5 +27,6 @@
 
 ## Состояние очереди
 
-- `completed` — 10
+- `completed` — 11
+- `pending` — 17
 - `running` — 1
