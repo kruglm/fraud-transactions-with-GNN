@@ -1,0 +1,482 @@
+data:
+  name: ieee-cis
+  path: /content/fraud-architecture-data/raw/ieee-cis
+  cache: /content/fraud-architecture-data/cache
+  split:
+    fractions:
+    - 0.6
+    - 0.2
+    - 0.2
+    keep_time_ties: true
+  preprocessing:
+    fit_scope: train
+    numeric_impute: median
+    numeric_missing_indicator: false
+    include_time: true
+    scale: true
+    fit_train_fraction: 0.6
+graph:
+  missing: drop
+  relations:
+  - card1
+  - card2
+  - card3
+  - card4
+  - card5
+  - card6
+  - ProductCD
+  - addr1
+  - addr2
+  - P_emaildomain
+  - R_emaildomain
+protocol: temporal
+seed: 42
+device: cuda
+threads: 2
+deterministic: true
+model:
+  name: gnn
+  mode: relational
+  operator: sage
+  aggregation: auto
+  layers: 2
+  hidden: 32
+  dropout: 0.2
+  heads: 2
+  embeddings: false
+  embedding_dim: 16
+  node_init: normal
+  relation_aggregation: available
+  sampling:
+    fanout:
+    - -1
+    - 3
+    method: recent
+    subgraph: directional
+  params: {}
+  architecture: temporal_relation
+  temporal_depth: 1
+  temporal_fanout: 3
+train:
+  epochs: 14
+  batch_size: 256
+  eval_batch_size: 256
+  lr: 0.0005
+  weight_decay: 0.1
+  gradient_clip: 1.0
+  scheduler_factor: 0.5
+  scheduler_patience: 2
+  min_lr: 1.0e-05
+  selection_metric: average_precision
+  precision: fp32
+  cache_features_on_device: true
+  max_targets: 32768
+  early_stopping_patience: 3
+  early_stopping_min_epochs: 9
+evaluation:
+  test: false
+  top_k:
+  - 100
+  - 500
+  - 1000
+  max_targets: 12288
+  target_precision:
+  - 0.8
+  - 0.9
+  test_groups:
+  - upstream_control
+  - tabular
+  - neural
+  - ensemble
+  - hybrid
+  - alternating
+  bootstrap_repeats: 0
+  test_max_targets: null
+  fixed_finalists:
+  - boost_B
+  - boost_union
+  - history_boost_union
+  - mlp_union
+  - raw_mlp_embeddings
+  - raw_embeddings
+  - raw_root_only_embeddings
+  bootstrap_reference: boost_union
+  validation_stop_fraction: 0.5
+  validation_stop_max_targets: 8192
+  validation_calibration_fraction: 0.5
+output: results/runs
+hybrid:
+  stage_b_fit: outer_train
+  tree:
+    n_estimators: 160
+    num_leaves: 31
+    learning_rate: 0.06
+    subsample: 0.9
+    colsample_bytree: 0.85
+  alphas:
+  - 0.0
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+  - 0.6
+  - 0.7
+  - 0.8
+  - 0.9
+  - 1.0
+  leaf_trees: 24
+  embedding_layers:
+  - 2
+  reverse_variants:
+  - embeddings_only
+  - raw_embeddings
+  - raw_gnn_score
+  - raw_embeddings_score
+  - history_embeddings
+  forward_variants:
+  - gnn_score_only
+  - gnn_raw_score
+  - mlp_raw_score
+  - gnn_leaves
+  - mlp_leaves
+  - residual_graph_only
+  - residual_gnn
+  - residual_with_score
+  - residual_mlp
+  - residual_compact
+  cycles: 2
+  cycle_trees: 10
+  cycle_step: 0.6
+  cascade: true
+  budgets:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.4
+  - 0.6
+  - 1.0
+  routes:
+  - uncertainty
+  - history
+  - combined
+  - random
+  exact_budget: true
+study: architecture_search
+experiment:
+  main_budget: 65536
+  pilot:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - catboost_raw
+  - lightgbm_extended
+  - mlp_history
+  - temporal_gate
+  - mlp_gate
+  screening:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - sage
+  - relational_sage
+  - relational_3
+  - decay_1h
+  - decay_24h
+  - decay_7d
+  - decay_30d
+  - window_1h
+  - window_24h
+  - window_7d
+  - window_30d
+  - decay_relation_fixed
+  - decay_shared_learned
+  - decay_relation_learned
+  - temporal_gate
+  - temporal_sum
+  - temporal_mean
+  - deep_same_relation
+  - deep_cross_relation
+  - lightgbm_raw
+  - catboost_raw
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - lightgbm_second_order
+  - lightgbm_compact_no_time
+  - lightgbm_time_only
+  - mlp_raw
+  - mlp_embeddings
+  - mlp_history
+  - mlp_gate
+  final:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - sage
+  - relational_sage
+  - temporal_gate
+  - mlp_gate
+  - '@graph'
+  - lightgbm_raw
+  - catboost_raw
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - '@history'
+  - mlp_raw
+  - mlp_embeddings
+  - mlp_history
+  - hybrid_sage
+  - hybrid_mlp
+  - hybrid_entities
+  - selected_temporal_hybrid
+  curve:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  walk:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  - catboost_raw
+  external:
+  - root_only
+  - entity_only
+  - neighbors
+  - full
+  - '@graph'
+  - '@history'
+  - catboost_raw
+  graph_candidates:
+  - full
+  - decay_1h
+  - decay_24h
+  - decay_7d
+  - decay_30d
+  - window_1h
+  - window_24h
+  - window_7d
+  - window_30d
+  - decay_relation_fixed
+  - decay_shared_learned
+  - decay_relation_learned
+  - temporal_gate
+  - temporal_sum
+  - temporal_mean
+  - deep_same_relation
+  - deep_cross_relation
+  history_candidates:
+  - lightgbm_history
+  - lightgbm_compact
+  - lightgbm_extended
+  - lightgbm_second_order
+  - mlp_history
+  phase_overrides:
+    pilot:
+      train:
+        epochs: 2
+        early_stopping_min_epochs: 1
+      evaluation:
+        max_targets: 4096
+    screening:
+      train:
+        epochs: 5
+        early_stopping_min_epochs: 3
+      evaluation:
+        max_targets: 8192
+        validation_score_fraction: 0.5
+        validation_stop_max_targets: 8192
+        test: false
+    final:
+      evaluation:
+        test: true
+    curve:
+      evaluation:
+        test: true
+    walk:
+      evaluation:
+        test: true
+    external:
+      evaluation:
+        test: true
+  models:
+    neighbor_depth_1_shared:
+      family: neural
+      model:
+        architecture: neighborhood
+        hidden: 64
+        embeddings: false
+        temporal_depth: 1
+        temporal_fanout: 5
+        temporal_deeper_fanout: 1
+        temporal_sampler: recent
+        depth_sharing: shared
+        neighbor_aggregation: mean
+        relation_mix: mean
+        relation_transform: shared
+        relation_types: true
+        decay: fixed
+        time_encoding: log
+        root_fusion: sum
+        normalization: layer
+        residual: true
+        entity_dim: 32
+        entity_merge: mean
+        heads: 4
+        dropout: 0.2
+      search_role: neighbor
+      search_axis: depth
+      search_value: 1
+      search_parent: neighbor_weighted_mean
+      train:
+        batch_size: 128
+        eval_batch_size: 128
+  study_name: architecture_search
+  discard_screening_predictors: true
+  collect_history_slices: false
+  capacity_stage: depth_1
+architecture_search:
+  screening:
+    budget: 16384
+    targets: 8192
+    seeds:
+    - 42
+    epochs: 5
+  refinement:
+    budget: 32768
+    targets: 12288
+    seeds:
+    - 42
+    - 43
+    - 44
+    epochs: 9
+  final:
+    budget: 65536
+    seeds:
+    - 42
+    - 43
+    - 44
+    - 45
+    - 46
+    validation_windows:
+      val_holdout_early:
+      - 0.5
+      - 0.75
+      val_holdout_late:
+      - 0.75
+      - 1.0
+  widths:
+  - 32
+  - 64
+  - 96
+  - 128
+  - 192
+  - 256
+  depths:
+  - 1
+  - 2
+  - 3
+  - 4
+  fanouts:
+  - 1
+  - 3
+  - 5
+  - 10
+  - 20
+  - 50
+  entity_dims:
+  - 16
+  - 32
+  - 64
+  - 128
+  relation_fanout:
+    card1: 10
+    card2: 8
+    ProductCD: 2
+    P_emaildomain: 8
+    R_emaildomain: 8
+  neighborhood:
+    architecture: neighborhood
+    hidden: 64
+    embeddings: false
+    temporal_depth: 1
+    temporal_fanout: 5
+    temporal_deeper_fanout: 1
+    temporal_sampler: recent
+    depth_sharing: shared
+    neighbor_aggregation: mean
+    relation_mix: mean
+    relation_transform: shared
+    relation_types: true
+    decay: uniform
+    time_encoding: log
+    root_fusion: sum
+    normalization: layer
+    residual: true
+    entity_dim: 32
+    entity_merge: mean
+    heads: 4
+    dropout: 0.2
+  optimization:
+    base: {}
+    lr_0_0001:
+      train:
+        lr: 0.0001
+    lr_0_001:
+      train:
+        lr: 0.001
+    lr_0_003:
+      train:
+        lr: 0.003
+    wd_0_00001:
+      train:
+        weight_decay: 1.0e-05
+    wd_0_001:
+      train:
+        weight_decay: 0.001
+    dropout_0:
+      model:
+        dropout: 0.0
+    dropout_0_5:
+      model:
+        dropout: 0.5
+    batch_128:
+      train:
+        batch_size: 128
+    batch_512:
+      train:
+        batch_size: 512
+    weight_0:
+      train:
+        positive_weight_power: 0.0
+    weight_0_25:
+      train:
+        positive_weight_power: 0.25
+    weight_0_5:
+      train:
+        positive_weight_power: 0.5
+    weight_0_75:
+      train:
+        positive_weight_power: 0.75
+    adam:
+      train:
+        optimizer: adam
+    focal:
+      train:
+        loss: focal
+    pairwise:
+      train:
+        loss: pairwise
+capacity:
+  validation_targets: 8192

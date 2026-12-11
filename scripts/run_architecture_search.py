@@ -137,9 +137,16 @@ def refinement_trials(base, screened, scores):
     optimizers = {name: score for name, score in scores.items() if screened[name]["search_axis"] == "optimization"}
     best_opt = max(optimizers, key=lambda name: (optimizers[name], name))
     options = base["architecture_search"]["optimization"][screened[best_opt]["search_value"]]
+    depth_options = [name for name in screened if screened[name]["search_axis"] == "depth" and screened[name]["search_value"] > 1]
+    deep = max(depth_options, key=lambda name: (scores[name], -screened[name]["search_value"], name), default=None)
+    best_depth = screened[deep]["search_value"] if deep else None
     for role, quota in (("neighbor", 4), ("hybrid", 3), ("classical", 2), ("temporal", 2),
                         ("root", 3), ("entity", 2), ("mlp", 2)):
-        best, *other = ranked(scores, screened, role)
+        candidates = ranked(scores, screened, role)
+        if role == "neighbor" and best_depth is not None:
+            candidates = [name for name in candidates if screened[name]["search_axis"] != "depth"
+                          or screened[name]["search_value"] <= best_depth]
+        best, *other = candidates
         result[role] = {}
         distinct = set()
         for candidate in (best, *other):
@@ -155,10 +162,7 @@ def refinement_trials(base, screened, scores):
                                                         screened[best_opt]["search_value"], **options)
     # Keep one paired depth/sharing contrast at the longer training budget.
     depth = result["neighbor"]
-    depth_options = [name for name in screened if screened[name]["search_axis"] == "depth" and screened[name]["search_value"] > 1]
-    if depth_options:
-        deep = max(depth_options, key=scores.get)
-        best_depth = screened[deep]["search_value"]
+    if deep is not None:
         depth["neighbor_depth_1_shared"] = screened["neighbor_depth_1_shared"]
         for name in depth_options:
             if screened[name]["search_value"] == best_depth:
@@ -175,6 +179,11 @@ def refinement_trials(base, screened, scores):
     for name in ("neighbor_mean", "neighbor_weighted_mean", "neighbor_attention", "neighbor_attention_decay",
                  "neighbor_transformer"):
         depth[name] = screened[name]
+    wide_neighbors = [name for name in screened if screened[name]["search_role"] == "neighbor"
+                      and screened[name]["search_axis"] == "width" and screened[name]["search_value"] >= 192]
+    if wide_neighbors:
+        widest_candidate = max(wide_neighbors, key=scores.get)
+        depth[widest_candidate] = screened[widest_candidate]
     hybrid_widths = [name for name in screened if screened[name]["search_role"] == "hybrid"
                      and screened[name]["search_axis"] == "width"]
     entity_dims = [name for name in screened if screened[name]["search_axis"] == "entity_dim"]
