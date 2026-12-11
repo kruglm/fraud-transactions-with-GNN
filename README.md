@@ -1,6 +1,6 @@
 # Временные графовые сообщения для выявления мошеннических транзакций
 
-English title: *Temporal Graph Message Passing for Fraud Detection*
+*Temporal Graph Message Passing for Fraud Detection*
 
 GBDT–GNN Research Project · Scientific supervisor V. V. Kitov
 
@@ -36,6 +36,19 @@ The graph connects transactions to typed entity values through card, address, pr
 The architecture search uses **16,384** labels and one seed for screening, **32,768** labels and three seeds for refinement, and **65,536** labels and five seeds for the locked comparison. The first chronological validation window supports checkpoint and configuration selection. The final protocol evaluates two later validation windows and the previously explored IEEE-CIS test. Average precision (AP) is the primary ranking metric. Paired comparisons report variation across seeds and time blocks. [Vector figure](figures/causal_method.pdf) · [Experimental protocol](docs/protocol.md) · [Architecture search design](docs/architecture_search_report.md#протокол)
 
 ## Main results
+
+The locked stage evaluated 13 models on 65,536 common training labels and five seeds. The table shows mean AP and sample standard deviation. Test scoring time covers all 118,108 transactions. The primary contrast is Neighbor-only minus matched Root-only, with mean AP changes -0.0037 and -0.0032 on the holdouts and -0.0083 on the exploratory test. [All models and paired results](results/architecture_search/report.md)
+
+| Locked Stage C model | Holdout 1 AP | Holdout 2 AP | Exploratory test AP | Test scoring (s) |
+| --- | ---: | ---: | ---: | ---: |
+| CatBoost | 0.6103 ± 0.0084 | 0.4530 ± 0.0123 | 0.4533 ± 0.0030 | 2.36 |
+| LightGBM + history | 0.5721 ± 0.0019 | 0.4123 ± 0.0074 | 0.4105 ± 0.0079 | 2.28 |
+| Full temporal GNN | 0.5215 ± 0.0087 | 0.3694 ± 0.0033 | 0.3884 ± 0.0136 | 4.04 |
+| MLP | 0.5310 ± 0.0031 | 0.3602 ± 0.0120 | 0.3853 ± 0.0073 | 1.16 |
+| Matched Root-only | 0.5141 ± 0.0081 | 0.3445 ± 0.0059 | 0.3765 ± 0.0125 | 1.32 |
+| Neighbor-only | 0.5104 ± 0.0090 | 0.3413 ± 0.0172 | 0.3683 ± 0.0154 | 3.61 |
+
+The earlier validation and historical results below document architecture selection and measurements under a separate protocol.
 
 Screening covered 113 configurations. Refinement covered 34 configurations across seeds 42–44. In screening at 16,384 training labels, the one-hop Neighbor-only model with fixed decay scored 0.4852 AP and took 5.15 s to fit on one seed. The table shows selected results from the common refinement window of 12,288 transactions. [Per-trial results](results/architecture_search/trials.csv) · [Selection and locked finalists](results/architecture_search/architecture_lock.json)
 

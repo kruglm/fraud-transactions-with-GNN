@@ -3,7 +3,9 @@
 import argparse
 import csv
 import json
+import math
 import statistics
+from itertools import product
 from pathlib import Path
 
 import matplotlib
@@ -57,29 +59,29 @@ def causal_method(out):
     fig, ax = canvas(4.0, 4.25)
     ax.axvspan(0.45, 6.23, ymin=0.64, ymax=0.993, color=PALE, lw=0)
     arrow(ax, (0.55, 3.27), (9.5, 3.27), color=MUTED)
-    ax.text(9.49, 3.45, "time", ha="right", fontsize=10)
-    ax.text(2.94, 3.91, "Eligible history · matching entity values", ha="center", fontweight="bold")
+    ax.text(9.49, 3.45, "время", ha="right", fontsize=10)
+    ax.text(2.94, 3.91, "Доступная история · совпали значения атрибутов", ha="center", fontweight="bold")
     for pos, index in zip((1.10, 2.9, 4.72), (1, 2, 3)):
         ax.scatter(pos, 3.27, s=87, color=TEAL, zorder=3)
         ax.text(pos, 3.48, rf"$x_{index}$", ha="center")
     ax.plot([6.24, 6.24], [2.77, 4.18], color=TEAL, linewidth=1., linestyle="--")
     ax.scatter(6.24, 3.27, marker="D", s=103, color=TEAL, zorder=3)
-    ax.text(6.27, 3.91, "Current operation", fontsize=11, ha="left", fontweight="bold")
-    ax.text(6.27, 3.53, r"$x_v$ at $t_v$", ha="left")
+    ax.text(6.27, 3.91, "Текущая операция", fontsize=11, ha="left", fontweight="bold")
+    ax.text(6.27, 3.53, r"$x_v$ в момент $t_v$", ha="left")
     ax.scatter(8.68, 3.27, s=77, facecolors="white", edgecolors=GRID, zorder=3, linewidth=1.1)
-    ax.text(8.68, 2.91, "Later operation · unavailable", ha="center", fontsize=10, color=MUTED)
-    ax.text(2.94, 2.91, r"History cut $t_u < t_v$", ha="center", color=TEAL, fontsize=11)
+    ax.text(8.68, 2.91, "Будущая операция недоступна", ha="center", fontsize=10, color=MUTED)
+    ax.text(2.94, 2.91, r"Отсечка истории $t_u < t_v$", ha="center", color=TEAL, fontsize=11)
 
-    box(ax, 0.32, 1.47, 2.90, 0.83, "Explicit history", "Counts, amounts, recency")
-    box(ax, 3.55, 1.47, 2.90, 0.83, "Temporal messages", "Typed aggregation of prior events", color=PALE)
-    box(ax, 6.78, 1.47, 2.90, 0.83, "Current features", "Matched root-only control")
+    box(ax, 0.32, 1.47, 2.90, 0.83, "Явные агрегаты", "Количество, суммы, давность")
+    box(ax, 3.55, 1.47, 2.90, 0.83, "Временные сообщения", "Агрегация событий по типам связей", color=PALE)
+    box(ax, 6.78, 1.47, 2.90, 0.83, "Текущие признаки", "Согласованный Root-only")
     arrow(ax, (2.18, 2.72), (1.77, 2.30))
     arrow(ax, (3.72, 2.72), (4.99, 2.30))
     arrow(ax, (6.28, 2.72), (8.22, 2.30))
     for x in (1.77, 4.99, 8.22):
         arrow(ax, (x, 1.43), (x, 1.01))
-    box(ax, 0.32, 0.19, 9.36, 0.78, "Common current fields, labeled IDs and chronological scoring windows",
-        "Compare Average Precision and the cost of scoring", color=PALE)
+    box(ax, 0.32, 0.19, 9.36, 0.78, "Общие текущие поля, обучающие ID и временные окна",
+        "Сравнение Average Precision и времени скоринга", color=PALE)
     save(fig, out, "causal_method")
 
 
@@ -200,6 +202,10 @@ def decimal(value, digits=3):
     return f"{value:.{digits}f}".replace(".", ",")
 
 
+def tex_decimal(value, digits=4):
+    return decimal(value, digits).replace(",", "{,}")
+
+
 def dot_chart(summary, titles, out, name, xlabel, highlight=None):
     names = sorted(summary, key=lambda key: summary[key][AP][0])
     fig, ax = plt.subplots(figsize=(10.2, 0.38 * len(names) + 1.48), layout="constrained")
@@ -293,6 +299,70 @@ def historical_alerts(out):
     save(fig, out, "historical_alerts")
 
 
+def label_budget_figure(out):
+    models = {
+        "lightgbm_history": ("LightGBM с историей", "#182D3B", "s"),
+        "decay_relation_fixed": ("Временная GNN", TEAL, "D"),
+        "full": ("Сообщения и эмбеддинги", "#546F79", "^"),
+        "neighbors": ("Только сообщения", "#518278", "v"),
+        "entity_only": ("Только эмбеддинги", ORANGE, "P"),
+        "root_only": ("Только текущие поля", "#778596", "o"),
+    }
+    budgets = [16_384, 32_768, 65_536, 131_072]
+    source = ROOT / "results/message_passing/label_curves_common_seeds.csv"
+    rows = load_rows(source)
+    if len(rows) != len(models) * len(budgets):
+        raise ValueError(f"{source}: the earlier label experiment needs all six models at four budgets")
+    fig, axis = plt.subplots(figsize=(7.1, 3.65), layout="constrained")
+    for model, (label, color, marker) in models.items():
+        series = sorted((row for row in rows if row["model"] == model), key=lambda row: int(row["budget"]))
+        if [int(row["budget"]) for row in series] != budgets or any(row["n_seeds"] != "3" for row in series):
+            raise ValueError(f"{source}: {model} lacks shared three-seed aggregates")
+        axis.errorbar(budgets, [float(row["average_precision_mean"]) for row in series],
+                      [float(row["average_precision_sd"]) for row in series], color=color, marker=marker,
+                      markersize=4, capsize=2, linewidth=1.1, label=label)
+    axis.set(xlabel="Размеченные обучающие транзакции", ylabel="AP на разведочном тесте",
+             xscale="log", title="Прежняя серия временных сообщений · три общих seed")
+    axis.set_xticks(budgets, [f"{value:,}".replace(",", " ") for value in budgets])
+    axis.xaxis.set_minor_locator(NullLocator())
+    axis.yaxis.set_major_formatter(FuncFormatter(lambda value, _: decimal(value, 2)))
+    axis.grid(color=GRID, alpha=.5, linewidth=.7)
+    axis.spines[["top", "right"]].set_visible(False)
+    fig.legend(*axis.get_legend_handles_labels(), loc="outside lower center", ncols=3, frameon=False, fontsize=9)
+    save(fig, out, "temporal_label_budget")
+
+
+def screening_sweeps(results, out):
+    rows = [row for row in load_rows(results / "trials.csv") if row["stage"] == "A" and row["split"] == "val"]
+    widths = [32, 64, 96, 128, 192, 256]
+    fanouts = [1, 3, 5, 10, 20, 50]
+    fig, (size, history) = plt.subplots(1, 2, figsize=(7.4, 3.0), sharey=True, layout="constrained")
+    for role, name, color in (("root", "Root-only", MUTED), ("neighbor", "Neighbor-only", TEAL), ("hybrid", "Full GNN", ORANGE)):
+        series = [row for row in rows if row["search_axis"] == "width" and row["search_role"] == role and row["search_parent"]]
+        series.sort(key=lambda row: int(row["search_value"]))
+        if [int(row["search_value"]) for row in series] != widths:
+            raise ValueError(f"Stage A lacks the six-width controlled sweep for {role}")
+        size.plot([int(row["trainable_parameters"]) / 1e6 for row in series], [float(row[AP]) for row in series],
+                  "o-", color=color, linewidth=1.15, markersize=4, label=name)
+    series = sorted((row for row in rows if row["search_axis"] == "fanout"), key=lambda row: int(row["search_value"]))
+    if [int(row["search_value"]) for row in series] != fanouts:
+        raise ValueError("Stage A lacks the six-point controlled first-hop fanout sweep")
+    history.plot(fanouts, [float(row[AP]) for row in series], "o-", color=TEAL, linewidth=1.15, markersize=4)
+    size.set(xlabel="Обучаемые параметры, млн", ylabel="AP на ранней валидации", title="Перебор ширины")
+    history.set(xlabel="Предел соседей на отношение", xscale="log", title="Один переход, ширина 64")
+    history.set_xticks(fanouts, [str(value) for value in fanouts])
+    history.xaxis.set_minor_locator(NullLocator())
+    size.xaxis.set_major_formatter(FuncFormatter(lambda value, _: decimal(value, 1)))
+    size.yaxis.set_major_formatter(FuncFormatter(lambda value, _: decimal(value, 3)))
+    for axis in (size, history):
+        axis.grid(color=GRID, alpha=.5, linewidth=.7)
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.title.set_size(11)
+    size.legend(loc="lower right", frameon=False, fontsize=9)
+    fig.suptitle("Этап A · 16 384 меток · seed 42", fontsize=11, fontweight="bold")
+    save(fig, out, "stage_a_sweeps")
+
+
 def write_macros(path, definitions):
     temporary = path.with_suffix(".tmp")
     text = ["% Generated from verified IEEE-CIS aggregates by scripts/generate_course_figures.py."]
@@ -329,32 +399,104 @@ def error_figure(results, out):
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
     save(fig, out, "stage_c_error")
-    low, middle, high = map(lambda value: decimal(value[1], 4), differences)
+    low, middle, high = map(lambda value: tex_decimal(value[1]), differences)
     return rf"В трёх группах средний эффект составил \({low}\), \({middle}\) и \({high}\) AP."
 
 
+def weekly_pairs(rows, manifests, seeds=SEEDS, minimum_positives=30):
+    models = ("neighbor_only", "matched_root")
+    by_week = {}
+    for row in rows:
+        if row["factor"] != "week" or row["split"] != "test" or row["model"] not in models:
+            continue
+        week, seed, model = int(row["level"]), int(row["seed"]), row["model"]
+        record = manifests.get(seed)
+        if (week < 1 or record is None or row["stage"] != "C" or row["reference"] != models[1]
+                or any(row[field] != str(record[field]) for field in ("run", "dataset", "budget", "code_sha256"))):
+            raise ValueError(f"Unexpected weekly comparison row for week {week}, seed {seed}, model {model}")
+        group = by_week.setdefault(week, {})
+        if (seed, model) in group:
+            raise ValueError(f"Duplicate row for week {week}, seed {seed}, model {model}")
+        group[seed, model] = row
+
+    weeks = {}
+    expected = set(product(seeds, models))
+    for week, group in sorted(by_week.items()):
+        supports = {(int(row["targets"]), int(row["positive"])) for row in group.values()}
+        if group.keys() != expected or len(supports) != 1:
+            raise ValueError(f"Week {week} requires identical support for both models across all seeds")
+        n_transactions, n_fraud = supports.pop()
+        if not 0 <= n_fraud <= n_transactions or n_transactions < 1:
+            raise ValueError(f"Week {week} has invalid transaction or fraud counts")
+        differences = []
+        if minimum_positives <= n_fraud < n_transactions:
+            for seed in seeds:
+                model, root = (group[seed, name] for name in models)
+                delta = float(model["ap_delta"])
+                if not math.isclose(delta, float(model[AP]) - float(root[AP]), rel_tol=0, abs_tol=1e-12):
+                    raise ValueError(f"Week {week}, seed {seed} has an inconsistent AP contrast")
+                differences.append(delta)
+        weeks[week] = (n_transactions, n_fraud, differences)
+    cohort = manifests[seeds[0]]["cohorts"]["test"]
+    if (sum(week[0] for week in weeks.values()) != cohort["n_unique"]
+            or sum(week[1] for week in weeks.values()) != cohort["n_positive"]
+            or not any(data[2] for data in weeks.values())):
+        raise ValueError("The weekly comparison must cover the complete test cohort and include a supported week")
+    return weeks
+
+
+def weekly_figure(weeks, out):
+    fig, ax = plt.subplots(figsize=(7.1, 3.25), layout="constrained")
+    offsets = [(index - (len(SEEDS) - 1) / 2) * 0.057 for index in range(len(SEEDS))]
+    points = [(week + offset, value) for week, (_, _, values) in weeks.items() for offset, value in zip(offsets, values)]
+    means = [statistics.mean(data[2]) if data[2] else math.nan for data in weeks.values()]
+    ax.axhline(0, color=GRID, linewidth=1.1)
+    ax.scatter(*zip(*points), s=32, color=TEAL, alpha=.68, label="Повторы", zorder=3)
+    ax.plot(list(weeks), means, color=ORANGE, marker="D", linewidth=1.25, markersize=4.8, label="Среднее по seed", zorder=4)
+    for week, (_, _, values) in weeks.items():
+        if not values:
+            ax.annotate("AP опущена", (week, .02), xycoords=("data", "axes fraction"),
+                        ha="center", va="bottom", fontsize=8, color=MUTED)
+    labels = [f"{week}\n{count:,} / {total:,}".replace(",", " ") for week, (total, count, _) in weeks.items()]
+    ax.set(title="Разведочный IEEE-CIS test", xlabel="Неделя от начала теста\nFraud / всего транзакций",
+           ylabel="AP Neighbor-only минус AP Root-only", xticks=list(weeks), xticklabels=labels)
+    ax.xaxis.label.set_size(10)
+    ax.yaxis.label.set_size(10)
+    ax.xaxis.set_tick_params(labelsize=9)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: decimal(value, 3)))
+    ax.yaxis.set_tick_params(labelsize=10)
+    ax.grid(axis="y", color=GRID, alpha=.45, linewidth=.7)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(loc="best", frameon=False, fontsize=9)
+    ax.margins(x=.08, y=.13)
+    save(fig, out, "stage_c_weekly")
+
+
 def final_figures(results, out, slides):
-    values, _, _, _ = validate_final(results)
+    values, _, manifests, _ = validate_final(results)
     differences, _ = verified_pairs(results, values)
+    weeks = weekly_pairs(load_rows(results / "subgroups.csv"), manifests)
     models = {name: LABELS[name] for name in ("catboost", "lgb_history", "full_gnn", "best_mlp", "matched_root",
                                               "neighbor_only")}
     scores = summarize([row for (_, _, split), row in values.items() if split == "test"], models, SEEDS)
     dot_chart(scores, models, out, "stage_c_ap", "AP на разведочном тесте", highlight="neighbor_only")
     efficiency_chart(scores, models, out, "stage_c_cost", "AP на разведочном тесте", "Оценка 118 108 операций, с")
     error = error_figure(results, out)
+    weekly_figure(weeks, out)
     test = [differences[seed, "test"] for seed in SEEDS]
     holdout_means = [statistics.mean(differences[seed, split] for seed in SEEDS)
                      for split in ("val_holdout_early", "val_holdout_late")]
     model = scores["neighbor_only"]
     root = scores["matched_root"]
-    deltas = [decimal(mean, 4) for mean in (*holdout_means, statistics.mean(test))]
+    deltas = [tex_decimal(mean) for mean in (*holdout_means, statistics.mean(test))]
     winner = max(scores, key=lambda name: scores[name][AP][0])
     write_macros(slides / "verified_c.tex", {
         "CourseFinalAP": r"На разведочном тесте наибольшая средняя AP у "
-                         rf"{LABELS[winner]} \({decimal(scores[winner][AP][0], 4)}\).",
+                         rf"{LABELS[winner]} \({tex_decimal(scores[winner][AP][0])}\).",
+        "CourseFinalIdea": rf"На разведочном тесте разность AP Neighbor-only и Root-only составила \({deltas[2]}\).",
         "CourseFinalPaired": rf"Разности AP Neighbor-only и Root-only равны \({deltas[0]}\), \({deltas[1]}\) и \({deltas[2]}\).",
-        "CourseFinalCosts": rf"Neighbor-only \({decimal(model['inference_s'][0], 2)}\) с, "
-                            rf"Root-only \({decimal(root['inference_s'][0], 2)}\) с.",
+        "CourseFinalCosts": rf"Neighbor-only \({tex_decimal(model['inference_s'][0], 2)}\) с, "
+                            rf"Root-only \({tex_decimal(root['inference_s'][0], 2)}\) с.",
         "CourseFinalError": error,
     })
 
@@ -376,6 +518,8 @@ def main():
         draw(args.out)
     time_protocol(args.out, english=True)
     stage_b(args.results, args.out)
+    label_budget_figure(args.out)
+    screening_sweeps(args.results, args.out)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,617 @@
+{
+  "model": "neighbor_only",
+  "seed": 42,
+  "best_epoch": 6,
+  "data_sha256": {
+    "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+    "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+  },
+  "environment": {
+    "commit": "f16bf14b13175568b7fa263bd6e6ffbf3866e88f",
+    "dirty": false,
+    "code_sha256": "51a2c02fed73a624d90229ba65817093e465b07339875035ea411b6105772764",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "libraries": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "torch": "2.14.1+cu130",
+      "torch-geometric": "2.6.1",
+      "lightgbm": "4.6.0",
+      "catboost": "1.2.10",
+      "xgboost": "3.4.1",
+      "matplotlib": "3.10.0",
+      "psutil": "5.9.5",
+      "filelock": "4.3.2",
+      "joblib": "1.6.0",
+      "PyYAML": "6.0.4",
+      "threadpoolctl": "3.8.0",
+      "numba": "0.64.0"
+    },
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "ram_bytes": 13605818368,
+    "torch_threads": 2,
+    "cuda_version": "13.0",
+    "gpu": "Tesla T4",
+    "gpu_total_bytes": 15637086208
+  },
+  "max_abs_logit_replay_error": 1.5660400389805318e-06,
+  "cohorts": {
+    "val_holdout_early": {
+      "n_unique": 29527,
+      "n_positive": 1025,
+      "sha256_ordered_ids_int64_le": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+      "sha256_sorted_ids_int64_le": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416"
+    },
+    "val_holdout_late": {
+      "n_unique": 29527,
+      "n_positive": 1036,
+      "sha256_ordered_ids_int64_le": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+      "sha256_sorted_ids_int64_le": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1"
+    }
+  },
+  "results": [
+    {
+      "probe": "unmasked",
+      "removed": [],
+      "window": "val_holdout_early",
+      "average_precision": 0.5042892660647069,
+      "ap_drop": 0.0,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2963193449995742
+    },
+    {
+      "probe": "unmasked",
+      "removed": [],
+      "window": "val_holdout_late",
+      "average_precision": 0.3311092821297262,
+      "ap_drop": 0.0,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2963193449995742
+    },
+    {
+      "probe": "unmasked",
+      "removed": [],
+      "window": "both_holdouts",
+      "average_precision": 0.4202101605859151,
+      "ap_drop": 0.0,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2963193449995742
+    },
+    {
+      "probe": "card1",
+      "removed": [
+        "card1"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5074162242240452,
+      "ap_drop": -0.003126958159338278,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.260651908998625
+    },
+    {
+      "probe": "card1",
+      "removed": [
+        "card1"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3355880527839786,
+      "ap_drop": -0.004478770654252395,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.260651908998625
+    },
+    {
+      "probe": "card1",
+      "removed": [
+        "card1"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.42414019816468834,
+      "ap_drop": -0.003930037578773249,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.260651908998625
+    },
+    {
+      "probe": "card2",
+      "removed": [
+        "card2"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5054651724742234,
+      "ap_drop": -0.0011759064095164806,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2364934719989833
+    },
+    {
+      "probe": "card2",
+      "removed": [
+        "card2"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.33186925854550575,
+      "ap_drop": -0.000759976415779573,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2364934719989833
+    },
+    {
+      "probe": "card2",
+      "removed": [
+        "card2"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.42116676967475614,
+      "ap_drop": -0.0009566090888410428,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2364934719989833
+    },
+    {
+      "probe": "card3",
+      "removed": [
+        "card3"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5028979579194465,
+      "ap_drop": 0.0013913081452604503,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2839668659999006
+    },
+    {
+      "probe": "card3",
+      "removed": [
+        "card3"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3302176809681609,
+      "ap_drop": 0.0008916011615652808,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2839668659999006
+    },
+    {
+      "probe": "card3",
+      "removed": [
+        "card3"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.41906169241874663,
+      "ap_drop": 0.0011484681671684593,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2839668659999006
+    },
+    {
+      "probe": "card4",
+      "removed": [
+        "card4"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5036619669818967,
+      "ap_drop": 0.0006272990828102287,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.217766648000179
+    },
+    {
+      "probe": "card4",
+      "removed": [
+        "card4"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.32951090931307464,
+      "ap_drop": 0.0015983728166515387,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.217766648000179
+    },
+    {
+      "probe": "card4",
+      "removed": [
+        "card4"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.41901425545113674,
+      "ap_drop": 0.0011959051347783523,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.217766648000179
+    },
+    {
+      "probe": "card5",
+      "removed": [
+        "card5"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5040534684185354,
+      "ap_drop": 0.00023579764617154275,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.5601242489992728
+    },
+    {
+      "probe": "card5",
+      "removed": [
+        "card5"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3295781207301214,
+      "ap_drop": 0.0015311613996047968,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.5601242489992728
+    },
+    {
+      "probe": "card5",
+      "removed": [
+        "card5"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.4192508339993322,
+      "ap_drop": 0.000959326586582876,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.5601242489992728
+    },
+    {
+      "probe": "card6",
+      "removed": [
+        "card6"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5031508437269292,
+      "ap_drop": 0.0011384223377777225,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.6646619359999022
+    },
+    {
+      "probe": "card6",
+      "removed": [
+        "card6"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.33024685055541414,
+      "ap_drop": 0.0008624315743120392,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.6646619359999022
+    },
+    {
+      "probe": "card6",
+      "removed": [
+        "card6"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.41912632494578883,
+      "ap_drop": 0.0010838356401262628,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.6646619359999022
+    },
+    {
+      "probe": "ProductCD",
+      "removed": [
+        "ProductCD"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5029010562960841,
+      "ap_drop": 0.0013882097686228612,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2129595249989507
+    },
+    {
+      "probe": "ProductCD",
+      "removed": [
+        "ProductCD"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3295424743953806,
+      "ap_drop": 0.0015668077343455877,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2129595249989507
+    },
+    {
+      "probe": "ProductCD",
+      "removed": [
+        "ProductCD"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.41871573330932804,
+      "ap_drop": 0.0014944272765870514,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2129595249989507
+    },
+    {
+      "probe": "addr1",
+      "removed": [
+        "addr1"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5037478812363567,
+      "ap_drop": 0.0005413848283501999,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2278359989995806
+    },
+    {
+      "probe": "addr1",
+      "removed": [
+        "addr1"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3313580121458315,
+      "ap_drop": -0.0002487300161053141,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2278359989995806
+    },
+    {
+      "probe": "addr1",
+      "removed": [
+        "addr1"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.42011820246906706,
+      "ap_drop": 9.195811684803434e-05,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2278359989995806
+    },
+    {
+      "probe": "addr2",
+      "removed": [
+        "addr2"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5035498936188993,
+      "ap_drop": 0.0007393724458075734,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2600950699998066
+    },
+    {
+      "probe": "addr2",
+      "removed": [
+        "addr2"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3307192022914989,
+      "ap_drop": 0.000390079838227253,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2600950699998066
+    },
+    {
+      "probe": "addr2",
+      "removed": [
+        "addr2"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.41966056494224485,
+      "ap_drop": 0.000549595643670242,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2600950699998066
+    },
+    {
+      "probe": "P_emaildomain",
+      "removed": [
+        "P_emaildomain"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5036678410465276,
+      "ap_drop": 0.0006214250181793002,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.209568048001529
+    },
+    {
+      "probe": "P_emaildomain",
+      "removed": [
+        "P_emaildomain"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.32931938298765145,
+      "ap_drop": 0.0017898991420747246,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.209568048001529
+    },
+    {
+      "probe": "P_emaildomain",
+      "removed": [
+        "P_emaildomain"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.4188725283154611,
+      "ap_drop": 0.00133763227045397,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.209568048001529
+    },
+    {
+      "probe": "R_emaildomain",
+      "removed": [
+        "R_emaildomain"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5042598594939837,
+      "ap_drop": 2.940657072325603e-05,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.2742018520002603
+    },
+    {
+      "probe": "R_emaildomain",
+      "removed": [
+        "R_emaildomain"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.33016735043522805,
+      "ap_drop": 0.0009419316944981326,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.2742018520002603
+    },
+    {
+      "probe": "R_emaildomain",
+      "removed": [
+        "R_emaildomain"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.4197822940069666,
+      "ap_drop": 0.0004278665789484992,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.2742018520002603
+    },
+    {
+      "probe": "cards",
+      "removed": [
+        "card1",
+        "card2",
+        "card3",
+        "card4",
+        "card5",
+        "card6"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5054080414291785,
+      "ap_drop": -0.0011187753644715803,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.0174501230012538
+    },
+    {
+      "probe": "cards",
+      "removed": [
+        "card1",
+        "card2",
+        "card3",
+        "card4",
+        "card5",
+        "card6"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.33294431291464593,
+      "ap_drop": -0.0018350307849197556,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.0174501230012538
+    },
+    {
+      "probe": "cards",
+      "removed": [
+        "card1",
+        "card2",
+        "card3",
+        "card4",
+        "card5",
+        "card6"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.42146176570927635,
+      "ap_drop": -0.0012516051233612546,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.0174501230012538
+    },
+    {
+      "probe": "addresses",
+      "removed": [
+        "addr1",
+        "addr2"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5029357188486218,
+      "ap_drop": 0.0013535472160851603,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.176687729999685
+    },
+    {
+      "probe": "addresses",
+      "removed": [
+        "addr1",
+        "addr2"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.33096038001850286,
+      "ap_drop": 0.00014890211122331465,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.176687729999685
+    },
+    {
+      "probe": "addresses",
+      "removed": [
+        "addr1",
+        "addr2"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.4194953947932165,
+      "ap_drop": 0.0007147657926985795,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.176687729999685
+    },
+    {
+      "probe": "emails",
+      "removed": [
+        "P_emaildomain",
+        "R_emaildomain"
+      ],
+      "window": "val_holdout_early",
+      "average_precision": 0.5034284534917433,
+      "ap_drop": 0.0008608125729636651,
+      "n": 29527,
+      "n_positive": 1025,
+      "inference_s_both_holdouts": 1.3790783409986034
+    },
+    {
+      "probe": "emails",
+      "removed": [
+        "P_emaildomain",
+        "R_emaildomain"
+      ],
+      "window": "val_holdout_late",
+      "average_precision": 0.3282145117049736,
+      "ap_drop": 0.0028947704247525574,
+      "n": 29527,
+      "n_positive": 1036,
+      "inference_s_both_holdouts": 1.3790783409986034
+    },
+    {
+      "probe": "emails",
+      "removed": [
+        "P_emaildomain",
+        "R_emaildomain"
+      ],
+      "window": "both_holdouts",
+      "average_precision": 0.4183169232049071,
+      "ap_drop": 0.001893237381007995,
+      "n": 59054,
+      "n_positive": 2061,
+      "inference_s_both_holdouts": 1.3790783409986034
+    }
+  ]
+}

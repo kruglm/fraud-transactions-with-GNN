@@ -1,4 +1,8 @@
-# Temporal Graph Message Passing for Fraud Detection
+# Временные графовые сообщения для выявления мошеннических транзакций
+
+*Temporal Graph Message Passing for Fraud Detection*
+
+Исследовательский проект GBDT–GNN. Научный руководитель — В. В. Китов.
 
 | Формат | Исходник | PDF |
 | --- | --- | --- |

@@ -234,6 +234,15 @@ def effect_table(paired, intervals):
                  "tab:arch-final-pairs")
 
 
+def entity_message_deltas(values):
+    changes = []
+    for split in REPORT_SPLITS:
+        full = summaries(values, AP, split, "matched_full")
+        base = summaries(values, AP, split, "matched_entity")
+        changes.append(statistics.mean(a - b for a, b in zip(full, base)))
+    return changes
+
+
 def effect_text(values, paired, intervals):
     passages = []
     for split in REPORT_SPLITS:
@@ -249,12 +258,7 @@ def effect_text(values, paired, intervals):
             rf"Доли интервалов по суточным блокам, целиком лежащих выше и ниже нуля, равны "
             rf"\({positive_ci}/5\) и \({negative_ci}/5\) соответственно."
         )
-    other, entity = ("matched_full", "matched_entity")
-    changes = []
-    for split in REPORT_SPLITS:
-        full = summaries(values, AP, split, other)
-        base = summaries(values, AP, split, entity)
-        changes.append(decimal_ru(statistics.mean(a - b for a, b in zip(full, base))))
+    changes = [decimal_ru(value) for value in entity_message_deltas(values)]
     passages.append(r"В согласованной паре с эмбеддингами и историческими счётчиками добавление сообщений изменило AP на "
                     rf"\({changes[0]}\), \({changes[1]}\) и \({changes[2]}\) "
                     r"в первом и втором отложенных окнах и на разведочном тесте соответственно.")
@@ -496,10 +500,19 @@ def rendering_summary(values, paired):
     holdout_means = " and ".join(decimal(deltas[split], 3) for split in REPORT_SPLITS[:2])
     test_difference = decimal_ru(deltas["test"], 3)
     holdout_means_ru = " и ".join(rf"\({decimal_ru(deltas[split], 3)}\)" for split in REPORT_SPLITS[:2])
+    entity_changes = entity_message_deltas(values)
+    if entity_changes[0] > 0 and entity_changes[1] > 0 and entity_changes[2] < 0:
+        entity_abstract = ("При общих таблицах сущностей и частотах знак среднего эффекта меняется "
+                           "между отложенными окнами и разведочным тестом.")
+        entity_abstract_en = "With entity embeddings and historical counts, the average effect changed sign on the exploratory test."
+    else:
+        entity_abstract = "В отдельном сравнении вклад сообщений оценивается при общих таблицах сущностей и частотах."
+        entity_abstract_en = "A separate contrast holds entity embeddings and historical counts fixed."
+    entity_ru = [rf"\({decimal_ru(value)}\)" for value in entity_changes]
     graph_wins = sum(deltas[split] > 0 for split in REPORT_SPLITS[:2])
     if graph_wins == 0:
-        holdout_claim = "В обоих отложенных окнах средняя AP модели с сообщениями была не выше AP согласованной корневой модели."
-        conclusion = "После выбора архитектуры на раннем окне средняя AP компактной временной модели оставалась на уровне согласованного корневого контроля или ниже в обоих последующих окнах."
+        holdout_claim = "В обоих отложенных окнах средняя разность AP была неположительной для модели с сообщениями."
+        conclusion = "У компактной временной модели средняя прибавка AP относительно согласованного контроля в обоих отложенных окнах оказалась неположительной."
     elif graph_wins == 1:
         holdout_claim = "Модель с сообщениями опередила согласованную корневую модель по средней AP в одном из двух отложенных окон."
         conclusion = "Средний прирост AP от компактного временного энкодера наблюдался в одном из двух отложенных окон и зависел от периода оценки."
@@ -508,17 +521,14 @@ def rendering_summary(values, paired):
         conclusion = "В изученном протоколе компактный временной энкодер повысил среднюю AP относительно согласованного корневого контроля в обоих отложенных окнах."
     return {
         "FinalAbstract": (
-            rf"На отложенных окнах средняя AP модели с сообщениями изменилась на {holdout_means_ru} "
-            rf"относительно согласованной корневой модели. На разведочном тесте наибольшая средняя AP "
-            rf"у модели «{LABELS_RU[winner]}» и равна \({decimal_ru(test_means[winner], 3)}\). "
-            r"Согласованное сравнение выделяет вклад сообщений при фиксированных признаках целевой транзакции "
-            r"и настройках обучения."
+            rf"На отложенных окнах средняя точность ранжирования изменилась на {holdout_means_ru} относительно "
+            rf"согласованной корневой модели. {entity_abstract} Модель {LABELS_RU[winner]} получила наибольшую "
+            rf"среднюю точность \({decimal_ru(test_means[winner], 3)}\) на разведочном тесте."
         ),
         "FinalAbstractEN": (
             f"Relative to the matched root model, the tuned neighbor model changed mean average precision by "
-            f"{holdout_means} on the holdouts. "
+            f"{holdout_means} on the holdouts. {entity_abstract_en} "
             f"{LABELS[winner]} led the exploratory test with mean average precision {decimal(test_means[winner], 3)}. "
-            "The controlled comparison separates the message contribution from architecture selection."
         ),
         "FinalDiscussion": (
             rf"{holdout_claim} На разведочном тесте соответствующая разность AP равна \({test_difference}\). "
@@ -526,7 +536,9 @@ def rendering_summary(values, paired):
             r"Срезы по составу транзакций показывают, как разность AP меняется в подгруппах."
         ),
         "FinalConclusion": (
-            f"{conclusion} Выбор более сложного энкодера требует измерить выигрыш в качестве с учётом времени обучения "
+            rf"{conclusion} При фиксированных таблицах сущностей и частотах изменения AP составили "
+            rf"{entity_ru[0]} и {entity_ru[1]} на отложенных окнах и {entity_ru[2]} на разведочном тесте. "
+            "Выбор более сложного энкодера требует измерить выигрыш в качестве с учётом времени обучения "
             "и оценки. На независимых данных можно проверить, меняется ли вклад сообщений при более информативных "
             "признаках событий или адаптации модели к временному сдвигу."
         ),
@@ -549,7 +561,10 @@ def report_markdown(values, cohorts, paired, intervals):
         lines.append(f"| {WINDOW_LABELS[split]} | {cohorts[split]['n_unique']:,} | "
                      f"{cohorts[split]['n_positive']:,} | {decimal(statistics.mean(deltas))} | "
                      f"{sum(x > 0 for x in deltas)}/5 | {negative_intervals}/5 |")
+    entity = [decimal(value) for value in entity_message_deltas(values)]
     lines.extend(["", "The primary pair is Neighbor-only minus matched Root-only, using common transaction IDs.",
+                  f"With matched entity embeddings and historical counts, adding messages changed mean AP by "
+                  f"{entity[0]}, {entity[1]} and {entity[2]} on the same three windows.",
                   "", "| Model | Holdout 1 AP | Holdout 2 AP | Exploratory test AP | Fit (s) | Score (s) |",
                   "| --- | ---: | ---: | ---: | ---: | ---: |"])
     for model, label in LABELS.items():

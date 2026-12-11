@@ -5,9 +5,17 @@
 \begin{document}
 \begin{frame}[plain,noframenumbering]
   \begingroup\Large\bfseries \ProjectTitle\par\endgroup
+  \CourseNote{\ProjectDescriptor\par
+    \ProjectGroup\enspace\textbullet\enspace\ProjectSupervisor}
+  \medskip
   \CourseLead{Для транзакции \(v\) используем только операции \(u\) с временем \(t_u<t_v\).}
-  \CourseGraphic[.61\textheight]{causal_method.pdf}
-  \CourseTakeaway{В раннем отборе Neighbor-only достиг 0,5039 AP, MLP — 0,5078.}
-  \CourseNote{Этап B. 32\,768 меток, три seed. AP — Average Precision.}
+  \CourseGraphic[.53\textheight]{causal_method.pdf}
+  \ifCourseFinal
+    \CourseTakeaway{\CourseFinalIdea}
+    \CourseNote{Этап C. 65\,536 меток, пять seed. AP — Average Precision.}
+  \else
+    \CourseTakeaway{В раннем отборе Neighbor-only достиг 0,5039 AP, MLP — 0,5078.}
+    \CourseNote{Этап B. 32\,768 меток, три seed. AP — Average Precision.}
+  \fi
 \end{frame}
 \end{document}

@@ -2,7 +2,7 @@
   "completed_runs": {
     "A": 25,
     "B": 24,
-    "C": 0
+    "C": 5
   },
   "incomplete_runs": [],
   "registries_sha256": {
@@ -11,7 +11,7 @@
     "refinement.json": "715e7a2f785ad56319707d50ffbb92038894660168590fb176b2f15770df160c",
     "architecture_lock.json": "4be7cad4a25ff93148824b5415cdeb2f4cf59e3092f4eca0a58c9f67c50be87f"
   },
-  "bootstrap_repeats": 0,
+  "bootstrap_repeats": 5000,
   "configured_seeds": {
     "A": [
       42
@@ -20,8 +20,21 @@
       42,
       43,
       44
+    ],
+    "C": [
+      42,
+      43,
+      44,
+      45,
+      46
     ]
   },
-  "final_seeds": [],
-  "test_status": null
+  "final_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "test_status": "exploratory_reused_ieee_cis"
 }
