@@ -1,0 +1,19 @@
+{
+  "completed_runs": {
+    "A": 6,
+    "B": 0,
+    "C": 0
+  },
+  "incomplete_runs": [],
+  "registries_sha256": {
+    "screening_core.json": "41fea74600ec93ee8ab8affd4f03f26506faaf6a2b24c289b9baec69181709d5"
+  },
+  "bootstrap_repeats": 0,
+  "configured_seeds": {
+    "A": [
+      42
+    ]
+  },
+  "final_seeds": [],
+  "test_status": null
+}

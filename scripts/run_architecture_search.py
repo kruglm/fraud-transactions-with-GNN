@@ -158,10 +158,12 @@ def refinement_trials(base, screened, scores):
     depth_options = [name for name in screened if screened[name]["search_axis"] == "depth" and screened[name]["search_value"] > 1]
     if depth_options:
         best_depth = screened[max(depth_options, key=scores.get)]["search_value"]
+        depth["neighbor_depth_1_shared"] = screened["neighbor_depth_1_shared"]
         for name in depth_options:
             if screened[name]["search_value"] == best_depth:
                 depth[name] = screened[name]
-    for name in ("neighbor_mean", "neighbor_attention", "neighbor_attention_decay"):
+    for name in ("neighbor_mean", "neighbor_weighted_mean", "neighbor_attention", "neighbor_attention_decay",
+                 "neighbor_transformer"):
         depth[name] = screened[name]
     return result
 
