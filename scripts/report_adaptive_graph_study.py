@@ -171,7 +171,7 @@ def markdown(rows, statuses, relations):
     return '\n'.join(lines) + '\n'
 
 
-def plots(rows, relations, variants, curves, out):
+def plots(rows, relations, variants, curves, paired, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -278,6 +278,30 @@ def plots(rows, relations, variants, curves, out):
         ax.legend(frameon=False, loc='lower right', fontsize=8)
         ax.grid(axis='y', alpha=.3)
         save(fig, 'convergence')
+    historical = [row for row in paired if row['phase'] == 'baseline' and row['budget'] == 'full'
+                  and row['block_days'] == 1 and row['seed'] == 42 and row['interval_95'] is not None
+                  and (row['model'], row['reference']) in {('catboost_history', 'catboost_raw'),
+                                                          ('lightgbm_history', 'lightgbm_raw')}]
+    if historical:
+        order = ('outer_early', 'outer_middle', 'outer_late', 'test')
+        fig, ax = plt.subplots(figsize=(7.1, 3.8))
+        for i, (model, label) in enumerate((('lightgbm_history', 'LightGBM'), ('catboost_history', 'CatBoost'))):
+            effects = {row['window']: row for row in historical if row['model'] == model}
+            used = [(j, effects[key]) for j, key in enumerate(order) if key in effects]
+            if not used:
+                continue
+            shifts = [j + (i-.5)*.24 for j, row in used]
+            point = [row['ap_delta'] for j, row in used]
+            left, right = zip(*(row['interval_95'] for j, row in used))
+            ax.hlines(shifts, left, right, color=colors[i], lw=1.6)
+            ax.scatter(point, shifts, c=colors[i], marker=('o', 's')[i], label=label, zorder=3)
+        ax.axvline(0, color='#696969', lw=1, ls='--')
+        ax.set(yticks=range(4), yticklabels=('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
+               xlabel='Разность AP с историческими агрегатами', title='Эффект исходных агрегатов по временным окнам')
+        ax.invert_yaxis()
+        ax.legend(frameon=False, loc='lower left')
+        ax.grid(axis='x', alpha=.25)
+        save(fig, 'historical_features_by_window')
     if any(row['phase'] == 'scale' for row in test):
         fig, ax = plt.subplots(figsize=(7.1, 4.1))
         for i, name in enumerate(sorted({row['model'] for row in test if row['phase'] == 'scale'})):
@@ -364,6 +388,16 @@ def variant_rows(source):
             for name, record in data['graphs'].items()]
 
 
+def paired_results(paths):
+    rows = {}
+    for path in paths:
+        for row in read_json(path):
+            key = tuple(row[field] for field in ('phase', 'budget', 'seed', 'window', 'model', 'reference', 'block_days'))
+            if key not in rows or row['replicates'] > rows[key]['replicates']:
+                rows[key] = row
+    return list(rows.values())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
@@ -392,9 +426,11 @@ def main():
     variants = variant_rows(args.runs)
     write_csv(args.out / 'graph_structure.csv', variants)
     (args.out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    paired = [str(path.relative_to(args.runs)) for path in sorted((args.runs / 'paired').glob('*.json'))]
+    pair_paths = sorted((args.runs / 'paired').glob('*.json'))
+    paired = paired_results(pair_paths)
+    write_csv(args.out / 'paired_effects.csv', paired)
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
-                *paired)
+                *(str(path.relative_to(args.runs)) for path in pair_paths))
     for name in exported:
         if (source := args.runs / name).is_file():
             target = args.out / name
@@ -414,7 +450,7 @@ def main():
             statuses[state] = statuses.get(state, 0) + 1
     (args.out / 'report.md').write_text(markdown(rows, statuses, relations), encoding='utf-8')
     if not args.no_plots:
-        plots(rows, relations, variants, curves, args.out)
+        plots(rows, relations, variants, curves, paired, args.out)
     print(f'Published {len(manifest)} experiment reports, {len(rows)} metric rows and {len(relations)} relations.')
 
 
