@@ -198,6 +198,46 @@ def audit_variants(dataset, graph, variants, sample_size, chunk_size):
             'sample_rule': 'even positions across the sorted training prefix', 'graphs': report}
 
 
+def benchmark_candidate_cache(dataset, graph, variants, sample_size, chunk_size):
+    from fraudgnn.neighborhood import _fixed_message_rows
+
+    n = min(sample_size, dataset.train_end)
+    roots = np.linspace(0, dataset.train_end - 1, n, dtype=np.int64)
+    rng = np.random.default_rng(42)
+    passes = [rng.permutation(roots) for _ in range(3)]
+    results = {}
+    for kind, selector in (('G0', 'recent'), ('G4', 'specificity'), ('G6', 'specificity')):
+        index = AdaptiveGraphIndex(dataset, graph, variants[kind])
+        uncached, cached, edge_count = [], [], None
+        for order in passes:
+            hashes = []
+            for use_cache in (False, True):
+                started = time.perf_counter()
+                digest = hashlib.sha256()
+                count = 0
+                for start in range(0, n, chunk_size):
+                    batch = order[start:start+chunk_size]
+                    if use_cache:
+                        parent, child, age = _fixed_message_rows(index, batch, selector, fanout=10)
+                    else:
+                        edges = index.candidate_edges(batch, select=selector, fanout=10)
+                        parent, child, age = edges.parent, edges.child, edges.age_seconds
+                    for values, dtype in ((parent, '<i8'), (child, '<i8'), (age, '<f4')):
+                        digest.update(np.asarray(values, dtype=dtype).tobytes())
+                    count += len(child)
+                hashes.append(digest.hexdigest())
+                (cached if use_cache else uncached).append(time.perf_counter() - started)
+                edge_count = count
+            if hashes[0] != hashes[1]:
+                raise ValueError(f'Candidate cache changed deterministic selections for {kind}')
+        results[kind] = {'selector': selector, 'fanout': 10, 'candidate_edges': edge_count,
+                         'uncached_s': uncached, 'cached_s': cached,
+                         'index_bytes': index.n*min(index.candidate_cap, 10)*4 + index.n,
+                         'identical_selected_edges': True}
+    return {'split': 'train', 'label_use': 'none', 'train_targets': dataset.train_end, 'sample_size': n,
+            'batch_size': chunk_size, 'repeats': len(passes), 'graphs': results}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT/"configs/adaptive_graph/profile.yaml")
@@ -207,9 +247,11 @@ def main():
     parser.add_argument("--fanout", type=int, default=6)
     parser.add_argument("--high-degree", type=int, default=512)
     parser.add_argument("--chunk-size", type=int, default=4096)
-    parser.add_argument("--variant-sample", type=int, metavar="N")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--variant-sample", type=int, metavar="N")
+    mode.add_argument("--cache-benchmark", type=int, metavar="N")
     args = parser.parse_args()
-    if args.chunk_size < 1 or (args.variant_sample is not None and args.variant_sample < 1):
+    if any(value is not None and value < 1 for value in (args.chunk_size, args.variant_sample, args.cache_benchmark)):
         parser.error('Positive chunk and sample sizes are required')
     config = load_config(args.config)
     if args.data_path is not None:
@@ -220,7 +262,10 @@ def main():
     with PeakMemory() as memory:
         dataset, preparation = prepare(config)
         graph = TransactionGraph(dataset, config)
-        if args.variant_sample is None:
+        if args.cache_benchmark is not None:
+            report = benchmark_candidate_cache(dataset, graph, config['adaptive_study']['graph_variants'],
+                                               args.cache_benchmark, args.chunk_size)
+        elif args.variant_sample is None:
             report = audit_relations(dataset, graph, fanout=args.fanout, high_degree=args.high_degree, chunk_size=args.chunk_size)
         else:
             report = audit_variants(dataset, graph, config['adaptive_study']['graph_variants'], args.variant_sample,
@@ -231,7 +276,9 @@ def main():
                    "peak_rss_bytes": memory.rss})
     args.out.parent.mkdir(parents=True, exist_ok=True)
     json_write(args.out, report)
-    if args.variant_sample is None:
+    if args.cache_benchmark is not None:
+        print(f"Benchmarked fixed neighbors across {report['sample_size']} sampled training transactions")
+    elif args.variant_sample is None:
         print(f"Audited {len(report['relations'])} relations across {report['train_targets']} training transactions")
     else:
         print(f"Audited {len(report['graphs'])} graph variants across {report['sample_size']} sampled training transactions")

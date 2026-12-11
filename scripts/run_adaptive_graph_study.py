@@ -214,9 +214,14 @@ def jobs(base, phase, output):
         pairs = [('G0', role) for role in graph_roles + tree_roles]
         pairs += [(lock['graph_winner'], role) for role in graph_roles]
         pairs += [(lock['tree_winner'], role) for role in tree_roles]
-        return [graph_job(base, phase, kind, role, budget, repeat, models, priority='P1')
-                for budget in plan.get('confirm_budgets', [65536, 'full'])
-                for repeat in plan['seeds'] for kind, role in pairs]
+        experiments = [graph_job(base, phase, kind, role, budget, repeat, models, priority='P1')
+                       for budget in plan.get('confirm_budgets', [65536, 'full'])
+                       for repeat in plan['seeds'] for kind, role in pairs]
+        for spec in experiments:
+            edges = spec['configuration']['model'].get('model', {}).get('adaptive_edges')
+            if edges is not None:
+                edges['cache_training_candidates'] = True
+        return experiments
     if phase == 'hybrids':
         chosen = screen_lock(base, output)['winner']
         experiments = []

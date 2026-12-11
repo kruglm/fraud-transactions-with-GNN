@@ -1,6 +1,7 @@
 """Layered transaction neighborhoods with a strict cutoff at every destination."""
 
 import time
+from weakref import ref
 
 import numpy as np
 
@@ -92,11 +93,41 @@ def _hop(graph, times, source, cache, band_cache, fanout, method, seed, ignored,
                        np.concatenate(steps), sequence_width), relation_counts, incident_counts
 
 
-def _adaptive_hop(graph, source, options, seed, tensor):
+def _fixed_message_rows(graph, roots, method, fanout):
+    # Keep only deterministic neighbor indices. Evaluation still measures the
+    # full candidate path, including attribution and edge statistics.
+    stored = graph.__dict__.get('_fixed_message_rows')
+    if stored is None or stored[0]() is not graph:
+        stored = graph.__dict__['_fixed_message_rows'] = (ref(graph), {})
+    cache = stored[1]
+    key = method, fanout
+    if key not in cache:
+        width = min(fanout, graph.candidate_cap)
+        cache[key] = (np.full((graph.n, width), -1, dtype=np.int32), np.zeros(graph.n, dtype=bool))
+    indexed, ready = cache[key]
+    missing = np.unique(roots[~ready[roots]])
+    if len(missing):
+        candidates = graph.candidate_edges(missing, select=method, fanout=fanout)
+        slots = np.arange(len(candidates.child)) - candidates.indptr[candidates.parent]
+        indexed[missing[candidates.parent], slots] = candidates.child
+        ready[missing] = True
+    selected = indexed[roots]
+    parent, slot = np.nonzero(selected >= 0)
+    child = selected[parent, slot]
+    ages = (graph.times[roots[parent]] - graph.times[child]).astype(np.float32)
+    return parent, child, ages
+
+
+def _adaptive_hop(graph, source, options, seed, tensor, use_cache=False):
     method = options.get("method", "soft")
     learned = method == "soft"
+    fanout = options.get("fanout", 10)
+    if use_cache and method in ('recent', 'matches', 'specificity', 'similarity') and not options.get('fixed_weights'):
+        parent, child, ages = _fixed_message_rows(graph, source, method, fanout)
+        following, child_indices = np.unique(child, return_inverse=True)
+        return following, AdaptiveHop(tensor(parent), tensor(child_indices), tensor(ages), None, None), None
     candidates = graph.candidate_edges(source, seed=seed, select=None if learned else method,
-                                       fanout=None if learned else options.get("fanout", 10))
+                                       fanout=None if learned else fanout)
     following, child_indices = np.unique(candidates.child, return_inverse=True)
     ages = candidates.age_seconds.astype(np.float32, copy=False)
     fixed_logits = None
@@ -141,9 +172,10 @@ def neighborhood_batch(dataset, graph, model, rows, seed, features, tensor, stat
     incident = np.zeros_like(first_counts)
     deeper_edges = encoded_edges = message_edges = 0
     if adaptive is not None:
+        use_cache = stats is None and adaptive.get('cache_training_candidates', False)
         for layer in range(depth):
             current = nodes[-1]
-            following, hop, candidates = _adaptive_hop(graph, current, adaptive, seed+104729*layer, tensor)
+            following, hop, candidates = _adaptive_hop(graph, current, adaptive, seed+104729*layer, tensor, use_cache)
             nodes.append(following)
             hops.append(hop)
             if stats is not None:

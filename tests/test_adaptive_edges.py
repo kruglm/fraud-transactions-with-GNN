@@ -15,6 +15,7 @@ from fraudgnn.config import merge
 from fraudgnn.data import Prepared
 from fraudgnn.graph import TransactionGraph
 from fraudgnn.models import build_neural
+from fraudgnn.neighborhood import _fixed_message_rows
 from fraudgnn.training import _infer_torch
 
 
@@ -96,6 +97,12 @@ class AdaptiveEdgeTests(unittest.TestCase):
                 edges = index.candidate_edges(neighbors)
                 self.assertTrue(np.all(data.times[edges.child] < data.times[neighbors[edges.parent]]))
                 neighbors = np.unique(edges.child)
+        for rows in (np.array([7, 0, 3]), np.array([4, 7, 7, 9])):
+            for selector in ('recent', 'matches', 'specificity', 'similarity'):
+                reference = original.candidate_edges(rows, select=selector, fanout=3)
+                parts = _fixed_message_rows(original, rows, selector, fanout=3)
+                for actual, expected in zip(parts, (reference.parent, reference.child, reference.age_seconds)):
+                    np.testing.assert_array_equal(actual, expected)
         torch.manual_seed(7)
         model = build_neural(data, original, config["model"])
         for k in (None, 1):

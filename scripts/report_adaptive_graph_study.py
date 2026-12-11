@@ -430,6 +430,7 @@ def main():
     paired = paired_results(pair_paths)
     write_csv(args.out / 'paired_effects.csv', paired)
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
+                'audit/cache_benchmark.json',
                 *(str(path.relative_to(args.runs)) for path in pair_paths))
     for name in exported:
         if (source := args.runs / name).is_file():
