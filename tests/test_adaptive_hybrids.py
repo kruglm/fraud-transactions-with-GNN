@@ -29,7 +29,8 @@ def small_trial(path, phase):
     models = baseline_models(base)
     for name in ("catboost_raw", "catboost_history"):
         models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
-    models["lightgbm_history"] = merge(models["lightgbm_history"], {"params": {"n_estimators": 8}})
+    for name in ("lightgbm_raw", "lightgbm_history"):
+        models[name] = merge(models[name], {"params": {"n_estimators": 8}})
     spec = job(phase, "catboost_union", models["catboost_raw"], 96, 42)
     spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
                                  embedding_controls=False)
@@ -110,7 +111,7 @@ class AdaptiveHybridTests(unittest.TestCase):
             path = Path(work)
             report = small_trial(path, "hybrids")
             self.assertEqual(report["cohorts"]["train"]["n_unique"], 96)
-            for name in ("catboost_rare_history", "lightgbm_rare_history"):
+            for name in ("catboost_rare_history", "lightgbm_rare_history", "lightgbm_union"):
                 control = report["inference_replays"][name]
                 self.assertEqual(control["model"]["training_cohort"], "union")
                 self.assertEqual(control["model"]["test"]["n"], report["cohorts"]["test"]["n_unique"])

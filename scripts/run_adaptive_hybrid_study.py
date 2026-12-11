@@ -92,17 +92,20 @@ def fit_sequential(study, trial, models, development):
                 'learned': (adaptive, graph_models(models, 'soft')['neighbor']['model'])}
     settings = {'gate_variant': 'rare', 'ensemble_graph': 'learned', 'cascade': True, 'moderate_for': ['rare']}
     if trial['embedding_controls']:
-        settings.update(embedding_variants={'rare': ['catboost', 'lightgbm'], 'mlp': ['catboost'], 'entity': ['catboost']},
+        settings.update(embedding_variants={'rare': ['catboost', 'lightgbm'], 'old': ['catboost', 'lightgbm'],
+                                            'mlp': ['catboost'], 'entity': ['catboost']},
                         embedding_features={'rare': ['raw', 'embedding_only', 'raw_logit', 'raw_history'],
-                                            'mlp': ['raw'], 'entity': ['raw']})
+                                            'old': ['raw'], 'mlp': ['raw'], 'entity': ['raw']})
     run_adaptive_hybrids(study, variants, history, development_rows=development,
                          gate_features=(history[:, :7], list(structure['feature_names'][:7])), settings=settings)
     # Strong controls see the exact same label union and the graph-derived historical aggregates.
     study.config['experiment']['models'].update({
         'catboost_rare_history': graph_models(models, 'specificity')['cat'],
         'lightgbm_rare_history': graph_models(models, 'specificity')['lgb'],
+        'lightgbm_union': models['lightgbm_raw'],
     })
-    run_models(study, ['catboost_rare_history', 'lightgbm_rare_history'], views, None)
+    run_models(study, ['catboost_rare_history', 'lightgbm_rare_history', 'lightgbm_union'],
+               views | {'raw': (None, 0.)}, None)
     return structure
 
 

@@ -38,7 +38,12 @@ def evaluation_fields(record):
             row[f'recall_at_{level}_precision'] = values.get('recall')
             row[f'observed_precision_at_{level}'] = values.get('precision')
     inference = record.get('inference', {})
-    row.update(inference_s=inference.get('pipeline_wall_s'), score_rows_per_s=inference.get('wall_throughput_per_s'),
+    wall_s = inference.get('pipeline_wall_s')
+    component_s = inference.get('standalone_estimate_s')
+    score_s = component_s if component_s is not None else wall_s
+    throughput = record['n']/score_s if score_s and 'n' in record else None
+    row.update(inference_s=score_s, score_rows_per_s=throughput, scoring_wall_s=wall_s,
+               standalone_scoring_estimate_s=component_s,
                sampling_s=inference.get('sampling_s', inference.get('graph_sampling_s')),
                graph_fraction=inference.get('graph_fraction'), graph_rows=inference.get('graph_rows'))
     for key in ('candidate_edges', 'encoded_candidate_edges', 'message_edges', 'feature_upload_s'):

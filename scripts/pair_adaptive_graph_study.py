@@ -94,7 +94,13 @@ def pair_models(phase, names):
         correction = [(name, ref) for name in sorted(names) if name.startswith('cat_correction_')
                       for ref in ('catboost_A', 'catboost_rare_history', 'cat_correction_mlp', 'cat_correction_history')
                       if ref in names and name != ref]
-        return main + correction
+        components = [(name, 'cat_ensemble_gnn') for name in ('cat_blend_probability', 'cat_blend_logit', 'cat_stack_logistic')
+                      if 'cat_ensemble_gnn' in names and name in names]
+        embeddings = [(name, ref) for name in sorted(names) if name.startswith('adaptembed_rare_')
+                      for ref in (f'adaptembed_old_raw_{name.rsplit("_", 1)[1]}',
+                                  f'adaptembed_mlp_raw_{name.rsplit("_", 1)[1]}', 'lightgbm_union')
+                      if ref in names and (ref != 'lightgbm_union' or name.endswith('_lightgbm'))]
+        return main + correction + components + embeddings
     if phase == 'crossfit':
         return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_crossfit_')
                 for ref in ('catboost_union', 'cat_correction_crossfit_mlp') if ref in names and name != ref]
