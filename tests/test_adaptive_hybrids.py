@@ -113,6 +113,7 @@ class AdaptiveHybridTests(unittest.TestCase):
             self.assertEqual(audit["development_targets"], len(development))
             self.assertFalse(audit["development_reuses_checkpoint"])
             self.assertLess(audit["checkpoint_time_bounds"][1], audit["development_time_bounds"][0])
+            self.assertLess(audit['catboost_A_diagnostic']['latest_timestamp'], dataset.times[study.b_rows[0]])
             self.assertEqual(audit["variants"]["cat_correction_old_w05"]["weight_power"], .5)
             self.assertFalse(list(path.glob("*_test_predictions.csv.gz")))
             rows = study.val[-12:]

@@ -610,7 +610,10 @@ class AdaptiveHybrids:
     def run(self):
         study = self.study
         before = set(study.predictors)
-        cat_a, a_cost = self._fit_cat("catboost_A", study.upstream, study.a_rows, self.checkpoint, cohort="A")
+        diagnostic = study.a_rows[-min(4096, len(study.a_rows)):]
+        self.audit['catboost_A_diagnostic'] = {'cohort': 'A', 'targets': len(diagnostic),
+                                              'latest_timestamp': int(self.dataset.times[diagnostic[-1]])}
+        cat_a, a_cost = self._fit_cat("catboost_A", study.upstream, study.a_rows, diagnostic, cohort="A")
         cat_union, union_cost = self._fit_cat("catboost_union", self.dataset, study.union_rows, self.checkpoint, cohort="union")
         offsets, snapshot_s = self._prepare_offsets(cat_a)
         self._fit_residual("mlp", study.graph, {"name": "mlp"}, cat_a, a_cost, offsets, snapshot_s, 0.)
