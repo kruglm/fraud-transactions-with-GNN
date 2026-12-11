@@ -1,363 +1,664 @@
-@misc{bgnn,
+% The source analysis and verification notes are in ../linkreview.md.
+
+@inproceedings{lightgbm,
+  author = {Guolin Ke and Qi Meng and Thomas Finley and Taifeng Wang and Wei Chen and Weidong Ma and Qiwei Ye and Tie-Yan Liu},
+  title = {{LightGBM: A Highly Efficient Gradient Boosting Decision Tree}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2017},
+  volume = {30},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}
+}
+
+@inproceedings{catboost,
+  author = {Liudmila Prokhorenkova and Gleb Gusev and Aleksandr Vorobev and Anna Veronika Dorogush and Andrey Gulin},
+  title = {{CatBoost: unbiased boosting with categorical features}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2018},
+  volume = {31},
+  url = {https://papers.neurips.cc/paper_files/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html}
+}
+
+@inproceedings{rtdl,
+  author = {Yury Gorishniy and Ivan Rubachev and Valentin Khrulkov and Artem Babenko},
+  title = {{Revisiting Deep Learning Models for Tabular Data}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2021},
+  volume = {34},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2021/hash/9d86d83f925f2149e9edb0ac3b49229c-Abstract.html}
+}
+
+@inproceedings{grinsztajn,
+  author = {Léo Grinsztajn and Edouard Oyallon and Gaël Varoquaux},
+  title = {{Why do tree-based models still outperform deep learning on typical tabular data?}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2022},
+  volume = {35},
+  url = {https://arxiv.org/abs/2207.08815}
+}
+
+@inproceedings{numembed,
+  author = {Yury Gorishniy and Ivan Rubachev and Artem Babenko},
+  title = {{On Embeddings for Numerical Features in Tabular Deep Learning}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2022},
+  volume = {35},
+  url = {https://papers.nips.cc/paper_files/paper/2022/hash/9e9f0ffc3d836836ca96cbf8fe14b105-Abstract-Conference.html}
+}
+
+@inproceedings{mcelfresh2023,
+  author = {Duncan McElfresh and Sujay Khandagale and Jonathan Valverde and Vishak Prasad C and Benjamin Feuer and Chinmay Hegde and Ganesh Ramakrishnan and Micah Goldblum and Colin White},
+  title = {{When Do Neural Nets Outperform Boosted Trees on Tabular Data?}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2023},
+  volume = {36},
+  url = {https://papers.nips.cc/paper_files/paper/2023/hash/f06d5ebd4ff40b40dd97e30cee632123-Abstract-Datasets_and_Benchmarks.html}
+}
+
+@inproceedings{tabr,
+  author = {Yury Gorishniy and Ivan Rubachev and Nikolay Kartashev and Daniil Shlenskii and Akim Kotelnikov and Artem Babenko},
+  title = {{TabR: Tabular Deep Learning Meets Nearest Neighbors}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2024},
+  url = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html}
+}
+
+@article{tabpfn2025,
+  author = {Noah Hollmann and Samuel M{"u}ller and Lennart Purucker and Arjun Krishnakumar and Max K{"o}rfer and Shi Bin Hoo and Frank Hutter},
+  title = {{Accurate predictions on small data with a tabular foundation model}},
+  journal = {Nature},
+  year = {2025},
+  volume = {637},
+  number = {8045},
+  pages = {319--326},
+  doi = {10.1038/s41586-024-08328-6},
+  url = {https://www.nature.com/articles/s41586-024-08328-6}
+}
+
+@inproceedings{deepgbm,
+  author = {Guolin Ke and Zhenhui Xu and Jia Zhang and Jiang Bian and Tie-Yan Liu},
+  title = {{DeepGBM: A Deep Learning Framework Distilled by GBDT for Online Prediction Tasks}},
+  booktitle = {Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining},
+  year = {2019},
+  pages = {384--394},
+  doi = {10.1145/3292500.3330858},
+  url = {https://www.microsoft.com/en-us/research/wp-content/uploads/2019/08/deepgbm_kdd2019__CR_.pdf}
+}
+
+@inproceedings{bgnn,
   author = {Sergei Ivanov and Liudmila Prokhorenkova},
   title = {{Boost then Convolve: Gradient Boosting Meets Graph Neural Networks}},
+  booktitle = {International Conference on Learning Representations},
   year = {2021},
   url = {https://arxiv.org/abs/2101.08543}
 }
 
-@misc{ebbs,
+@inproceedings{tabgnn,
+  author = {Xiawei Guo and Yuhan Quan and Huan Zhao and Quanming Yao and Yong Li and Weiwei Tu},
+  title = {{TabGNN: Multiplex Graph Neural Network for Tabular Data Prediction}},
+  booktitle = {Proceedings of the Deep Learning Practice Workshop at KDD},
+  year = {2021},
+  url = {https://dlp-kdd.github.io/assets/pdf/DLP-KDD_2021_paper_16.pdf}
+}
+
+@inproceedings{ebbs,
   author = {Jiuhai Chen and Jonas Mueller and Vassilis N. Ioannidis and Soji Adeshina and Yangkun Wang and Tom Goldstein and David Wipf},
   title = {{Does your graph need a confidence boost? Convergent boosted smoothing on graphs with tabular node features}},
+  booktitle = {International Conference on Learning Representations},
   year = {2022},
   url = {https://arxiv.org/abs/2110.13413}
+}
+
+@inproceedings{bright,
+  author = {Mingxuan Lu and Zhichao Han and Susie Xi Rao and Zitao Zhang and Yang Zhao and Yinan Shan and Ramesh Raghunathan and Ce Zhang and Jiawei Jiang},
+  title = {{BRIGHT: Graph Neural Networks in Real-Time Fraud Detection}},
+  booktitle = {Proceedings of the ACM International Conference on Information and Knowledge Management},
+  year = {2022},
+  pages = {3342--3351},
+  doi = {10.1145/3511808.3557136},
+  url = {https://arxiv.org/html/2205.13084}
+}
+
+@inproceedings{gadbench,
+  author = {Jianheng Tang and Fengrui Hua and Ziqi Gao and Peilin Zhao and Jia Li},
+  title = {{GADBench: Revisiting and Benchmarking Supervised Graph Anomaly Detection}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2023},
+  volume = {36},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/5eaafd67434a4cfb1cf829722c65f184-Abstract-Datasets_and_Benchmarks.html}
 }
 
 @article{sarwosri2026,
   author = {Sarwosri and Bintang Nuralamsyah and Nathaniel Ryo Kurniadi and Abdur Rachman Wahed and Siti Rochimah},
   title = {{E-Commerce Transaction Fraud Detection Using GNN-Based Feature Embedding and Machine Learning Methods}},
-  year = {2026},
-  url = {https://doi.org/10.1109/ACCESS.2026.3699163},
   journal = {IEEE Access},
+  year = {2026},
   volume = {14},
   pages = {84755--84771},
-  doi = {10.1109/ACCESS.2026.3699163}
+  doi = {10.1109/ACCESS.2026.3699163},
+  url = {https://doi.org/10.1109/ACCESS.2026.3699163}
 }
 
-@misc{tabgnn,
-  author = {Xiawei Guo and Yuhan Quan and Huan Zhao and Quanming Yao and Yong Li and Weiwei Tu},
-  title = {{TabGNN: Multiplex Graph Neural Network for Tabular Data Prediction}},
-  year = {2021},
-  url = {https://arxiv.org/abs/2108.09127}
-}
-
-@misc{grape,
-  author = {Jiaxuan You and Xiaobai Ma and Daisy Yi Ding and Mykel J. Kochenderfer and Jure Leskovec},
-  title = {{Handling Missing Data with Graph Representation Learning}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2010.16418}
-}
-
-@misc{deepgbm,
-  author = {Guolin Ke and Zhenhui Xu and Jia Zhang and Jiang Bian and Tie-Yan Liu},
-  title = {{DeepGBM: A Deep Learning Framework Distilled by GBDT for Online Prediction Tasks}},
-  year = {2019},
-  url = {https://doi.org/10.1145/3292500.3330858},
-  doi = {10.1145/3292500.3330858}
-}
-
-@misc{friedman,
-  author = {Jerome H. Friedman},
-  title = {{Greedy Function Approximation: A Gradient Boosting Machine}},
-  year = {2001},
-  url = {https://doi.org/10.1214/aos/1013203451},
-  doi = {10.1214/aos/1013203451}
-}
-
-@misc{xgboost,
-  author = {Tianqi Chen and Carlos Guestrin},
-  title = {{XGBoost: A Scalable Tree Boosting System}},
-  year = {2016},
-  url = {https://arxiv.org/abs/1603.02754}
-}
-
-@misc{lightgbm,
-  author = {Guolin Ke and others},
-  title = {{LightGBM: A Highly Efficient Gradient Boosting Decision Tree}},
-  year = {2017},
-  url = {https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree}
-}
-
-@misc{catboost,
-  author = {Liudmila Prokhorenkova and Gleb Gusev and Aleksandr Vorobev and Anna Veronika Dorogush and Andrey Gulin},
-  title = {{CatBoost: unbiased boosting with categorical features}},
-  year = {2018},
-  url = {https://arxiv.org/abs/1706.09516}
-}
-
-@misc{grinsztajn,
-  author = {Léo Grinsztajn and Edouard Oyallon and Gaël Varoquaux},
-  title = {{Why do tree-based models still outperform deep learning on typical tabular data?}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2207.08815}
-}
-
-@misc{rtdl,
-  author = {Yury Gorishniy and Ivan Rubachev and Valentin Khrulkov and Artem Babenko},
-  title = {{Revisiting Deep Learning Models for Tabular Data}},
-  year = {2021},
-  url = {https://arxiv.org/abs/2106.11959}
-}
-
-@misc{numembed,
-  author = {Yury Gorishniy and Ivan Rubachev and Artem Babenko},
-  title = {{On Embeddings for Numerical Features in Tabular Deep Learning}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2203.05556}
-}
-
-@misc{tabr,
-  author = {Yury Gorishniy and Ivan Rubachev and Nikolay Kartashev and Daniil Shlenskii and Akim Kotelnikov and Artem Babenko},
-  title = {{TabR: Tabular Deep Learning Meets Nearest Neighbors}},
-  year = {2024},
-  url = {https://arxiv.org/abs/2307.14338}
-}
-
-@misc{autogluon,
-  author = {Nick Erickson and others},
-  title = {{AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2003.06505}
-}
-
-@misc{wolpert,
-  author = {David H. Wolpert},
-  title = {{Stacked Generalization}},
-  year = {1992},
-  url = {https://doi.org/10.1016/S0893-6080(05)80023-1},
-  doi = {10.1016/S0893-6080(05)80023-1}
-}
-
-@misc{superlearner,
-  author = {Mark J. van der Laan and Eric C. Polley and Alan E. Hubbard},
-  title = {{Super Learner}},
-  year = {2007},
-  url = {https://doi.org/10.2202/1544-6115.1309},
-  doi = {10.2202/1544-6115.1309}
-}
-
-@misc{calibration,
-  author = {Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
-  title = {{On Calibration of Modern Neural Networks}},
-  year = {2017},
-  url = {https://arxiv.org/abs/1706.04599}
-}
-
-@misc{defer,
-  author = {Hussein Mozannar and David Sontag},
-  title = {{Consistent Estimators for Learning to Defer to an Expert}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2006.01862}
-}
-
-@misc{selectivenet,
-  author = {Yonatan Geifman and Ran El-Yaniv},
-  title = {{SelectiveNet: A Deep Neural Network with an Integrated Reject Option}},
-  year = {2019},
-  url = {https://arxiv.org/abs/1901.09192}
-}
-
-@misc{branchynet,
-  author = {Surat Teerapittayanon and Bradley McDanel and H. T. Kung},
-  title = {{BranchyNet: Fast Inference via Early Exiting from Deep Neural Networks}},
-  year = {2016},
-  url = {https://arxiv.org/abs/1709.01686}
-}
-
-@misc{gcn,
-  author = {Thomas N. Kipf and Max Welling},
-  title = {{Semi-Supervised Classification with Graph Convolutional Networks}},
-  year = {2017},
-  url = {https://arxiv.org/abs/1609.02907}
-}
-
-@misc{sage,
+@inproceedings{sage,
   author = {William L. Hamilton and Rex Ying and Jure Leskovec},
   title = {{Inductive Representation Learning on Large Graphs}},
+  booktitle = {Advances in Neural Information Processing Systems},
   year = {2017},
-  url = {https://arxiv.org/abs/1706.02216}
+  volume = {30},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2017/hash/5dd9db5e033da9c6fb5ba83c7a7ebea9-Abstract.html}
 }
 
-@misc{gatv2,
-  author = {Shaked Brody and Uri Alon and Eran Yahav},
-  title = {{How Attentive are Graph Attention Networks?}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2105.14491}
+@inproceedings{rgcn,
+  author = {Michael Schlichtkrull and Thomas N. Kipf and Peter Bloem and Rianne van den Berg and Ivan Titov and Max Welling},
+  title = {{Modeling Relational Data with Graph Convolutional Networks}},
+  booktitle = {The Semantic Web: ESWC},
+  series = {Lecture Notes in Computer Science},
+  year = {2018},
+  volume = {10843},
+  pages = {593--607},
+  doi = {10.1007/978-3-319-93417-4_38},
+  url = {https://www.research.ed.ac.uk/en/publications/modeling-relational-data-with-graph-convolutional-networks/}
 }
 
-@misc{gin,
+@inproceedings{gin,
   author = {Keyulu Xu and Weihua Hu and Jure Leskovec and Stefanie Jegelka},
   title = {{How Powerful are Graph Neural Networks?}},
+  booktitle = {International Conference on Learning Representations},
   year = {2019},
   url = {https://arxiv.org/abs/1810.00826}
 }
 
-@misc{rgcn,
-  author = {Michael Schlichtkrull and Thomas N. Kipf and Peter Bloem and Rianne van den Berg and Ivan Titov and Max Welling},
-  title = {{Modeling Relational Data with Graph Convolutional Networks}},
-  year = {2018},
-  url = {https://arxiv.org/abs/1703.06103}
+@article{graphconv,
+  author = {Christopher Morris and Martin Ritzert and Matthias Fey and William L. Hamilton and Jan Eric Lenssen and Gaurav Rattan and Martin Grohe},
+  title = {{Weisfeiler and Leman Go Neural: Higher-order Graph Neural Networks}},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2019},
+  volume = {33},
+  number = {1},
+  pages = {4602--4609},
+  doi = {10.1609/aaai.v33i01.33014602},
+  url = {https://arxiv.org/abs/1810.02244}
 }
 
-@misc{hgt,
+@inproceedings{hgt,
   author = {Ziniu Hu and Yuxiao Dong and Kuansan Wang and Yizhou Sun},
   title = {{Heterogeneous Graph Transformer}},
+  booktitle = {Proceedings of The Web Conference},
   year = {2020},
+  doi = {10.1145/3366423.3380027},
   url = {https://arxiv.org/abs/2003.01332}
 }
 
-@misc{pna,
+@inproceedings{pna,
   author = {Gabriele Corso and Luca Cavalleri and Dominique Beaini and Pietro Liò and Petar Veličković},
   title = {{Principal Neighbourhood Aggregation for Graph Nets}},
+  booktitle = {Advances in Neural Information Processing Systems},
   year = {2020},
-  url = {https://arxiv.org/abs/2004.05718}
+  volume = {33},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2020/hash/99cad265a1768cc2dd013f0e740300ae-Abstract.html}
 }
 
-@misc{sgc,
+@inproceedings{gatv2,
+  author = {Shaked Brody and Uri Alon and Eran Yahav},
+  title = {{How Attentive are Graph Attention Networks?}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2022},
+  url = {https://arxiv.org/abs/2105.14491}
+}
+
+@inproceedings{graphgps,
+  author = {Ladislav Ramp{\'a}s{\v e}k and Mikhail Galkin and Vijay Prakash Dwivedi and Anh Tuan Luu and Guy Wolf and Dominique Beaini},
+  title = {{Recipe for a General, Powerful, Scalable Graph Transformer}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2022},
+  volume = {35},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/5d4834a159f1547b267a05a4e2b7cf5e-Abstract-Conference.html}
+}
+
+@inproceedings{ssma,
+  author = {Mitchell Keren Taraday and Almog David and Chaim Baskin},
+  title = {{Sequential Signal Mixing Aggregation for Message Passing Graph Neural Networks}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2024},
+  volume = {37},
+  doi = {10.52202/079017-2981},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/aaa0ac4253da75faf9b0dc0dda062612-Abstract-Conference.html}
+}
+
+@inproceedings{tgat,
+  author = {Da Xu and Chuanwei Ruan and Evren Korpeoglu and Sushant Kumar and Kannan Achan},
+  title = {{Inductive Representation Learning on Temporal Graphs}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2020},
+  url = {https://arxiv.org/abs/2002.07962}
+}
+
+@misc{tgn,
+  author = {Emanuele Rossi and Ben Chamberlain and Fabrizio Frasca and Davide Eynard and Federico Monti and Michael Bronstein},
+  title = {{Temporal Graph Networks for Deep Learning on Dynamic Graphs}},
+  howpublished = {arXiv preprint 2006.10637},
+  year = {2020},
+  url = {https://arxiv.org/abs/2006.10637}
+}
+
+@inproceedings{caw,
+  author = {Yanbang Wang and Yen-Yu Chang and Yunyu Liu and Jure Leskovec and Pan Li},
+  title = {{Inductive Representation Learning in Temporal Networks via Causal Anonymous Walks}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2021},
+  url = {https://arxiv.org/abs/2101.05974}
+}
+
+@inproceedings{edgebank,
+  author = {Farimah Poursafaei and Shenyang Huang and Kellin Pelrine and Reihaneh Rabbany},
+  title = {{Towards Better Evaluation for Dynamic Link Prediction}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2022},
+  volume = {35},
+  url = {https://arxiv.org/abs/2207.10128}
+}
+
+@article{tgl,
+  author = {Hongkuan Zhou and Da Zheng and Israt Nisa and Vasileios Ioannidis and Xiang Song and George Karypis},
+  title = {{TGL: A General Framework for Temporal GNN Training on Billion-Scale Graphs}},
+  journal = {Proceedings of the VLDB Endowment},
+  year = {2022},
+  volume = {15},
+  number = {8},
+  pages = {1572--1580},
+  doi = {10.14778/3529337.3529342},
+  url = {https://www.vldb.org/pvldb/vol15/p1572-zhou.pdf}
+}
+
+@inproceedings{graphmixer,
+  author = {Weilin Cong and Si Zhang and Jian Kang and Baichuan Yuan and Hao Wu and Xin Zhou and Hanghang Tong and Mehrdad Mahdavi},
+  title = {{Do We Really Need Complicated Model Architectures For Temporal Networks?}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2023},
+  url = {https://arxiv.org/abs/2302.11636}
+}
+
+@inproceedings{dygformer,
+  author = {Le Yu and Leilei Sun and Bowen Du and Weifeng Lv},
+  title = {{Towards Better Dynamic Graph Learning: New Architecture and Unified Library}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2023},
+  volume = {36},
+  doi = {10.52202/075280-2960},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/d611019afba70d547bd595e8a4158f55-Abstract.html}
+}
+
+@inproceedings{tgb,
+  author = {Shenyang Huang and Farimah Poursafaei and Jacob Danovitch and Matthias Fey and Weihua Hu and Emanuele Rossi and Jure Leskovec and Michael Bronstein and Guillaume Rabusseau and Reihaneh Rabbany},
+  title = {{Temporal Graph Benchmark for Machine Learning on Temporal Graphs}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2023},
+  volume = {36},
+  url = {https://arxiv.org/abs/2307.01026}
+}
+
+@inproceedings{tgb2,
+  author = {Julia Gastinger and Shenyang Huang and Mikhail Galkin and Erfan Loghmani and Ali Parviz and Farimah Poursafaei and Jacob Danovitch and Emanuele Rossi and Ioannis Koutis and Heiner Stuckenschmidt and Reihaneh Rabbany and Guillaume Rabusseau},
+  title = {{TGB 2.0: A Benchmark for Learning on Temporal Knowledge Graphs and Heterogeneous Graphs}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2024},
+  volume = {37},
+  doi = {10.52202/079017-4450},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/fda026cf2423a01fcbcf1e1e43ee9a50-Abstract-Datasets_and_Benchmarks_Track.html}
+}
+
+@inproceedings{tgbseq,
+  author = {Lu Yi and Jie Peng and Yanping Zheng and Fengran Mo and Zhewei Wei and Yuhang Ye and Yue Zixuan and Zengfeng Huang},
+  title = {{TGB-Seq Benchmark: Challenging Temporal GNNs with Complex Sequential Dynamics}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2025},
+  url = {https://arxiv.org/abs/2502.02975}
+}
+
+@inproceedings{care,
+  author = {Yingtong Dou and Zhiwei Liu and Li Sun and Yutong Deng and Hao Peng and Philip S. Yu},
+  title = {{Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters}},
+  booktitle = {Proceedings of the ACM International Conference on Information and Knowledge Management},
+  year = {2020},
+  url = {https://arxiv.org/abs/2008.08692}
+}
+
+@inproceedings{pcgnn,
+  author = {Yang Liu and Xiang Ao and Zidi Qin and Jianfeng Chi and Jinghua Feng and Hao Yang and Qing He},
+  title = {{Pick and Choose: A GNN-based Imbalanced Learning Approach for Fraud Detection}},
+  booktitle = {Proceedings of The Web Conference},
+  year = {2021},
+  doi = {10.1145/3442381.3449989},
+  url = {https://ponderly.github.io/pub/PCGNN_WWW2021.pdf}
+}
+
+@inproceedings{bwgnn,
+  author = {Jianheng Tang and Jiajin Li and Ziqi Gao and Jia Li},
+  title = {{Rethinking Graph Neural Networks for Anomaly Detection}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  year = {2022},
+  volume = {162},
+  pages = {21076--21089},
+  url = {https://proceedings.mlr.press/v162/tang22b.html}
+}
+
+@inproceedings{dgraph,
+  author = {Xuanwen Huang and Yang Yang and Yang Wang and Chunping Wang and Zhisheng Zhang and Jiarong Xu and Lei Chen and Michalis Vazirgiannis},
+  title = {{DGraph: A Large-Scale Financial Dataset for Graph Anomaly Detection}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2022},
+  volume = {35},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/8f1918f71972789db39ec0d85bb31110-Abstract-Datasets_and_Benchmarks.html}
+}
+
+@misc{fdb,
+  author = {Prince Grover and Julia Xu and Justin Tittelfitz and Anqi Cheng and Zheng Li and Jakub Zablocki and Jianbo Liu and Hao Zhou},
+  title = {{Fraud Dataset Benchmark and Applications}},
+  howpublished = {arXiv preprint 2208.14417},
+  year = {2022},
+  url = {https://arxiv.org/abs/2208.14417}
+}
+
+@article{gtan,
+  author = {Sheng Xiang and Mingzhi Zhu and Dawei Cheng and Enxia Li and Ruihui Zhao and Yi Ouyang and Ling Chen and Yefeng Zheng},
+  title = {{Semi-supervised Credit Card Fraud Detection via Attribute-Driven Graph Representation}},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2023},
+  volume = {37},
+  number = {12},
+  pages = {14557--14565},
+  doi = {10.1609/aaai.v37i12.26702},
+  url = {https://arxiv.org/abs/2412.18287}
+}
+
+@article{dgagnn,
+  author = {Mingjiang Duan and Tongya Zheng and Yang Gao and Gang Wang and Zunlei Feng and Xinyu Wang},
+  title = {{DGA-GNN: Dynamic Grouping Aggregation GNN for Fraud Detection}},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2024},
+  volume = {38},
+  number = {10},
+  pages = {11820--11828},
+  doi = {10.1609/aaai.v38i10.29067},
+  url = {https://ojs.aaai.org/index.php/AAAI/article/download/29067/30021}
+}
+
+@misc{catgnn,
+  author = {Yifan Duan and Guibin Zhang and Shilong Wang and Xiaojiang Peng and Wang Ziqi and Junyuan Mao and Hao Wu and Xinke Jiang and Kun Wang},
+  title = {{CaT-GNN: Enhancing Credit Card Fraud Detection via Causal Temporal Graph Neural Networks}},
+  howpublished = {arXiv preprint 2402.14708},
+  year = {2024},
+  url = {https://arxiv.org/abs/2402.14708}
+}
+
+@article{rgtan,
+  author = {Sheng Xiang and Guibin Zhang and Dawei Cheng and Ying Zhang},
+  title = {{Enhancing Attribute-Driven Fraud Detection With Risk-Aware Graph Representation}},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  year = {2025},
+  volume = {37},
+  number = {5},
+  pages = {2501--2512},
+  doi = {10.1109/TKDE.2025.3543887},
+  url = {https://www.cs-shengxiang.cn/publication/enhancing-attribute-driven-credit-card-fraud-detection-with-risk-aware-graph-representation/enhancing-attribute-driven-credit-card-fraud-detection-with-risk-aware-graph-representation.pdf}
+}
+
+@misc{sha2025,
+  author = {Qiuwu Sha and Tengda Tang and Xinyu Du and Jie Liu and Yixian Wang and Yuan Sheng},
+  title = {{Detecting Credit Card Fraud via Heterogeneous Graph Neural Networks with Graph Attention}},
+  howpublished = {arXiv preprint 2504.08183},
+  year = {2025},
+  url = {https://arxiv.org/abs/2504.08183}
+}
+
+@article{transfraud,
+  author = {Minyi Zheng},
+  title = {{Causal-guided dual-timescale graph neural networks for explainable fraud detection in mobile payment systems}},
+  journal = {Journal of King Saud University Computer and Information Sciences},
+  year = {2026},
+  volume = {38},
+  pages = {634},
+  doi = {10.1007/s44443-026-00950-w},
+  url = {https://link.springer.com/article/10.1007/s44443-026-00950-w}
+}
+
+@misc{rghgnn,
+  author = {Mythreyee Hari and Subin Sahayam and Vegesna S M Srinivasavarma},
+  title = {{RGH-GNN: Risk-Gated Heterogeneous Graph Neural Network for Financial Fraud Detection}},
+  howpublished = {arXiv preprint 2610.27107},
+  year = {2026},
+  url = {https://arxiv.org/html/2610.27107v1}
+}
+
+@article{blockbootstrap,
+  author = {Hans R. Künsch},
+  title = {{The Jackknife and the Bootstrap for General Stationary Observations}},
+  journal = {The Annals of Statistics},
+  year = {1989},
+  volume = {17},
+  number = {3},
+  pages = {1217--1241},
+  doi = {10.1214/aos/1176347265},
+  url = {https://doi.org/10.1214/aos/1176347265}
+}
+
+@inproceedings{prroc,
+  author = {Jesse Davis and Mark Goadrich},
+  title = {{The Relationship Between Precision-Recall and ROC Curves}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  year = {2006},
+  pages = {233--240},
+  doi = {10.1145/1143844.1143874},
+  url = {https://ftp.cs.wisc.edu/machine-learning/shavlik-group/davis.icml06.pdf}
+}
+
+@article{saito,
+  author = {Takaya Saito and Marc Rehmsmeier},
+  title = {{The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}},
+  journal = {PLOS ONE},
+  year = {2015},
+  volume = {10},
+  number = {3},
+  pages = {e0118432},
+  doi = {10.1371/journal.pone.0118432},
+  url = {https://doi.org/10.1371/journal.pone.0118432}
+}
+
+@inproceedings{calibration,
+  author = {Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
+  title = {{On Calibration of Modern Neural Networks}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  year = {2017},
+  volume = {70},
+  pages = {1321--1330},
+  url = {https://proceedings.mlr.press/v70/guo17a.html}
+}
+
+@article{dalpozzolo2018,
+  author = {Andrea Dal Pozzolo and Giacomo Boracchi and Olivier Caelen and Cesare Alippi and Gianluca Bontempi},
+  title = {{Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy}},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  year = {2018},
+  volume = {29},
+  number = {8},
+  pages = {3784--3797},
+  doi = {10.1109/TNNLS.2017.2736643},
+  url = {https://dalpozz.github.io/static/pdf/TNNLS_2017.pdf}
+}
+
+@article{carcillo2021,
+  author = {Fabrizio Carcillo and Yann-Aël Le Borgne and Olivier Caelen and Yacine Kessaci and Frédéric Oblé and Gianluca Bontempi},
+  title = {{Combining unsupervised and supervised learning in credit card fraud detection}},
+  journal = {Information Sciences},
+  year = {2021},
+  volume = {557},
+  pages = {317--331},
+  doi = {10.1016/j.ins.2019.05.042},
+  url = {https://difusion.ulb.ac.be/vufind/Record/ULB-DIPOT%3Aoai%3Adipot.ulb.ac.be%3A2013/289125/Details}
+}
+
+@article{kapoorleakage,
+  author = {Sayash Kapoor and Arvind Narayanan},
+  title = {{Leakage and the reproducibility crisis in machine-learning-based science}},
+  journal = {Patterns},
+  year = {2023},
+  volume = {4},
+  number = {9},
+  pages = {100804},
+  doi = {10.1016/j.patter.2023.100804},
+  url = {https://arxiv.org/abs/2207.07048}
+}
+
+% Dataset and additional references retained for the archived manuscript variants.
+
+@misc{autogluon,
+  author = {Nick Erickson and others},
+  title = {{AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data}},
+  howpublished = {arXiv preprint 2003.06505},
+  year = {2020},
+  url = {https://arxiv.org/abs/2003.06505}
+}
+
+@inproceedings{branchynet,
+  author = {Surat Teerapittayanon and Bradley McDanel and H. T. Kung},
+  title = {{BranchyNet: Fast Inference via Early Exiting from Deep Neural Networks}},
+  booktitle = {International Conference on Pattern Recognition},
+  year = {2016},
+  url = {https://arxiv.org/abs/1709.01686}
+}
+
+@inproceedings{clustergcn,
+  author = {Wei-Lin Chiang and Xuanqing Liu and Si Si and Yang Li and Samy Bengio and Cho-Jui Hsieh},
+  title = {{Cluster-GCN: An Efficient Algorithm for Training Deep and Large Graph Convolutional Networks}},
+  booktitle = {Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining},
+  year = {2019},
+  url = {https://arxiv.org/abs/1905.07953}
+}
+
+@inproceedings{defer,
+  author = {Hussein Mozannar and David Sontag},
+  title = {{Consistent Estimators for Learning to Defer to an Expert}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  year = {2020},
+  volume = {119},
+  pages = {7076--7087},
+  url = {https://arxiv.org/abs/2006.01862}
+}
+
+@article{friedman,
+  author = {Jerome H. Friedman},
+  title = {{Greedy Function Approximation: A Gradient Boosting Machine}},
+  journal = {The Annals of Statistics},
+  year = {2001},
+  volume = {29},
+  number = {5},
+  pages = {1189--1232},
+  doi = {10.1214/aos/1013203451},
+  url = {https://doi.org/10.1214/aos/1013203451}
+}
+
+@inproceedings{gcn,
+  author = {Thomas N. Kipf and Max Welling},
+  title = {{Semi-Supervised Classification with Graph Convolutional Networks}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2017},
+  url = {https://arxiv.org/abs/1609.02907}
+}
+
+@inproceedings{grape,
+  author = {Jiaxuan You and Xiaobai Ma and Daisy Yi Ding and Mykel J. Kochenderfer and Jure Leskovec},
+  title = {{Handling Missing Data with Graph Representation Learning}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2020},
+  volume = {33},
+  url = {https://arxiv.org/abs/2010.16418}
+}
+
+@inproceedings{graphconsis,
+  author = {Zhiwei Liu and Yingtong Dou and Philip S. Yu and Yutong Deng and Hao Peng},
+  title = {{Alleviating the Inconsistency Problem of Applying Graph Neural Network to Fraud Detection}},
+  booktitle = {Proceedings of the International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  year = {2020},
+  url = {https://arxiv.org/abs/2005.00625}
+}
+
+@inproceedings{graphsaint,
+  author = {Hanqing Zeng and Hongkuan Zhou and Ajitesh Srivastava and Rajgopal Kannan and Viktor Prasanna},
+  title = {{GraphSAINT: Graph Sampling Based Inductive Learning Method}},
+  booktitle = {International Conference on Learning Representations},
+  year = {2020},
+  url = {https://arxiv.org/abs/1907.04931}
+}
+
+@misc{ieeecis,
+  author = {{IEEE Computational Intelligence Society and Vesta Corporation}},
+  title = {{IEEE-CIS Fraud Detection}},
+  howpublished = {Kaggle competition dataset},
+  year = {2019},
+  url = {https://www.kaggle.com/competitions/ieee-fraud-detection}
+}
+
+@inproceedings{selectivenet,
+  author = {Yonatan Geifman and Ran El-Yaniv},
+  title = {{SelectiveNet: A Deep Neural Network with an Integrated Reject Option}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  year = {2019},
+  volume = {97},
+  pages = {2151--2159},
+  url = {https://arxiv.org/abs/1901.09192}
+}
+
+@inproceedings{sgc,
   author = {Felix Wu and Amauri Souza and Tianyi Zhang and Christopher Fifty and Tao Yu and Kilian Q. Weinberger},
   title = {{Simplifying Graph Convolutional Networks}},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
   year = {2019},
+  volume = {97},
   url = {https://arxiv.org/abs/1902.07153}
 }
 
 @misc{sign,
   author = {Fabrizio Frasca and Emanuele Rossi and Davide Eynard and Ben Chamberlain and Michael Bronstein and Federico Monti},
   title = {{SIGN: Scalable Inception Graph Neural Networks}},
+  howpublished = {arXiv preprint 2004.11198},
   year = {2020},
   url = {https://arxiv.org/abs/2004.11198}
 }
 
-@misc{graphsaint,
-  author = {Hanqing Zeng and Hongkuan Zhou and Ajitesh Srivastava and Rajgopal Kannan and Viktor Prasanna},
-  title = {{GraphSAINT: Graph Sampling Based Inductive Learning Method}},
-  year = {2020},
-  url = {https://arxiv.org/abs/1907.04931}
+@article{superlearner,
+  author = {Mark J. van der Laan and Eric C. Polley and Alan E. Hubbard},
+  title = {{Super Learner}},
+  journal = {Statistical Applications in Genetics and Molecular Biology},
+  year = {2007},
+  volume = {6},
+  number = {1},
+  pages = {Article 25},
+  doi = {10.2202/1544-6115.1309},
+  url = {https://doi.org/10.2202/1544-6115.1309}
 }
 
-@misc{clustergcn,
-  author = {Wei-Lin Chiang and Xuanqing Liu and Si Si and Yang Li and Samy Bengio and Cho-Jui Hsieh},
-  title = {{Cluster-GCN: An Efficient Algorithm for Training Deep and Large Graph Convolutional Networks}},
-  year = {2019},
-  url = {https://arxiv.org/abs/1905.07953}
+@article{wolpert,
+  author = {David H. Wolpert},
+  title = {{Stacked Generalization}},
+  journal = {Neural Networks},
+  year = {1992},
+  volume = {5},
+  number = {2},
+  pages = {241--259},
+  doi = {10.1016/S0893-6080(05)80023-1},
+  url = {https://doi.org/10.1016/S0893-6080(05)80023-1}
 }
 
-@misc{tgn,
-  author = {Emanuele Rossi and Ben Chamberlain and Fabrizio Frasca and Davide Eynard and Federico Monti and Michael Bronstein},
-  title = {{Temporal Graph Networks for Deep Learning on Dynamic Graphs}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2006.10637}
-}
-
-@misc{tgat,
-  author = {Da Xu and Chuanwei Ruan and Evren Korpeoglu and Sushant Kumar and Kannan Achan},
-  title = {{Inductive Representation Learning on Temporal Graphs}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2002.07962}
-}
-
-@misc{tgb,
-  author = {Shenyang Huang and Farimah Poursafaei and Jacob Danovitch and others},
-  title = {{Temporal Graph Benchmark for Machine Learning on Temporal Graphs}},
-  year = {2023},
-  url = {https://arxiv.org/abs/2307.01026}
-}
-
-@misc{bright,
-  author = {Mingxuan Lu and Zhichao Han and Susie Xi Rao and Zitao Zhang and Yang Zhao and Yinan Shan and Ramesh Raghunathan and Ce Zhang and Jiawei Jiang},
-  title = {{BRIGHT: Graph Neural Networks in Real-Time Fraud Detection}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2205.13084}
-}
-
-@misc{care,
-  author = {Yingtong Dou and Zhiwei Liu and Li Sun and Yutong Deng and Hao Peng and Philip S. Yu},
-  title = {{Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2008.08692}
-}
-
-@misc{pcgnn,
-  author = {Yang Liu and Xiang Ao and Zidi Qin and Jianfeng Chi and others},
-  title = {{Pick and Choose: A GNN-based Imbalanced Learning Approach for Fraud Detection}},
-  year = {2021},
-  url = {https://doi.org/10.1145/3442381.3449989},
-  doi = {10.1145/3442381.3449989}
-}
-
-@misc{graphconsis,
-  author = {Zhiwei Liu and Yingtong Dou and Philip S. Yu and Yutong Deng and Hao Peng},
-  title = {{Alleviating the Inconsistency Problem of Applying Graph Neural Network to Fraud Detection}},
-  year = {2020},
-  url = {https://arxiv.org/abs/2005.00625}
-}
-
-@misc{gtan,
-  author = {Sheng Xiang and Mingzhi Zhu and Dawei Cheng and Enxia Li and Ruihui Zhao and Yi Ouyang and Ling Chen and Yefeng Zheng},
-  title = {{Semi-supervised Credit Card Fraud Detection via Attribute-Driven Graph Representation}},
-  year = {2024},
-  url = {https://arxiv.org/abs/2412.18287}
-}
-
-@misc{catgnn,
-  author = {Yifan Duan and Guibin Zhang and Shilong Wang and Xiaojiang Peng and Wang Ziqi and Junyuan Mao and Hao Wu and Xinke Jiang and Kun Wang},
-  title = {{CaT-GNN: Enhancing Credit Card Fraud Detection via Causal Temporal Graph Neural Networks}},
-  year = {2024},
-  url = {https://arxiv.org/abs/2402.14708}
-}
-
-@misc{transfraud,
-  author = {Minyi Zheng},
-  title = {{Causal-guided dual-timescale graph neural networks for explainable fraud detection in mobile payment systems}},
-  year = {2026},
-  url = {https://doi.org/10.1007/s44443-026-00950-w},
-  doi = {10.1007/s44443-026-00950-w}
-}
-
-@misc{bwgnn,
-  author = {Jianheng Tang and Jiajin Li and Ziqi Gao and Jia Li},
-  title = {{Rethinking Graph Neural Networks for Anomaly Detection}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2205.04954}
-}
-
-@misc{gadbench,
-  author = {Jianheng Tang and Fengrui Hua and Ziqi Gao and Peilin Zhao and Jia Li},
-  title = {{GADBench: Revisiting and Benchmarking Supervised Graph Anomaly Detection}},
-  year = {2023},
-  url = {https://arxiv.org/abs/2306.12251}
-}
-
-@misc{dgraph,
-  author = {Xuanwen Huang and Yang Yang and Yang Wang and Chunping Wang and Zhisheng Zhang and Jiarong Xu and Lei Chen and Michalis Vazirgiannis},
-  title = {{DGraph: A Large-Scale Financial Dataset for Graph Anomaly Detection}},
-  year = {2022},
-  url = {https://arxiv.org/abs/2207.03579}
-}
-
-@misc{prroc,
-  author = {Jesse Davis and Mark Goadrich},
-  title = {{The Relationship Between Precision-Recall and ROC Curves}},
-  year = {2006},
-  url = {https://doi.org/10.1145/1143844.1143874},
-  doi = {10.1145/1143844.1143874}
-}
-
-@misc{saito,
-  author = {Takaya Saito and Marc Rehmsmeier},
-  title = {{The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}},
-  year = {2015},
-  url = {https://doi.org/10.1371/journal.pone.0118432},
-  doi = {10.1371/journal.pone.0118432}
-}
-
-@misc{blockbootstrap,
-  author = {Hans R. Künsch},
-  title = {{The Jackknife and the Bootstrap for General Stationary Observations}},
-  year = {1989},
-  url = {https://doi.org/10.1214/aos/1176347265},
-  doi = {10.1214/aos/1176347265}
-}
-
-@misc{rghgnn,
-  author = {Mythreyee Hari and Subin Sahayam and Vegesna S M Srinivasavarma},
-  title = {{RGH-GNN: Risk-Gated Heterogeneous Graph Neural Network for Financial Fraud Detection}},
-  year = {2026},
-  url = {https://arxiv.org/abs/2610.27107}
-}
-
-@misc{ieeecis,
-  author = {{IEEE Computational Intelligence Society and Vesta Corporation}},
-  title = {{IEEE-CIS Fraud Detection}},
-  year = {2019},
-  howpublished = {Kaggle competition dataset},
-  url = {https://www.kaggle.com/competitions/ieee-fraud-detection}
+@inproceedings{xgboost,
+  author = {Tianqi Chen and Carlos Guestrin},
+  title = {{XGBoost: A Scalable Tree Boosting System}},
+  booktitle = {Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining},
+  year = {2016},
+  pages = {785--794},
+  doi = {10.1145/2939672.2939785},
+  url = {https://arxiv.org/abs/1603.02754}
 }

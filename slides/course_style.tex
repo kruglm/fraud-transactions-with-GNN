@@ -1,0 +1,49 @@
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\graphicspath{{../figures/}{../results/architecture_search/}}
+
+\definecolor{courseink}{HTML}{182D3B}
+\definecolor{courseaccent}{HTML}{00767A}
+\definecolor{coursemuted}{HTML}{4A5C67}
+\setbeamercolor{normal text}{fg=courseink,bg=white}
+\setbeamercolor{frametitle}{fg=courseink}
+\setbeamercolor{structure}{fg=courseaccent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hfill\scriptsize\textcolor{coursemuted}{\insertframenumber}%
+  \hspace{0.56cm}\vspace{0.18cm}}
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+\setlength{\emergencystretch}{1.2em}
+
+\newcommand{\ProjectTitle}{Temporal Graph Message Passing for Fraud Detection}
+\newcommand{\ProjectDescriptor}{Временные графовые сообщения для детекции мошеннических транзакций}
+\newcommand{\ProjectGroup}{GBDT--GNN Research Project}
+\newcommand{\ProjectSupervisor}{Scientific supervisor: V.\ V.\ Kitov}
+\author{\ProjectGroup}
+\newcommand{\CourseLead}[1]{{\small\color{coursemuted}#1\par}\vspace{0.2em}}
+\newcommand{\CourseTakeaway}[1]{{\color{courseaccent}\bfseries #1\par}}
+\newcommand{\CourseNote}[1]{\par\smallskip{\scriptsize\color{coursemuted}#1\par}}
+\newcommand{\CourseGraphic}[2][0.55\textheight]{%
+  {\centering\includegraphics[width=0.98\linewidth,height=#1,keepaspectratio]{#2}\par}}
+\newcommand{\CourseCover}[2]{%
+  \begin{frame}[plain,noframenumbering]
+    \begingroup\centering\LARGE\bfseries \ProjectTitle\par\endgroup
+    \vspace{0.3em}
+    {\centering\small\color{coursemuted}\ProjectDescriptor\par}
+    {\centering\scriptsize\color{coursemuted}\ProjectGroup\enspace\textbullet\enspace\ProjectSupervisor\par}
+    \vfill
+    \CourseGraphic[.45\textheight]{#1}
+    \vfill
+    \CourseTakeaway{#2}
+  \end{frame}}
+\newcommand{\CourseIdea}{%
+  \CourseLead{Из истории совпадающих значений получаем агрегаты или сообщения соседей.}
+  \CourseGraphic[.59\textheight]{causal_method.pdf}
+  \CourseTakeaway{Вклад сообщений измеряем на одних и тех же метках.}}
+
+\newif\ifCourseFinal
+\IfFileExists{verified_c.tex}{\input{verified_c.tex}\CourseFinaltrue}{\CourseFinalfalse}

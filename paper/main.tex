@@ -1,84 +1,208 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=24mm]{geometry}
-\usepackage{fontspec}
-\setmainfont{Liberation Serif}
-\setsansfont{Liberation Sans}
-\usepackage[russian]{babel}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
-\usepackage[hidelinks]{hyperref}
-\setlength{\parskip}{0.35em}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{1.5em}
-\graphicspath{{../results/confirmatory/}}
-\input{../results/confirmatory/article_results.tex}
+% Based on the department's M1P template, revision 637f3c9c560d489dd1ee3b3b0d4395e1b12979d3.
+% The upstream template and its MIT license are linked in docs/course_materials.md.
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort,compress}{natbib}
+\usepackage[main,final]{neurips_2025}
+\makeatletter
+\renewcommand{\@noticestring}{My First Scientific Paper, course manuscript, 2026.}
+\makeatother
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Temporal Graph Message Passing for Fraud Detection},
+            pdfauthor={GBDT--GNN Research Project}}
+\usepackage{booktabs,microtype,graphicx,amsmath,amssymb,tabularx}
+\usepackage{float,algpseudocode}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\graphicspath{{../figures/}{../results/architecture_search/}{../results/message_passing/}}
+\setlength{\emergencystretch}{1.2em}
+\newif\ifVerifiedFinal
+\IfFileExists{../results/architecture_search/paper_summary.tex}{%
+  \input{../results/architecture_search/paper_summary.tex}%
+  \IfFileExists{../results/architecture_search/paper_final_results.tex}{\VerifiedFinaltrue}{}%
+}{}
 
-\title{Добавляют ли графовые сообщения информацию\texorpdfstring{\\}{} к бустингу при детекции мошеннических транзакций?}
-\author{Исследовательский проект GBDT--GNN}
-\date{Декабрь 2026 года}
+\title{Temporal Graph Message Passing for Fraud Detection}
+\author{GBDT--GNN Research Project\\[0.4em]
+\normalfont Scientific supervisor: V. V. Kitov}
 
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Сравниваем градиентный бустинг, нейросети и их гибриды на IEEE-CIS при фиксированной хронологии и точном равенстве размеченных обучающих объектов. Два независимых преобразования признаков отделяют ранний энкодер от модели позднего блока. Проверяем, достаточно ли табличного эмбеддинга, и зависит ли ценность графа от размера и свежести исторической окрестности. \AbstractResult
+Fraud scoring can exploit similarities to prior transactions. We ask whether learned messages from those transactions improve ranking when the current inputs and the training labels are held fixed. On IEEE-CIS, we compare causal neighborhood encoders with root-only models, entity tables, and tabular boosting. We screen width, depth, fanout, aggregation and training objectives, then lock the finalists before evaluation on two later windows.
+\ifVerifiedFinal
+\FinalAbstract
+\else
+In refinement, a one-hop weighted mean achieved higher average precision than the tested attention and Transformer alternatives. A selected tabular neural network ranked higher on the same early window. The protocol isolates the message contribution from entity information and model selection.
+\fi
 \end{abstract}
 
-\section{Постановка задачи}
-Нужно ранжировать новые транзакции по вероятности мошенничества с ограниченным числом ручных проверок. В качестве основной метрики используем Average Precision (AP), чувствительную к положительным объектам и ложным алертам в верхней части рейтинга при дисбалансе классов~\cite{prroc,saito}. Исследовательский вопрос состоит в том, даёт ли передача сообщений преимущество перед доступными историческими агрегатами и обучаемыми табличными представлениями при одинаковых метках.
+\textbf{Keywords.} Fraud detection, temporal graphs, message passing, tabular learning, temporal validation.
 
-В IEEE-CIS~\cite{ieeecis} 590\,540 размеченных записей, из них 20\,663 положительных (3,50\%). Внешняя хронологическая схема 60/20/20 содержит 354\,324 обучающих объекта и по 118\,108 объектов в валидационном и тестовом интервалах. В тесте 4\,064 положительных объекта (3,44\%). Строим двудольный атрибутивный граф. Одна доля содержит транзакции, другая --- значения одиннадцати категориальных атрибутов, например \texttt{card1} и домен электронной почты. У каждого корня свой момент времени. На каждом переходе допустимы только исторические транзакции, совершённые строго раньше корня. Метки соседей модели не получают.
+\section{Introduction}\label{sec:intro}
 
-\section{Методы и контроли}
-Внутри train ранний блок $A$ занимает 60\%, поздний $B$ --- оставшееся время. Числовые преобразования и словари энкодера оцениваются на $A$ и замораживаются. Вторая стадия использует отдельное преобразование, оценённое на $A\cup B$, поэтому видит категории, появившиеся в $B$. Для каждого гибрида $\hat p(v)=B([x_v,h_v])$ энкодер $h$ обучен на выбранных метках $A$, бустинг --- на выбранных метках $B$. Обычный LightGBM~\cite{lightgbm}, MLP и LightGBM с историей обучаются на точном объединении этих двух списков. Контроль без сообщений использует архитектуру GraphSAGE~\cite{sage} с нулевым fanout. Отдельно проверяем MLP и MLP с обучаемыми категориальными эмбеддингами, перебираем пять операторов в трёх представлениях графа и фиксируем настройки по AP на validation.
+A payment investigator can review only a fraction of arriving transactions. A scoring system must use this budget effectively while fraud prevalence, entity usage and transaction behavior change over time. A transaction often shares a payment attribute or address with earlier transactions. These repetitions can help the model, but the history available when a decision is issued differs from the history available in a downloaded dataset.
 
-\begin{samepage}
-В варианте адаптивной агрегации коэффициент $g_r(v,t)\in[0,1]$ зависит от состояния истории отношения $r$ в момент наблюдения транзакции:
-\[
- h_v^{(l+1)} = W_0 h_v^{(l)} + \sum_r g_r(v,t) m_r(v,t).
-\]
-\end{samepage}
-Веса используют историческое число соседей, частоту, давность, новизну, признаки пропуска и оценку риска. Для риска обучаем LightGBM на префиксах $A$, строго предшествующих оцениваемому интервалу. Первые наблюдения до появления первой модели получают отдельный индикатор отсутствия оценки. Все модели с этим риском используют один и тот же бюджет меток $A\cup B$. Контроли включают взвешенные риском рёбра, риск как входной признак, фиксированное правило и MLP с теми же входами. Анализируем группы по истории, новизне, пропускам, типам отношений и времени.
+Gradient boosting can model interactions between transaction attributes and aggregate historical counts~\citep{lightgbm,catboost}. Graph models can also encode the feature vectors of individual past events. Temporal neighbor sampling and typed aggregation offer mechanisms for modeling recency and differences among shared entities~\citep{sage,tgat,bright,rghgnn}. A graph result can combine the effects of aggregate history, identity tables, network capacity, training policy and future information. Absolute performance of two differently constructed models cannot allocate a gain among those causes.
 
-\section{Протокол статистической оценки}
-Финалисты проверяются на одной и той же полной тестовой когорте. Гиперпараметры, модели и рабочие пороги фиксируются до теста. Вариативность обучения показывает среднее и стандартное отклонение по пяти seed. Для парной разности AP рассчитываем 5000 повторений блочного bootstrap с временными блоками 0,5, 1, 2 и 7 дней~\cite{blockbootstrap}. Эти интервалы описывают разброс по временным участкам заданной когорты. Устойчивость между периодами проверяем в трёх walk-forward фолдах с расширяющимся временем обучения и непересекающимися тестовыми окнами. Дополнительные показатели включают трапецеидальную PR-AUC, ROC-AUC, полноту и точность при фиксированном бюджете, Brier score и ECE.
+We test whether adding messages to the same current transaction representation improves average precision (AP). We compare a causal neighbor encoder against a matched root model and repeat the contrast with a shared bundle of entity embeddings and historical counts. We retain strong operational baselines with and without materialized history. A separate size-matched root control checks whether additional trainable coordinates might explain a graph effect.
 
-\section{Результаты}
-Три GNN, отобранные по validation, в полном обучении на seed 42 показали тестовую AP от 0,3375 до 0,3652. У MLP с категориальными эмбеддингами AP составила 0,3940.
+Our contribution is an architecture search and a controlled evaluation of what the learned message channel contributes on a common temporal benchmark. First, we measure width, depth, aggregation, fanout and training choices and carry paired controls into refinement. Second, we fix both the finalists and their evaluation windows, then compare them at a common label budget. Finally, we examine ranking, calibration, operating budget, history subgroups and cost. The evidence is limited to the sampled IEEE-CIS windows and graph schema. The same source dataset's conventional test period had appeared in earlier project analyses, so we treat it as exploratory.
 
-\ResultsNarrative
+\section{Related Work}\label{sec:rw}
 
-\BootstrapNarrative
+\paragraph{Tabular learning and graph hybrids.}
+LightGBM bins feature values and grows trees by loss reduction, while CatBoost uses ordered mechanisms for handling categorical information~\citep{lightgbm,catboost}. Comparative work documents the importance of strong trees and tuned neural controls on heterogeneous tables~\citep{grinsztajn,rtdl}. BGNN alternates tree and graph updates~\citep{bgnn}. Its joint training is useful for testing complementary model classes. Our contrast isolates the addition of messages to a fixed input design. We include LightGBM with prefix counts and timing features so that a neural message gain cannot be inferred merely from comparison with an isolated row.
 
-\WalkNarrative
+\paragraph{Graph structure and temporal sampling.}
+GraphSAGE learns permutation-invariant aggregates over sampled neighborhoods, while relation-aware operators assign transformations by edge type~\citep{sage,rgcn}. Graph attention and temporal encoders condition aggregation on features or event times~\citep{gatv2,tgat,tgn}. GraphMixer and DyGFormer compare alternative mechanisms for dynamic representation learning, typically through future interaction prediction~\citep{graphmixer,dygformer}. Binary fraud scoring here has observed root features and a fixed operational action at each transaction. We use a typed transaction projection and test each hop under its receiver's time, which restricts the data compared with a static graph and differs from recurrent global event-memory methods.
 
-\GateNarrative
-\begin{table}[!ht]
- \centering
- \caption{Сравнение финалистов на полной тестовой когорте. Время дано на весь тест.}
- \input{../results/confirmatory/paper_matched_table.tex}
-\end{table}
-\begin{figure}[!ht]
- \centering
- \includegraphics[width=.86\linewidth]{matched_repeats.pdf}
- \caption{AP у моделей с одинаковой оценочной когортой при разных seed. Сравнение бюджета использует точное объединение меток A и B.}
+\paragraph{Fraud detection and evaluation.}
+BRIGHT uses temporal graph inference for transaction scoring and makes latency part of the design~\citep{bright}. Other fraud models use typed paths or transformers to select context~\citep{rghgnn,transfraud}. Broad anomaly benchmarks reveal sensitivity to the graph, model and evaluation protocol~\citep{gadbench}. These studies motivate the baselines and comparison axes. Different datasets, graph construction rules, target cohorts and label counts limit numerical comparison across papers. Our evaluation asks a narrower question about the marginal value of causal messages at fixed root information on IEEE-CIS.
+
+\section{Preliminaries and Problem Formulation}\label{sec:prelim}
+
+For labeled transaction \(i\), let \(t_i\) be its observed timestamp, \(x_i\) the available transaction fields and \(y_i\in\{0,1\}\) the eventual fraud label. For relation type \(r\in\mathcal R\), \(k_r(i)\) is the observed value of an entity key, possibly a tuple of columns. A key with any missing component defines no edge. For a graph query at transaction \(i\), the admissible receive paths are generated by
+\begin{equation}
+ \mathcal N_r(i)=\{j:t_j<t_i,\ k_r(j)=k_r(i),\ k_r(i)\text{ is observed}\}.
+ \label{eq:history}
+\end{equation}
+Equation~\eqref{eq:history} excludes tied timestamps and allows a pair of rows to match under more than one relation. Feature preprocessing and dictionaries are fitted on the training prefix. The evaluation uses available features of earlier transactions, including earlier evaluation events, without reading their labels in the graph or in the tabular history. Only labeled roots selected within the training prefix enter the supervised loss. The data are an ordered event stream. We make no assumption that transactions are independent or identically distributed. Comparisons assume that the given fields and timestamps represent what would be available at scoring time, which the benchmark alone cannot validate in production.
+
+Let \(f_{a,\theta}\) be a neural architecture \(a\) with trainable parameters \(\theta\), logit \(z_i=f_{a,\theta}(i)\) and nominal probability \(p_i=\sigma(z_i)\), where \(\sigma\) is the logistic sigmoid. Tree scores use the same timed feature constraints, with ranking metrics computed from native scores. A training cohort \(I_b\) has label budget \(b\). Write \(n_+\) and \(n_-\) for class counts in \(I_b\), and set \(w_+=(n_-/n_+)^\gamma\). The default neural loss family is weighted binary cross-entropy (BCE), with objective
+\begin{equation}
+ \min_{\theta\in\Theta_a}\ \mathcal L_b(\theta;a),\qquad
+ \mathcal L_b(\theta;a)=\frac{1}{b}\sum_{i\in I_b}
+ \left[w_+ y_i\log(1+e^{-z_i})+(1-y_i)\log(1+e^{z_i})\right].
+ \label{eq:loss}
+\end{equation}
+The optimizer approximates Equation~\eqref{eq:loss} using mini-batches. The implementation uses stable logit operations. Let \(\theta^{(e)}\) denote the checkpoint at epoch \(e\). We retain the first checkpoint attaining the maximum early-validation AP within the completed epochs, subject to the run's patience and epoch limit. Stage B selects each architecture by the mean early-window AP across its three runs. Later evaluation windows enter neither Equation~\eqref{eq:loss} nor the checkpoint, architecture or calibration selection.
+
+\section{Method}\label{sec:method}
+
+\paragraph{Hypotheses and controls.}
+The primary hypothesis is that individual history messages improve ranking beyond the root's own fields on later transactions. The secondary contrast adds the same message channel when both models already use entity embeddings and past counts. The architecture hypothesis is that more neighbors or more expressive aggregation can improve early AP, with cost as an external criterion. Figure~\ref{fig:design} shows the controlled intervention.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{causal_method.pdf}
+\caption{The shared transaction encoder supplies a root representation. Past events enter the message branch only after matching an observed key and satisfying a strict time inequality. The matched no-message model uses the same root representation design.}
+\label{fig:design}
 \end{figure}
 
-\section{Анализ ошибок и границы результата}
-\ErrorNarrative
+\paragraph{Neighborhood encoder.}
+A feature encoder \(E_a\) projects numeric fields and learned embeddings of input categorical fields to a vector \(h_i^{(0)}\). Entity tables are a separate optional root channel, with padding for unavailable IDs and optional \(\log(1+c_{ir})\) from the strictly prior match count \(c_{ir}\). Let \(S_r(i)\subseteq\mathcal N_r(i)\) be the sampled events under the per-relation fanout and sampler. A hop uses the relative age \(\delta_{ij}=t_i-t_j\) through a vector \(\phi(\delta_{ij})\). For the selected one-hop weighted mean with shared projection \(W\), relation output and mixing are
+\begin{align}
+ a_{ijr}&=\frac{\exp(-\delta_{ij}/\tau_r)}{\sum_{u\in S_r(i)}\exp(-\delta_{iu}/\tau_r)},\qquad
+ m_{ir}=\sum_{j\in S_r(i)}a_{ijr}\,W\big(h_j^{(0)}+\phi(\delta_{ij})\big),\label{eq:message}\\
+ m_i&=\frac{1}{|\mathcal R_i|}\sum_{r\in\mathcal R_i}m_{ir},\qquad
+ \mathcal R_i=\{r: |S_r(i)|>0\},\label{eq:relation}\\
+ \widetilde h_i&=\operatorname{ReLU}\!\left(\operatorname{LN}\left(Uh_i^{(0)}+Vm_i+h_i^{(0)}\right)\right),\qquad
+ z_i=H(\operatorname{Dropout}(\widetilde h_i)).\label{eq:update}
+\end{align}
+Here \(\tau_r\) is a fixed or learned scale in the same units as age, \(U\) and \(V\) project the root and pooled history, \(\operatorname{LN}\) is layer normalization and \(H\) maps to a logit. The selected log encoding projects \(\log(1+\delta_{ij}/3600)\) with age in seconds. When \(\mathcal R_i\) is empty we set \(m_i=0\). Root-only omits \(Vm_i\). Active relations in Equation~\eqref{eq:relation} exclude empty histories. A one-hop transaction projection corresponds to passage through one shared entity in a bipartite graph. In deeper configurations, recursive samples satisfy Equation~\eqref{eq:history} for each intermediate receiver. Strictly decreasing timestamps along each backward path place every sampled event before the root. The encoder assembles messages from the furthest sampled hop back toward the root, with a choice of shared, partial or independent hop weights.
 
-\LogitNarrative
+The alternatives in screening include uniform means, sums, query-key attention with optional time decay, a gated recurrent unit, and attention over padded history sequences with masking. Age options include no encoding, a log map, Fourier features and a learned map. Relation mixing can use a plain sum, learned weights, conditional attention or a common pool. Roots and messages may be summed, concatenated then projected, or combined by a learned gate. A strict prefix still bounds each of these choices. None requires labels in the sampled history.
 
-Сдвиг между периодами может изменить верхнюю часть рейтинга даже при близкой ROC-AUC. В попеременной схеме деревья аппроксимируют антиградиент $w_y(y-\sigma(z))$ по скалярному логиту $z$. Сравниваем шаг обновления, ограничение амплитуды и вес положительного класса. Оригинальный BGNN оптимизирует обучаемые входные представления и добавляет деревья для аппроксимации их обновлений~\cite{bgnn}. Перенос исходной процедуры на атрибутивный граф потребовал бы определить, как обновлять одно представление транзакции в нескольких несовпадающих временных контекстах.
+\paragraph{Optimization and scoring.}
+Weighted BCE in Equation~\eqref{eq:loss} includes the unweighted case \(\gamma=0\). A focal variant multiplies each weighted BCE term by \((1-p_{t,i})^\eta\), where \(p_{t,i}=p_i\) for positives and \(1-p_i\) for negatives. A ranking alternative combines BCE and the mean of \(\log(1+\exp(z_j-z_i))\) over positive-negative pairs \((i,j)\) in a batch. It samples uniformly without replacement when the batch contains over 4,096 pairs and falls back to BCE when either class is absent. Algorithm~\ref{alg:train} summarizes the temporal boundary and optimization.
 
-\AlternatingNarrative
+\begin{algorithm}[tb]
+\caption{Training and scoring a causal neighborhood candidate}\label{alg:train}
+\begin{algorithmic}[1]
+\Require Timestamped fields, labeled train set \(I_b\), early validation \(V_0\), query window \(Q\), architecture and random seed
+\State Fit preprocessing on the train prefix and index ordered timestamps by valid relation key
+\For{each completed training epoch}
+ \For{each batch of roots in \(I_b\)}
+  \State Sample each receiver's earlier history using Equation~\eqref{eq:history} and the fanout
+  \State Form messages towards the roots and update parameters using the chosen objective
+ \EndFor
+ \State Score \(V_0\) with its own prefixes and record AP
+\EndFor
+\State Restore the checkpoint selected on \(V_0\) and fit calibration on its scores
+\State \Return restored parameters and scores for \(Q\) computed with the same prefix rule
+\end{algorithmic}
+\end{algorithm}
 
-IEEE-CIS анонимизирован. Доступность всех полей в момент транзакции и время раскрытия истинных меток по опубликованным данным восстановить нельзя. Полученные интервалы относятся к одному набору, измеренное время --- к использованному профилю Colab T4. Срезы по историческим атрибутам носят исследовательский характер.
+\section{Experiments}\label{sec:exp}
 
-\section{Связь с предшествующими работами и вывод}
-Sarwosri и соавторы используют GraphSAGE как источник признаков для табличных классификаторов~\cite{sarwosri2026}. RGH-GNN передаёт оценку LightGBM как вес связей и использует специальный RiskConv~\cite{rghgnn}. TransFraudGNN объединяет короткую и длинную временные шкалы и оценивает объяснения подграфами~\cite{transfraud}. BRIGHT разделяет исторические вычисления и онлайн-инференс~\cite{bright}. Здесь проверяем вклад времени, типа атрибута и разметки с помощью точного сопоставления когорт. \NoveltyConclusion
+\paragraph{Data and temporal protocol.}
+The public IEEE-CIS competition training table contains 590,540 labeled transactions and 20,663 positives. We left-join the identity table via \texttt{TransactionID}. The inputs include anonymous numeric fields, product and payment attributes, address and email categories, and identity attributes when the join succeeds~\citep{ieeecis}. Missing numeric values are represented using fitted preprocessing and missing categories have explicit codes. The graph omits incomplete relation keys. The chronological 60/20/20 split gives 354,324 train, 118,108 validation and 118,108 test transactions. Training labels are sampled across the prefix with equal quotas from its early and late halves, yielding the same IDs for all models within a stage. The first half of validation supplies model selection. Stage C reserves its last two quarters as consecutive holdouts. Boundaries preserve ties in timestamp. Figure~\ref{fig:windows} shows how the times and objectives align.
 
-\section*{Воспроизводимость}
-Код, полные конфигурации, агрегированные метрики и контрольные суммы сохранены в репозитории. Точные обучающие списки и прогнозы хранятся в закрытом архиве. \href{https://github.com/kruglm/fraud-transactions-with-GNN}{Репозиторий проекта}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{time_protocol_en.pdf}
+\caption{The holdout windows are later than the early selection window. Test scores are exploratory because earlier studies reused the conventional IEEE-CIS test split.}
+\label{fig:windows}
+\end{figure}
 
-\bibliographystyle{unsrt}
-{\small\raggedright\bibliography{references}}
+\paragraph{Architecture registry and hardware.}
+Stage A screens 113 configurations at 16,384 labels and seed 42, with an early AP cohort of 8,192 and at most five epochs. Widths range from 32 to 256, depth from one to four and first-hop fanout from one to 50. The registry also varies entity dimensions, time encoding, relation mixing, optimization and class weighting. Stage B trains 34 variants at 32,768 labels, three seeds (42--44), early AP on 12,288 rows and at most nine epochs. It includes width--depth and width--embedding interactions. Deeper trials used substantially more compute in A, so the repeated depth comparison concentrates on one and two hops. Stage C runs 13 locked models with 65,536 labels and seeds 42--46. Its early selection cohort has 8,192 rows and the epoch limit is 14. Ties in role selection use smaller width and then configuration name. The architecture lock and recorded hashes bind the models, cohorts, source data and software versions. Neural fits use a Tesla T4 on Colab. The environment manifests and effective YAML files specify exact software and options. The repository provides acquisition instructions for the official data and independent verification of the released tables.
+
+\paragraph{Comparators and scores.}
+Matched Root-only and Neighbor-only use the same root fields and training settings. Matched Entity-only and Full GNN share both entity tables and past counts. Their paired contrast holds both fixed, while comparing with the no-entity pair would conflate tables and counts. We also evaluate separately tuned variants of the four roles, a size-matched root, a raw-field multilayer perceptron (MLP), Relational GraphConv, a previous TemporalRelationNet, CatBoost, and LightGBM with earlier count, time and amount features. These cover feature-only, graph-operator and aggregate-history alternatives.
+
+For distinct score thresholds sorted from high to low, let \(P_j\) and \(R_j\) denote precision and recall at threshold \(j\) and let \(R_0=0\). We use \(\operatorname{AP}=\sum_j P_j(R_j-R_{j-1})\) as the primary metric because positives are rare and rank determines which alerts are reviewed~\citep{saito}. PR-AUC integrates the precision--recall points by trapezoids. ROC-AUC measures the probability that a positive ranks above a negative, with half credit for ties. Precision@\(K\) divides true positives among the top \(K\) by \(K\), while recall@\(K\) divides by all positives. The Brier score averages \((\widehat p_i-y_i)^2\). Expected calibration error (ECE) averages the absolute difference of mean probability and prevalence in ten equal-width probability bins, weighted by bin populations. A logistic calibrator on early-validation scores supplies \(\widehat p_i\) for these probability metrics. Ranking uses the original scores. We compare paired AP with a bootstrap that resamples chronological day blocks for each seed separately~\citep{blockbootstrap}. Seeds approximate training variability and the blocks retain within-day dependence. The intervals are conditional on this dataset and on the chosen block lengths.
+
+\subsection{Architecture Search and Refinement}
+\input{../results/architecture_search/paper_screening.tex}
+
+Table~\ref{tab:arch-stage-b} shows width 256 and attention close to the width-64 decay anchor on early validation. Transformer aggregation was considerably more expensive with a similar point estimate. For the matched depth comparison at width 64, two hops increased training cost and seed variability. The one-hop unweighted variant led the tested Neighbor-only configurations. The selected MLP had a higher average early-validation AP at this budget. Full GNN with causal frequency reached its strongest screened width at 96, with width 256 falling behind in the repeated control.
+
+Figure~\ref{fig:sweeps} relates early AP to model complexity and sampling. The gain from increasing fanout varies across the tested values. The one-seed fanout screen cannot estimate training variability. The controls at fixed architecture in Table~\ref{tab:arch-stage-b} separate width and objective changes. The larger and deeper A trials remain in the public registry even where B concentrates on more efficient variants.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{parameter_count.pdf}\par\smallskip
+\includegraphics[width=0.78\linewidth]{fanout.pdf}
+\caption{Search error analysis. Top, early-validation AP versus trainable parameter count across recorded configurations. Bottom, the first-hop fanout sweep at fixed architecture in Stage A. Comparisons across budgets and architecture families are descriptive.}
+\label{fig:sweeps}
+\end{figure}
+
+\ifVerifiedFinal
+\input{../results/architecture_search/paper_final_results.tex}
+\else
+\subsection{Evaluation on Held-Out Time Windows}
+Final estimates will be inserted when the full registered set of five repeats and its paired block analysis are available.
+\fi
+
+\subsection{Label Budget and Error Analysis}
+
+Figure~\ref{fig:labels} reports a separate, earlier experiment in which the same model families were trained on nested label budgets with fixed evaluation support and three common seeds. Its purpose here is to separate the effect of more labels from the architecture comparisons in A and B, which change both the label budget and the early validation sample. Variability and model order differ across budgets. The figure therefore supports local sensitivity analysis and is not pooled with the final architecture study. Epoch traces in the final evaluation show progress on the common checkpoint window. Their training losses depend on the objective and cannot be compared directly across objectives.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.95\linewidth]{label_budget.pdf}
+\caption{Learning curves on nested label budgets from the earlier temporal message-passing study. Test AP and its variation are based on shared seeds 42--44. These configurations and the evaluation protocol belong to the earlier study.}
+\label{fig:labels}
+\end{figure}
+
+\section{Discussion}\label{sec:disc}
+
+\ifVerifiedFinal
+\FinalDiscussion
+\else
+The first two search stages support choosing a compact message branch for held-out evaluation. Comparisons between independently tuned graph and tabular models reflect architecture and optimization jointly.
+\fi
+Each relation is a proxy for shared behavior. A match can link legitimate transactions with very different risk, and population changes can alter the strength of the relationship. Strict time filtering establishes information availability under the benchmark schema. It does not establish a causal effect of a customer's behavior on fraud. Observed differences between windows may involve class mix, degree, recency and representation drift. The subgroup analysis is descriptive and its cells overlap across factors. A transportability claim would need independent data and a fresh cutoff.
+
+\section{Conclusion}\label{sec:concl}
+
+\ifVerifiedFinal
+\FinalConclusion
+\else
+The controlled search identifies a compact one-hop temporal encoder and makes its marginal contribution separately testable. Strong history-feature baselines and root-matched comparisons are necessary to interpret any gain.
+\fi
+
+\bibliographystyle{unsrtnat}
+{\raggedright\bibliography{references}}
+
+\appendix
+\section{Reproducibility and Limitations}\label{app}
+
+The public repository contains the dataset acquisition and validation steps, the training runner, the frozen YAML configurations, aggregate metrics, provenance, analysis scripts and figure sources. The Kaggle competition terms govern access to the underlying data. Exact prediction arrays and checkpoints contain row-level artifacts kept with the private research archive. An independent researcher with access to the competition data can rebuild them using the public configuration and compare the reported cohort hashes. The \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/reproducibility.md}{reproducibility guide} and \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/experimental_report.md}{experimental report} document the commands and the historical studies.
+
 \end{document}

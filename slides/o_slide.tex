@@ -1,0 +1,13 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{course_style.tex}
+\title{\ProjectTitle}
+
+\begin{document}
+\begin{frame}[plain,noframenumbering]
+  \begingroup\Large\bfseries \ProjectTitle\par\endgroup
+  \CourseLead{Для транзакции \(v\) используем только операции \(u\) с временем \(t_u<t_v\).}
+  \CourseGraphic[.61\textheight]{causal_method.pdf}
+  \CourseTakeaway{В раннем отборе Neighbor-only достиг 0,5039 AP, MLP — 0,5078.}
+  \CourseNote{Этап B. 32\,768 меток, три seed. AP — Average Precision.}
+\end{frame}
+\end{document}
