@@ -51,6 +51,8 @@ def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=
     family = {'baseline': 'H1', 'scale': 'H1', 'matched_messages': 'H1/H7', 'selectors': 'H4',
               'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
+    if phase in ('scale', 'matched_messages'):
+        config['label_sampling'] = 'proportional'
     if selector is not None:
         config['selector'] = selector
     return {'id': f'{phase}/{budget}/{name}/seed_{seed}', 'phase': phase, 'model': name, 'hypothesis': family,
@@ -310,17 +312,23 @@ def queue_run(base, output, phase, limit, max_attempts, stop_starting=None, dead
         write_json(index, records)
 
 
-def assign_labels(study, budget):
+def assign_labels(study, budget, sampling='balanced'):
     import numpy as np
 
     full = budget == 'full'
     if not full and (not isinstance(budget, int) or budget < 2 or budget % 2):
         raise ValueError('The sampled label budget must be a positive even integer')
     halves = (study.a.rows('train'), study.b.rows('train'))
-    if not full and budget // 2 > min(map(len, halves)):
-        raise ValueError('Requested label budget exceeds one of the chronological blocks')
     rng = np.random.default_rng(42)
-    study.a_rows, study.b_rows = (rows if full else np.sort(rng.permutation(rows)[:budget // 2]) for rows in halves)
+    if full:
+        study.a_rows, study.b_rows = halves
+    else:
+        total = sum(map(len, halves))
+        early = (budget * len(halves[0]) + total // 2) // total if sampling == 'proportional' else budget // 2
+        counts = early, budget - early
+        if any(not 0 < count <= len(rows) for rows, count in zip(halves, counts)):
+            raise ValueError('Requested label budget does not fit the two chronological blocks')
+        study.a_rows, study.b_rows = (np.sort(rng.permutation(rows)[:count]) for rows, count in zip(halves, counts))
     study.union_rows = np.concatenate((study.a_rows, study.b_rows))
 
 
@@ -449,7 +457,7 @@ def worker(work):
     with PeakMemory(gpu=cfg['device'] == 'cuda') as memory, threadpool_limits(limits=cfg['threads']):
         upstream, dataset, preprocessing = prepare_stages(cfg)
         study = HybridStudy(dataset, cfg, work, upstream)
-        assign_labels(study, spec['budget'])
+        assign_labels(study, spec['budget'], spec['configuration'].get('label_sampling', 'balanced'))
         boundaries = ({'outer_early': (0.25, 0.5), 'outer_middle': (0.5, 0.75), 'outer_late': (0.75, 1.0)}
                       if exploratory else {'development_early': (0.25, 0.5), 'development_late': (0.5, 1.0)})
         window_limit = None if exploratory else cfg['adaptive_study']['development_targets']

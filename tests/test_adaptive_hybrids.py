@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -16,7 +17,7 @@ from fraudgnn.config import load_config, merge
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
 from fraudgnn.training import checkpoint_validation_rows, validation_window_rows
-from run_adaptive_graph_study import baseline_models, job
+from run_adaptive_graph_study import assign_labels, baseline_models, job
 from run_adaptive_hybrid_study import run_hybrid_trial
 
 
@@ -40,6 +41,19 @@ def small_trial(path, phase):
 
 
 class AdaptiveHybridTests(unittest.TestCase):
+    def test_scaling_uses_nested_labels_with_the_full_temporal_mix(self):
+        study = SimpleNamespace(a=SimpleNamespace(rows=lambda _: np.arange(60)),
+                                b=SimpleNamespace(rows=lambda _: np.arange(60, 100)))
+        previous = set()
+        for budget, sizes in ((10, (6, 4)), (20, (12, 8)), (70, (42, 28)), ('full', (60, 40))):
+            assign_labels(study, budget, 'proportional')
+            self.assertEqual((len(study.a_rows), len(study.b_rows)), sizes)
+            current = set(study.union_rows)
+            self.assertLess(previous, current)
+            previous = current
+        assign_labels(study, 10)
+        self.assertEqual((len(study.a_rows), len(study.b_rows)), (5, 5))
+
     def test_exact_cascade_budget_and_deterministic_ties(self):
         ids = np.array([4, 1, 3, 2, 0])
         gate = np.array([.6, .6, .1, .6, .2])

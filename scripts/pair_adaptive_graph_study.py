@@ -73,7 +73,9 @@ def pair_models(phase, names):
                     if ref in names and name != ref and (ref == 'catboost_raw' or name in ('neighbor_only', 'full_gnn'))]
         history = [(f'{family}_history', f'{family}_raw') for family in ('catboost', 'lightgbm')
                    if {f'{family}_history', f'{family}_raw'} <= names]
-        return baseline + history
+        temporal = [(name, 'legacy_temporal') for name in ('neighbor_only', 'full_gnn')
+                    if {name, 'legacy_temporal'} <= names]
+        return baseline + history + temporal
     if phase == 'matched_messages':
         controls = [('neighbor_only', 'neighbor_root_matched'), ('full_gnn', 'full_entity_matched')]
         return [(name, ref) for name, ref in controls if {name, ref} <= names]
