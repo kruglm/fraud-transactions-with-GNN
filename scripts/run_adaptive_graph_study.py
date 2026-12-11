@@ -48,7 +48,7 @@ def baseline_models(base):
 
 
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
-    family = 'H1' if phase in ('baseline', 'scale') else ('H4' if phase == 'selectors' else 'H2/H3/H7')
+    family = {'baseline': 'H1', 'scale': 'H1', 'selectors': 'H4', 'hybrids': 'H5/H6'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if selector is not None:
         config['selector'] = selector
@@ -169,6 +169,15 @@ def jobs(base, phase, output):
         return [graph_job(base, phase, kind, role, budget, repeat, models, priority='P1')
                 for budget in plan.get('confirm_budgets', [65536, 'full'])
                 for repeat in plan['seeds'] for kind, role in pairs]
+    if phase == 'hybrids':
+        chosen = screen_lock(base, output)['winner']
+        experiments = []
+        for repeat in plan['seeds']:
+            trial = job(phase, 'catboost_union', models['catboost_raw'], 65536, repeat)
+            trial['configuration'].update(graph_winner=chosen, graphs=plan['graph_variants'],
+                                          embedding_controls=repeat == seed)
+            experiments.append(trial)
+        return experiments
     raise ValueError(f'Unsupported phase: {phase}')
 
 
@@ -349,6 +358,11 @@ def worker(work):
 
     payload = yaml.safe_load((work / 'trial.yaml').read_text(encoding='utf-8'))
     base, spec = payload['base'], payload['trial']
+    if spec['phase'] == 'hybrids':
+        from run_adaptive_hybrid_study import run_hybrid_trial
+
+        run_hybrid_trial(work, base, spec)
+        return
     name = spec['model']
     model = spec['configuration']['model']
     cfg, exploratory = trial_config(base, spec)
@@ -420,7 +434,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'controls', 'selectors', 'confirm'),
+    parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'controls', 'selectors', 'confirm',
+                                             'hybrids'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)

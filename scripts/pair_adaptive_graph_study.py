@@ -1,0 +1,156 @@
+"""Verify row-aligned scores and produce paired AP intervals without exporting row data."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'code'))
+
+from fraudgnn.metrics import paired_ap_effects, prediction_scores
+
+
+META = ['TransactionID', 'TransactionDT', 'isFraud']
+DEVELOPMENT = ('development_early', 'development_late')
+OUTER = ('outer_early', 'outer_middle', 'outer_late', 'test')
+
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def available(runs, phase=None):
+    grouped = {}
+    for path in sorted(runs.rglob('report.json')):
+        if '.interrupted-' in str(path):
+            continue
+        doc = load(path)
+        plan = doc['experiment']
+        if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase):
+            continue
+        if path.parent.relative_to(runs).as_posix() != plan['id'] or doc['environment']['dirty']:
+            raise ValueError(f'Unexpected trial provenance: {path}')
+        models = [plan['model'], *doc.get('inference_replays', {})]
+        key = plan['phase'], plan['budget'], plan['seed']
+        group = grouped.setdefault(key, {})
+        for name in models:
+            if name in group:
+                raise ValueError(f'Model {name} repeated within a comparison block')
+            group[name] = (doc, path.parent)
+    return grouped
+
+
+def pair_models(phase, names):
+    if phase in ('baseline', 'scale'):
+        return [(name, ref) for ref in ('catboost_raw', 'root_only') for name in sorted(names)
+                if ref in names and name != ref and (ref == 'catboost_raw' or name in ('neighbor_only', 'full_gnn'))]
+    if phase in ('screen', 'controls', 'confirm'):
+        return [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
+                if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]
+    if phase == 'selectors':
+        reference = next((name for name in sorted(names) if name.endswith('_recent')), None)
+        return [(name, reference) for name in sorted(names) if reference and name != reference]
+    if phase == 'hybrids':
+        main = [(name, 'catboost_union') for name in sorted(names) if name != 'catboost_union' and 'catboost_union' in names]
+        correction = [(name, ref) for name in sorted(names) if name.startswith('cat_correction_')
+                      for ref in ('catboost_A', 'cat_correction_mlp', 'cat_correction_history')
+                      if ref in names and name != ref]
+        return main + correction
+    return []
+
+
+def score_window(group, names, window):
+    reference_meta, scores = None, {}
+    train, data = set(), set()
+    public_id_hash = None
+    for name in sorted(names):
+        doc, directory = group[name]
+        data.add(json.dumps(doc['data_sha256'], sort_keys=True))
+        train.add(doc['cohorts']['train']['sha256_ordered_ids_int64_le'])
+        cohort = doc['cohorts'][window]
+        if public_id_hash not in (None, cohort['sha256_ordered_ids_int64_le']):
+            raise ValueError(f'Cohort checksum differs for {name}')
+        public_id_hash = cohort['sha256_ordered_ids_int64_le']
+        raw_type = window if window == 'test' or (doc['experiment']['phase'] == 'hybrids'
+                                                     and window.startswith('outer_')) else 'val'
+        frame = pd.read_csv(directory / f'{name}_{raw_type}_predictions.csv.gz')
+        if window != 'test' or doc['experiment']['phase'] == 'hybrids':
+            with np.load(directory / 'transaction_ids.npz', allow_pickle=False) as archive:
+                ids = archive[window]
+            index = pd.Index(frame.TransactionID)
+            if not index.is_unique:
+                raise ValueError(f'Duplicate transaction IDs for {name}')
+            positions = index.get_indexer(ids)
+            if (positions < 0).any() or (np.diff(positions) <= 0).any():
+                raise ValueError(f'Cohort rows missing or out of order for {name}')
+            frame = frame.iloc[positions].reset_index(drop=True)
+        meta = frame[META]
+        digest = hashlib.sha256(meta.TransactionID.to_numpy(dtype='<i8').tobytes()).hexdigest()
+        if (digest != public_id_hash or len(meta) != cohort['n_unique']
+                or int(meta.isFraud.sum()) != cohort['n_positive']):
+            raise ValueError(f'Row metadata differs from the frozen cohort for {name}')
+        if reference_meta is None:
+            reference_meta = meta
+        elif not reference_meta.equals(meta):
+            raise ValueError(f'Nonpaired timestamps or labels for {name}')
+        scores[name] = prediction_scores(frame)
+    if len(train) != 1 or len(data) != 1:
+        raise ValueError(f'Unequal available training labels or source data in {window}')
+    return reference_meta, scores, public_id_hash
+
+
+def block(group, key, repeats, widths):
+    phase, budget, seed = key
+    comparators = pair_models(phase, set(group))
+    if not comparators:
+        return []
+    names = {name for pair in comparators for name in pair}
+    requested = [window for window in (DEVELOPMENT if phase in ('screen', 'controls', 'selectors') else OUTER)
+                 if all(window in group[name][0]['cohorts'] for name in names)]
+    rows = []
+    for window in requested:
+        meta, scores, hash_ids = score_window(group, names, window)
+        contrasts = {pair: ((pair[0], 1), (pair[1], -1)) for pair in comparators}
+        for days in widths:
+            results = paired_ap_effects(meta.isFraud.to_numpy(), scores, contrasts, meta.TransactionDT.to_numpy(),
+                                        days * 86400, repeats, seed)
+            for (name, ref), values in results.items():
+                rows.append({'phase': phase, 'budget': budget, 'seed': seed, 'window': window,
+                             'status': 'exploratory' if window in OUTER else 'development',
+                             'model': name, 'reference': ref, 'targets': len(meta),
+                             'positive': int(meta.isFraud.sum()), 'eval_ids_sha256': hash_ids,
+                             'block_days': days, **values})
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--phase', nargs='+')
+    parser.add_argument('--repeats', type=int, default=5000)
+    parser.add_argument('--block-days', type=float, nargs='+', default=[1., 7.])
+    args = parser.parse_args()
+    if args.repeats < 1 or any(not np.isfinite(day) or day <= 0 for day in args.block_days):
+        parser.error('Positive repeats and block lengths are required')
+    rows = []
+    with threadpool_limits(limits=2):
+        for key, group in available(args.runs, args.phase).items():
+            rows.extend(block(group, key, args.repeats, args.block_days))
+            print(f'Checked {key}: {len(rows)} aggregate comparisons so far', flush=True)
+    if not rows:
+        parser.error('There were no paired completed predictions')
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = args.out.with_suffix(args.out.suffix + '.tmp')
+    tmp.write_text(json.dumps(rows, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    tmp.replace(args.out)
+
+
+if __name__ == '__main__':
+    main()

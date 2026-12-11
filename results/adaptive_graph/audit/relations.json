@@ -1,0 +1,4360 @@
+{
+  "split": "train",
+  "label_use": "retrospective audit only",
+  "train_targets": 354324,
+  "fraud_targets": 11988,
+  "base_fraud_rate": 0.03383344057980831,
+  "cohort_sha256": "3ddffa1076a1dbb98e1a8ac85b6b9c83efa9b92c66fa0b71d829a879463b8c4d",
+  "elapsed_sample": "latest positive-age neighbors per relation; exact nearest/farthest reported separately",
+  "relations": {
+    "card1": {
+      "distinct_entities_train": 11735,
+      "entity_degree_train": {
+        "p0": 1.0,
+        "p25": 1.0,
+        "p50": 3.0,
+        "p75": 11.0,
+        "p90": 32.0,
+        "p95": 78.0,
+        "p99": 528.9599999999991,
+        "p100": 9180.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 25.0,
+        "p50": 186.0,
+        "p75": 838.0,
+        "p90": 2273.0,
+        "p95": 3687.0,
+        "p99": 6954.0,
+        "p100": 9179.0
+      },
+      "historical_edge_incidences": 271252702,
+      "missing_targets_fraction": 0.0,
+      "targets_without_history_fraction": 0.033119404838509385,
+      "new_values_fraction_among_observed_targets": 0.033119404838509385,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.2436111111111111,
+        "p50": 1.4322222222222223,
+        "p75": 14.328888888888889,
+        "p90": 72.1067777777778,
+        "p95": 173.55922222222208,
+        "p99": 669.0947222222218,
+        "p100": 2292.8102777777776
+      },
+      "farthest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 467.9211111111111,
+        "p50": 1015.3033333333333,
+        "p75": 1718.4097222222222,
+        "p90": 2151.8930555555557,
+        "p95": 2254.187611111111,
+        "p99": 2369.8196333333335,
+        "p100": 2405.1141666666667
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 1.4402778148651123,
+        "p50": 8.409444808959961,
+        "p75": 44.08333206176758,
+        "p90": 190.67916870117188,
+        "p95": 402.1798553466797,
+        "p99": 1104.7873168945337,
+        "p100": 2382.493896484375
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.8979040068695795,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11731,
+        "historical_edges": 9325672,
+        "fraud_historical_edges": 520383,
+        "edge_weighted_fraud_rate": 0.05580112618157705,
+        "root_weighted_fraud_rate": 0.13797306616790786
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 330858,
+        "historical_edges": 261927030,
+        "fraud_historical_edges": 7179117,
+        "edge_weighted_fraud_rate": 0.027408843600448568,
+        "root_weighted_fraud_rate": 0.02495240432318937
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 741,
+            "historical_edges": 41824,
+            "fraud_historical_edges": 3013,
+            "edge_weighted_fraud_rate": 0.07203997704667177,
+            "root_weighted_fraud_rate": 0.2080847373408692
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 22967,
+            "historical_edges": 2312437,
+            "fraud_historical_edges": 36954,
+            "edge_weighted_fraud_rate": 0.01598054346994102,
+            "root_weighted_fraud_rate": 0.022575237338483236
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 698,
+            "historical_edges": 127127,
+            "fraud_historical_edges": 7617,
+            "edge_weighted_fraud_rate": 0.059916461491264644,
+            "root_weighted_fraud_rate": 0.1702628525933382
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 25879,
+            "historical_edges": 4828388,
+            "fraud_historical_edges": 121297,
+            "edge_weighted_fraud_rate": 0.02512163479819766,
+            "root_weighted_fraud_rate": 0.025271968708503532
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 843,
+            "historical_edges": 285263,
+            "fraud_historical_edges": 19208,
+            "edge_weighted_fraud_rate": 0.06733435461311141,
+            "root_weighted_fraud_rate": 0.1557153730963626
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 33260,
+            "historical_edges": 10573046,
+            "fraud_historical_edges": 294054,
+            "edge_weighted_fraud_rate": 0.02781166373436756,
+            "root_weighted_fraud_rate": 0.025020832252103442
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 717,
+            "historical_edges": 379560,
+            "fraud_historical_edges": 17378,
+            "edge_weighted_fraud_rate": 0.04578459268626831,
+            "root_weighted_fraud_rate": 0.1303790247106876
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 33090,
+            "historical_edges": 16266366,
+            "fraud_historical_edges": 435871,
+            "edge_weighted_fraud_rate": 0.026795843644487036,
+            "root_weighted_fraud_rate": 0.024167257895289982
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 870,
+            "historical_edges": 577752,
+            "fraud_historical_edges": 30460,
+            "edge_weighted_fraud_rate": 0.052721582962932195,
+            "root_weighted_fraud_rate": 0.12432502745223298
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23173,
+            "historical_edges": 16136214,
+            "fraud_historical_edges": 367286,
+            "edge_weighted_fraud_rate": 0.0227615969892318,
+            "root_weighted_fraud_rate": 0.02143516579064559
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 785,
+            "historical_edges": 587129,
+            "fraud_historical_edges": 32994,
+            "edge_weighted_fraud_rate": 0.056195486852122785,
+            "root_weighted_fraud_rate": 0.12386985112285129
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 19755,
+            "historical_edges": 14144873,
+            "fraud_historical_edges": 352371,
+            "edge_weighted_fraud_rate": 0.024911570432622477,
+            "root_weighted_fraud_rate": 0.02252951433963201
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 813,
+            "historical_edges": 648505,
+            "fraud_historical_edges": 35684,
+            "edge_weighted_fraud_rate": 0.05502501908235095,
+            "root_weighted_fraud_rate": 0.13236637620769331
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19387,
+            "historical_edges": 14466076,
+            "fraud_historical_edges": 380263,
+            "edge_weighted_fraud_rate": 0.02628653409535523,
+            "root_weighted_fraud_rate": 0.022003356794181757
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 849,
+            "historical_edges": 749763,
+            "fraud_historical_edges": 38331,
+            "edge_weighted_fraud_rate": 0.05112415523305364,
+            "root_weighted_fraud_rate": 0.13236122687226917
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18589,
+            "historical_edges": 14878276,
+            "fraud_historical_edges": 426726,
+            "edge_weighted_fraud_rate": 0.02868114558434055,
+            "root_weighted_fraud_rate": 0.02463410711627015
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 914,
+            "historical_edges": 802299,
+            "fraud_historical_edges": 47458,
+            "edge_weighted_fraud_rate": 0.059152510473028136,
+            "root_weighted_fraud_rate": 0.12518779969032579
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20203,
+            "historical_edges": 19374260,
+            "fraud_historical_edges": 550191,
+            "edge_weighted_fraud_rate": 0.028398039460603916,
+            "root_weighted_fraud_rate": 0.025509572803031764
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 980,
+            "historical_edges": 966922,
+            "fraud_historical_edges": 58817,
+            "edge_weighted_fraud_rate": 0.06082910513981479,
+            "root_weighted_fraud_rate": 0.14494313171895448
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21274,
+            "historical_edges": 25394288,
+            "fraud_historical_edges": 657334,
+            "edge_weighted_fraud_rate": 0.02588511243158304,
+            "root_weighted_fraud_rate": 0.026406090945801687
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 864,
+            "historical_edges": 1088366,
+            "fraud_historical_edges": 61504,
+            "edge_weighted_fraud_rate": 0.05651040183173675,
+            "root_weighted_fraud_rate": 0.1267926115321187
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 19818,
+            "historical_edges": 21623668,
+            "fraud_historical_edges": 678380,
+            "edge_weighted_fraud_rate": 0.031372105787047785,
+            "root_weighted_fraud_rate": 0.02881754908928994
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 661,
+            "historical_edges": 677682,
+            "fraud_historical_edges": 39184,
+            "edge_weighted_fraud_rate": 0.057820629734890404,
+            "root_weighted_fraud_rate": 0.13348371183003985
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19287,
+            "historical_edges": 22872486,
+            "fraud_historical_edges": 728057,
+            "edge_weighted_fraud_rate": 0.03183112670830796,
+            "root_weighted_fraud_rate": 0.028413083423430744
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 902,
+            "historical_edges": 970859,
+            "fraud_historical_edges": 55742,
+            "edge_weighted_fraud_rate": 0.057415134432497406,
+            "root_weighted_fraud_rate": 0.14178967926039943
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 21263,
+            "historical_edges": 27079056,
+            "fraud_historical_edges": 800775,
+            "edge_weighted_fraud_rate": 0.02957174725736377,
+            "root_weighted_fraud_rate": 0.02719278430492401
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 877,
+            "historical_edges": 1150493,
+            "fraud_historical_edges": 59397,
+            "edge_weighted_fraud_rate": 0.05162743276143358,
+            "root_weighted_fraud_rate": 0.10538149791058586
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26243,
+            "historical_edges": 42425425,
+            "fraud_historical_edges": 1065075,
+            "edge_weighted_fraud_rate": 0.025104639493888393,
+            "root_weighted_fraud_rate": 0.02569896701279031
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 217,
+            "historical_edges": 272128,
+            "fraud_historical_edges": 13596,
+            "edge_weighted_fraud_rate": 0.04996178269049859,
+            "root_weighted_fraud_rate": 0.09597913717281094
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6670,
+            "historical_edges": 9552171,
+            "fraud_historical_edges": 284483,
+            "edge_weighted_fraud_rate": 0.02978202546834641,
+            "root_weighted_fraud_rate": 0.026411645125939902
+          }
+        }
+      }
+    },
+    "card2": {
+      "distinct_entities_train": 499,
+      "entity_degree_train": {
+        "p0": 8.0,
+        "p25": 55.0,
+        "p50": 104.0,
+        "p75": 238.0,
+        "p90": 1059.3999999999999,
+        "p95": 2931.6999999999957,
+        "p99": 11464.779999999937,
+        "p100": 28900.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 418.0,
+        "p50": 2283.0,
+        "p75": 7934.0,
+        "p90": 17059.0,
+        "p95": 21488.0,
+        "p99": 26206.77000000002,
+        "p100": 28899.0
+      },
+      "historical_edge_incidences": 1915810367,
+      "missing_targets_fraction": 0.01705218952145494,
+      "targets_without_history_fraction": 0.01846050507445163,
+      "new_values_fraction_among_observed_targets": 0.0014327470268345765,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.04027777777777778,
+        "p50": 0.1436111111111111,
+        "p75": 0.7394444444444445,
+        "p90": 5.209944444444441,
+        "p95": 17.615722222222185,
+        "p99": 66.68169444444436,
+        "p100": 1284.4255555555555
+      },
+      "farthest_history_hours": {
+        "p0": 0.003611111111111111,
+        "p25": 492.4372222222222,
+        "p50": 1038.3791666666666,
+        "p75": 1755.77125,
+        "p90": 2178.1615555555554,
+        "p95": 2274.9799722222224,
+        "p99": 2375.0044944444444,
+        "p100": 2405.337777777778
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.1947222203016281,
+        "p50": 0.6469444632530212,
+        "p75": 3.3697221279144287,
+        "p90": 22.5847225189209,
+        "p95": 57.60366668701164,
+        "p99": 197.04331848144477,
+        "p100": 1846.979736328125
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9921114765530444,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11611,
+        "historical_edges": 57166312,
+        "fraud_historical_edges": 1964805,
+        "edge_weighted_fraud_rate": 0.03436997999801002,
+        "root_weighted_fraud_rate": 0.07476873626811831
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 336172,
+        "historical_edges": 1858644055,
+        "fraud_historical_edges": 45261259,
+        "edge_weighted_fraud_rate": 0.024351762715535116,
+        "root_weighted_fraud_rate": 0.02699860887336984
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 784,
+            "historical_edges": 308546,
+            "fraud_historical_edges": 12898,
+            "edge_weighted_fraud_rate": 0.04180251891128065,
+            "root_weighted_fraud_rate": 0.09276864442877221
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 25962,
+            "historical_edges": 11807149,
+            "fraud_historical_edges": 279724,
+            "edge_weighted_fraud_rate": 0.023691070553949985,
+            "root_weighted_fraud_rate": 0.024996372737440264
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 705,
+            "historical_edges": 825335,
+            "fraud_historical_edges": 32793,
+            "edge_weighted_fraud_rate": 0.03973295692052318,
+            "root_weighted_fraud_rate": 0.08455039327349904
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27319,
+            "historical_edges": 35968256,
+            "fraud_historical_edges": 910207,
+            "edge_weighted_fraud_rate": 0.025305841906819167,
+            "root_weighted_fraud_rate": 0.027197849312818073
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 864,
+            "historical_edges": 1453209,
+            "fraud_historical_edges": 54219,
+            "edge_weighted_fraud_rate": 0.037309843250351464,
+            "root_weighted_fraud_rate": 0.0980939141621665
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34377,
+            "historical_edges": 81267065,
+            "fraud_historical_edges": 1890804,
+            "edge_weighted_fraud_rate": 0.02326654715535746,
+            "root_weighted_fraud_rate": 0.026509827201069036
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 713,
+            "historical_edges": 2079110,
+            "fraud_historical_edges": 63071,
+            "edge_weighted_fraud_rate": 0.030335576280235293,
+            "root_weighted_fraud_rate": 0.0681686091864942
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 33777,
+            "historical_edges": 120294617,
+            "fraud_historical_edges": 2548711,
+            "edge_weighted_fraud_rate": 0.0211872406559971,
+            "root_weighted_fraud_rate": 0.02529081043818376
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 859,
+            "historical_edges": 3351752,
+            "fraud_historical_edges": 98916,
+            "edge_weighted_fraud_rate": 0.029511729984796013,
+            "root_weighted_fraud_rate": 0.06370513197138923
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23288,
+            "historical_edges": 100858630,
+            "fraud_historical_edges": 2154281,
+            "edge_weighted_fraud_rate": 0.02135941168346229,
+            "root_weighted_fraud_rate": 0.0235818091510461
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 795,
+            "historical_edges": 3433739,
+            "fraud_historical_edges": 116093,
+            "edge_weighted_fraud_rate": 0.033809500372625874,
+            "root_weighted_fraud_rate": 0.06406554310266757
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 19714,
+            "historical_edges": 100563727,
+            "fraud_historical_edges": 2225194,
+            "edge_weighted_fraud_rate": 0.022127202982443164,
+            "root_weighted_fraud_rate": 0.02371657271142765
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 811,
+            "historical_edges": 4006334,
+            "fraud_historical_edges": 129725,
+            "edge_weighted_fraud_rate": 0.032379976307517044,
+            "root_weighted_fraud_rate": 0.06809418743289021
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19374,
+            "historical_edges": 111773536,
+            "fraud_historical_edges": 2551684,
+            "edge_weighted_fraud_rate": 0.022829053202718753,
+            "root_weighted_fraud_rate": 0.023987699503290515
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 836,
+            "historical_edges": 4188063,
+            "fraud_historical_edges": 146917,
+            "edge_weighted_fraud_rate": 0.03507994029698216,
+            "root_weighted_fraud_rate": 0.07240759683093664
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18469,
+            "historical_edges": 119466974,
+            "fraud_historical_edges": 2858182,
+            "edge_weighted_fraud_rate": 0.02392445296220527,
+            "root_weighted_fraud_rate": 0.02628920306595213
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 848,
+            "historical_edges": 4658716,
+            "fraud_historical_edges": 167875,
+            "edge_weighted_fraud_rate": 0.03603460696037277,
+            "root_weighted_fraud_rate": 0.06970535276347505
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20111,
+            "historical_edges": 141318292,
+            "fraud_historical_edges": 3469784,
+            "edge_weighted_fraud_rate": 0.02455297152897942,
+            "root_weighted_fraud_rate": 0.02780726318274221
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 906,
+            "historical_edges": 5379034,
+            "fraud_historical_edges": 201349,
+            "edge_weighted_fraud_rate": 0.037432185779082264,
+            "root_weighted_fraud_rate": 0.07065225773459677
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21128,
+            "historical_edges": 163893634,
+            "fraud_historical_edges": 4073259,
+            "edge_weighted_fraud_rate": 0.02485306415257105,
+            "root_weighted_fraud_rate": 0.028212933377300867
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 831,
+            "historical_edges": 5727266,
+            "fraud_historical_edges": 203426,
+            "edge_weighted_fraud_rate": 0.035518867117399475,
+            "root_weighted_fraud_rate": 0.06775682705272919
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 19838,
+            "historical_edges": 164390603,
+            "fraud_historical_edges": 4256789,
+            "edge_weighted_fraud_rate": 0.02589435723403241,
+            "root_weighted_fraud_rate": 0.03110504180954212
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 675,
+            "historical_edges": 4642907,
+            "fraud_historical_edges": 162429,
+            "edge_weighted_fraud_rate": 0.03498433201440391,
+            "root_weighted_fraud_rate": 0.08378807554115619
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19337,
+            "historical_edges": 170645934,
+            "fraud_historical_edges": 4422338,
+            "edge_weighted_fraud_rate": 0.025915284919709836,
+            "root_weighted_fraud_rate": 0.031733527200686555
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 883,
+            "historical_edges": 6734803,
+            "fraud_historical_edges": 237921,
+            "edge_weighted_fraud_rate": 0.03532709123043391,
+            "root_weighted_fraud_rate": 0.07684194368194662
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 20488,
+            "historical_edges": 189922627,
+            "fraud_historical_edges": 4859368,
+            "edge_weighted_fraud_rate": 0.025586040361583667,
+            "root_weighted_fraud_rate": 0.030030350224613603
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 879,
+            "historical_edges": 8325433,
+            "fraud_historical_edges": 267737,
+            "edge_weighted_fraud_rate": 0.03215892795005377,
+            "root_weighted_fraud_rate": 0.07058191641694687
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26324,
+            "historical_edges": 272564261,
+            "fraud_historical_edges": 6838565,
+            "edge_weighted_fraud_rate": 0.025089734710303783,
+            "root_weighted_fraud_rate": 0.028571674930093858
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 222,
+            "historical_edges": 2052065,
+            "fraud_historical_edges": 69436,
+            "edge_weighted_fraud_rate": 0.03383713478861537,
+            "root_weighted_fraud_rate": 0.06826549693945527
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6666,
+            "historical_edges": 73908750,
+            "fraud_historical_edges": 1922369,
+            "edge_weighted_fraud_rate": 0.026010032641601975,
+            "root_weighted_fraud_rate": 0.02973918676316314
+          }
+        }
+      }
+    },
+    "card3": {
+      "distinct_entities_train": 102,
+      "entity_degree_train": {
+        "p0": 1.0,
+        "p25": 3.0,
+        "p50": 10.0,
+        "p75": 52.5,
+        "p90": 190.5000000000002,
+        "p95": 576.6999999999995,
+        "p99": 33389.02999999983,
+        "p100": 312901.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 47157.75,
+        "p50": 135738.5,
+        "p75": 224319.25,
+        "p90": 277467.7,
+        "p95": 295183.85,
+        "p99": 309356.77,
+        "p100": 312900.0
+      },
+      "historical_edge_incidences": 49523362648,
+      "missing_targets_fraction": 0.0023142660389925606,
+      "targets_without_history_fraction": 0.0026021381560379767,
+      "new_values_fraction_among_observed_targets": 0.00028853987507920705,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.0019444444444444444,
+        "p50": 0.0044444444444444444,
+        "p75": 0.010833333333333334,
+        "p90": 0.028333333333333332,
+        "p95": 0.06666666666666667,
+        "p99": 1.828322222222212,
+        "p100": 2278.45
+      },
+      "farthest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 494.8747916666667,
+        "p50": 1045.5795833333332,
+        "p75": 1753.7370833333332,
+        "p90": 2179.835277777778,
+        "p95": 2276.7984583333337,
+        "p99": 2376.362197222222,
+        "p100": 2405.3811111111113
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.008611110970377922,
+        "p50": 0.01805555634200573,
+        "p75": 0.03638888895511627,
+        "p90": 0.1066666692495346,
+        "p95": 0.25083333253860474,
+        "p99": 12.719632987976121,
+        "p100": 2278.449951171875
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9999757448417116,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11955,
+        "historical_edges": 1405910842,
+        "fraud_historical_edges": 38198626,
+        "edge_weighted_fraud_rate": 0.027170020216687397,
+        "root_weighted_fraud_rate": 0.05210256377332981
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 341447,
+        "historical_edges": 48117451806,
+        "fraud_historical_edges": 1121457094,
+        "edge_weighted_fraud_rate": 0.02330666009749419,
+        "root_weighted_fraud_rate": 0.028524442701791195
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 799,
+            "historical_edges": 6918353,
+            "fraud_historical_edges": 170267,
+            "edge_weighted_fraud_rate": 0.024610915343579606,
+            "root_weighted_fraud_rate": 0.05325142261807259
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 26753,
+            "historical_edges": 308261213,
+            "fraud_historical_edges": 6283987,
+            "edge_weighted_fraud_rate": 0.020385266569362393,
+            "root_weighted_fraud_rate": 0.024453366220134512
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 715,
+            "historical_edges": 18353600,
+            "fraud_historical_edges": 448734,
+            "edge_weighted_fraud_rate": 0.024449372330224043,
+            "root_weighted_fraud_rate": 0.05397208942980094
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27729,
+            "historical_edges": 954439019,
+            "fraud_historical_edges": 19737524,
+            "edge_weighted_fraud_rate": 0.02067971196387142,
+            "root_weighted_fraud_rate": 0.02782731408924519
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 867,
+            "historical_edges": 34922267,
+            "fraud_historical_edges": 864323,
+            "edge_weighted_fraud_rate": 0.02474991099518253,
+            "root_weighted_fraud_rate": 0.057078751125809325
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34820,
+            "historical_edges": 2037857725,
+            "fraud_historical_edges": 40141166,
+            "edge_weighted_fraud_rate": 0.01969772742599094,
+            "root_weighted_fraud_rate": 0.028051157011613332
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 724,
+            "historical_edges": 47048477,
+            "fraud_historical_edges": 1030425,
+            "edge_weighted_fraud_rate": 0.02190134656218521,
+            "root_weighted_fraud_rate": 0.045442932131679
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 34176,
+            "historical_edges": 2889967823,
+            "fraud_historical_edges": 53284479,
+            "edge_weighted_fraud_rate": 0.018437741270311715,
+            "root_weighted_fraud_rate": 0.02639434306592183
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 889,
+            "historical_edges": 66768028,
+            "fraud_historical_edges": 1591455,
+            "edge_weighted_fraud_rate": 0.023835584900006333,
+            "root_weighted_fraud_rate": 0.05035102237731638
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23645,
+            "historical_edges": 2556224437,
+            "fraud_historical_edges": 48307550,
+            "edge_weighted_fraud_rate": 0.018898008054681625,
+            "root_weighted_fraud_rate": 0.02564427218904292
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 803,
+            "historical_edges": 76587047,
+            "fraud_historical_edges": 1828235,
+            "edge_weighted_fraud_rate": 0.023871334274058117,
+            "root_weighted_fraud_rate": 0.04775104888706883
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 20114,
+            "historical_edges": 2596311306,
+            "fraud_historical_edges": 51128885,
+            "edge_weighted_fraud_rate": 0.019692894639345686,
+            "root_weighted_fraud_rate": 0.024823525216612678
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 823,
+            "historical_edges": 96253677,
+            "fraud_historical_edges": 2312420,
+            "edge_weighted_fraud_rate": 0.024024225069344624,
+            "root_weighted_fraud_rate": 0.04586255035629158
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19739,
+            "historical_edges": 2929951190,
+            "fraud_historical_edges": 60584433,
+            "edge_weighted_fraud_rate": 0.020677625349792943,
+            "root_weighted_fraud_rate": 0.025286358772168404
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 860,
+            "historical_edges": 108966581,
+            "fraud_historical_edges": 2794675,
+            "edge_weighted_fraud_rate": 0.02564708348516505,
+            "root_weighted_fraud_rate": 0.05026596340431243
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18897,
+            "historical_edges": 3086064847,
+            "fraud_historical_edges": 68346549,
+            "edge_weighted_fraud_rate": 0.02214682853033386,
+            "root_weighted_fraud_rate": 0.027690367171818997
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 927,
+            "historical_edges": 132876166,
+            "fraud_historical_edges": 3493986,
+            "edge_weighted_fraud_rate": 0.026295054298902634,
+            "root_weighted_fraud_rate": 0.048497250626542796
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20501,
+            "historical_edges": 3662302500,
+            "fraud_historical_edges": 85147521,
+            "edge_weighted_fraud_rate": 0.02324972363697428,
+            "root_weighted_fraud_rate": 0.029826353125517444
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 996,
+            "historical_edges": 153234858,
+            "fraud_historical_edges": 4253755,
+            "edge_weighted_fraud_rate": 0.027759708564483416,
+            "root_weighted_fraud_rate": 0.055171160844406646
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21535,
+            "historical_edges": 4229081185,
+            "fraud_historical_edges": 102859080,
+            "edge_weighted_fraud_rate": 0.024321850421038915,
+            "root_weighted_fraud_rate": 0.031013818616180567
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 880,
+            "historical_edges": 156179219,
+            "fraud_historical_edges": 4355919,
+            "edge_weighted_fraud_rate": 0.027890515959104648,
+            "root_weighted_fraud_rate": 0.049091254959082
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 20071,
+            "historical_edges": 4245469019,
+            "fraud_historical_edges": 107591058,
+            "edge_weighted_fraud_rate": 0.025342561097134696,
+            "root_weighted_fraud_rate": 0.03278460844446194
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 676,
+            "historical_edges": 113436197,
+            "fraud_historical_edges": 3395205,
+            "edge_weighted_fraud_rate": 0.029930525615205525,
+            "root_weighted_fraud_rate": 0.06107264132418718
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19498,
+            "historical_edges": 4416663466,
+            "fraud_historical_edges": 113582426,
+            "edge_weighted_fraud_rate": 0.025716794334540317,
+            "root_weighted_fraud_rate": 0.033396058224234686
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 890,
+            "historical_edges": 164907645,
+            "fraud_historical_edges": 4921371,
+            "edge_weighted_fraud_rate": 0.0298431949592149,
+            "root_weighted_fraud_rate": 0.056450346312904354
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 20688,
+            "historical_edges": 5079639562,
+            "fraud_historical_edges": 130878673,
+            "edge_weighted_fraud_rate": 0.025765346419278086,
+            "root_weighted_fraud_rate": 0.03260018230447617
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 884,
+            "historical_edges": 182209422,
+            "fraud_historical_edges": 5343824,
+            "edge_weighted_fraud_rate": 0.029327923558201067,
+            "root_weighted_fraud_rate": 0.05474363681032373
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26544,
+            "historical_edges": 7231905808,
+            "fraud_historical_edges": 184822754,
+            "edge_weighted_fraud_rate": 0.025556576496827074,
+            "root_weighted_fraud_rate": 0.031133448702614898
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 222,
+            "historical_edges": 47249305,
+            "fraud_historical_edges": 1394032,
+            "edge_weighted_fraud_rate": 0.02950375672192427,
+            "root_weighted_fraud_rate": 0.05519585583839121
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6737,
+            "historical_edges": 1893312706,
+            "fraud_historical_edges": 48761009,
+            "edge_weighted_fraud_rate": 0.025754334635516886,
+            "root_weighted_fraud_rate": 0.032291424024173426
+          }
+        }
+      }
+    },
+    "card4": {
+      "distinct_entities_train": 4,
+      "entity_degree_train": {
+        "p0": 4180.0,
+        "p25": 5761.0,
+        "p50": 58961.0,
+        "p75": 141574.25,
+        "p90": 195466.7,
+        "p95": 213430.84999999995,
+        "p99": 227802.16999999998,
+        "p100": 231395.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 38642.75,
+        "p50": 82933.0,
+        "p75": 142813.25,
+        "p90": 195961.7,
+        "p95": 213677.84999999998,
+        "p99": 227850.77000000002,
+        "p100": 231394.0
+      },
+      "historical_edge_incidences": 33031220679,
+      "missing_targets_fraction": 0.0023340219685937164,
+      "targets_without_history_fraction": 0.0023453110712229486,
+      "new_values_fraction_among_observed_targets": 1.1315513285827037e-05,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.002777777777777778,
+        "p50": 0.006666666666666667,
+        "p75": 0.015555555555555555,
+        "p90": 0.03361111111111111,
+        "p95": 0.06111111111111111,
+        "p99": 0.35444444444444445,
+        "p100": 16.900833333333335
+      },
+      "farthest_history_hours": {
+        "p0": 0.01138888888888889,
+        "p25": 495.3713888888889,
+        "p50": 1046.7697222222223,
+        "p75": 1754.4425,
+        "p90": 2180.115777777778,
+        "p95": 2277.0644444444442,
+        "p99": 2376.4984,
+        "p100": 2405.3791666666666
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.012777777388691902,
+        "p50": 0.02777777798473835,
+        "p75": 0.054999999701976776,
+        "p90": 0.1111111119389534,
+        "p95": 0.2108333259820938,
+        "p99": 1.338611125946045,
+        "p100": 24.06833267211914
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9999841589263356,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11963,
+        "historical_edges": 1181541448,
+        "fraud_historical_edges": 36510626,
+        "edge_weighted_fraud_rate": 0.030900842337610486,
+        "root_weighted_fraud_rate": 0.030136264801386696
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 341530,
+        "historical_edges": 31849679231,
+        "fraud_historical_edges": 977006899,
+        "edge_weighted_fraud_rate": 0.030675564796553978,
+        "root_weighted_fraud_rate": 0.029363777876820613
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 804,
+            "historical_edges": 6132487,
+            "fraud_historical_edges": 163767,
+            "edge_weighted_fraud_rate": 0.026704826280104628,
+            "root_weighted_fraud_rate": 0.025981699795741525
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 26785,
+            "historical_edges": 191488431,
+            "fraud_historical_edges": 5080227,
+            "edge_weighted_fraud_rate": 0.02653020327896467,
+            "root_weighted_fraud_rate": 0.025402299623856206
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 715,
+            "historical_edges": 14785560,
+            "fraud_historical_edges": 405219,
+            "edge_weighted_fraud_rate": 0.027406401921875125,
+            "root_weighted_fraud_rate": 0.028557870896834533
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27745,
+            "historical_edges": 609355174,
+            "fraud_historical_edges": 16425429,
+            "edge_weighted_fraud_rate": 0.02695542714797725,
+            "root_weighted_fraud_rate": 0.027806622594717282
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 869,
+            "historical_edges": 34571929,
+            "fraud_historical_edges": 901831,
+            "edge_weighted_fraud_rate": 0.026085643066084047,
+            "root_weighted_fraud_rate": 0.026646405168634344
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34832,
+            "historical_edges": 1332548643,
+            "fraud_historical_edges": 34814990,
+            "edge_weighted_fraud_rate": 0.026126618478722205,
+            "root_weighted_fraud_rate": 0.026397287472901532
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 724,
+            "historical_edges": 42280708,
+            "fraud_historical_edges": 1041380,
+            "edge_weighted_fraud_rate": 0.024630145739281375,
+            "root_weighted_fraud_rate": 0.02518170164013614
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 34180,
+            "historical_edges": 1945824091,
+            "fraud_historical_edges": 47834154,
+            "edge_weighted_fraud_rate": 0.024582979633794657,
+            "root_weighted_fraud_rate": 0.02465899399103966
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 889,
+            "historical_edges": 62938075,
+            "fraud_historical_edges": 1616988,
+            "edge_weighted_fraud_rate": 0.025691729529382652,
+            "root_weighted_fraud_rate": 0.026242687207456265
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23650,
+            "historical_edges": 1719691683,
+            "fraud_historical_edges": 44198256,
+            "edge_weighted_fraud_rate": 0.025701267521917766,
+            "root_weighted_fraud_rate": 0.026162711560251434
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 803,
+            "historical_edges": 65715282,
+            "fraud_historical_edges": 1787850,
+            "edge_weighted_fraud_rate": 0.027206000576852123,
+            "root_weighted_fraud_rate": 0.027791212644585596
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 20116,
+            "historical_edges": 1729649499,
+            "fraud_historical_edges": 46924989,
+            "edge_weighted_fraud_rate": 0.027129767636234838,
+            "root_weighted_fraud_rate": 0.027665109861424557
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 823,
+            "historical_edges": 78778141,
+            "fraud_historical_edges": 2229901,
+            "edge_weighted_fraud_rate": 0.028306088106344118,
+            "root_weighted_fraud_rate": 0.028635492188119893
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19741,
+            "historical_edges": 1927110581,
+            "fraud_historical_edges": 54524909,
+            "edge_weighted_fraud_rate": 0.02829360677979693,
+            "root_weighted_fraud_rate": 0.028920479993582916
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 861,
+            "historical_edges": 92736955,
+            "fraud_historical_edges": 2751113,
+            "edge_weighted_fraud_rate": 0.0296657680856569,
+            "root_weighted_fraud_rate": 0.03010630642892256
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18899,
+            "historical_edges": 2049568847,
+            "fraud_historical_edges": 60861045,
+            "edge_weighted_fraud_rate": 0.029694559950539684,
+            "root_weighted_fraud_rate": 0.030175202840192476
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 927,
+            "historical_edges": 111911613,
+            "fraud_historical_edges": 3443406,
+            "edge_weighted_fraud_rate": 0.030768978372244533,
+            "root_weighted_fraud_rate": 0.03125125098194031
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20505,
+            "historical_edges": 2452167115,
+            "fraud_historical_edges": 75518733,
+            "edge_weighted_fraud_rate": 0.030796731812464583,
+            "root_weighted_fraud_rate": 0.031312631834770975
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 996,
+            "historical_edges": 125302383,
+            "fraud_historical_edges": 4035637,
+            "edge_weighted_fraud_rate": 0.03220718475880862,
+            "root_weighted_fraud_rate": 0.03256154245129184
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21536,
+            "historical_edges": 2772183634,
+            "fraud_historical_edges": 89311843,
+            "edge_weighted_fraud_rate": 0.03221714532349772,
+            "root_weighted_fraud_rate": 0.032675834009091555
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 880,
+            "historical_edges": 118932064,
+            "fraud_historical_edges": 3912266,
+            "edge_weighted_fraud_rate": 0.032894964305000204,
+            "root_weighted_fraud_rate": 0.03326610254077843
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 20073,
+            "historical_edges": 2849197394,
+            "fraud_historical_edges": 93483793,
+            "edge_weighted_fraud_rate": 0.03281057086352228,
+            "root_weighted_fraud_rate": 0.03327297695898628
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 676,
+            "historical_edges": 102083081,
+            "fraud_historical_edges": 3373674,
+            "edge_weighted_fraud_rate": 0.03304831679208428,
+            "root_weighted_fraud_rate": 0.033611524842260695
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19498,
+            "historical_edges": 2980573572,
+            "fraud_historical_edges": 98731450,
+            "edge_weighted_fraud_rate": 0.03312498336813408,
+            "root_weighted_fraud_rate": 0.033626807429233636
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 890,
+            "historical_edges": 131461794,
+            "fraud_historical_edges": 4394764,
+            "edge_weighted_fraud_rate": 0.033429971296451345,
+            "root_weighted_fraud_rate": 0.03510151129020055
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 20688,
+            "historical_edges": 3379212799,
+            "fraud_historical_edges": 112549077,
+            "edge_weighted_fraud_rate": 0.03330630051866112,
+            "root_weighted_fraud_rate": 0.03387883171050485
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 884,
+            "historical_edges": 153576988,
+            "fraud_historical_edges": 5106953,
+            "edge_weighted_fraud_rate": 0.03325337387135109,
+            "root_weighted_fraud_rate": 0.034496310985362676
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26545,
+            "historical_edges": 4651727737,
+            "fraud_historical_edges": 154855474,
+            "edge_weighted_fraud_rate": 0.03328988340574499,
+            "root_weighted_fraud_rate": 0.03390010481092871
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 222,
+            "historical_edges": 40334388,
+            "fraud_historical_edges": 1345877,
+            "edge_weighted_fraud_rate": 0.03336797870839146,
+            "root_weighted_fraud_rate": 0.034045990520184
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6737,
+            "historical_edges": 1259380031,
+            "fraud_historical_edges": 41892530,
+            "edge_weighted_fraud_rate": 0.03326440706443121,
+            "root_weighted_fraud_rate": 0.033822378997338864
+          }
+        }
+      }
+    },
+    "card5": {
+      "distinct_entities_train": 108,
+      "entity_degree_train": {
+        "p0": 1.0,
+        "p25": 3.0,
+        "p50": 20.0,
+        "p75": 176.25,
+        "p90": 3155.199999999998,
+        "p95": 11217.599999999988,
+        "p99": 46913.50999999989,
+        "p100": 178802.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 6959.0,
+        "p50": 27720.5,
+        "p75": 90220.25,
+        "p90": 143368.7,
+        "p95": 161084.84999999998,
+        "p99": 175257.77000000002,
+        "p100": 178801.0
+      },
+      "historical_edge_incidences": 18159190005,
+      "missing_targets_fraction": 0.00752418690238313,
+      "targets_without_history_fraction": 0.007828992673372394,
+      "new_values_fraction_among_observed_targets": 0.0003071165734890149,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.005,
+        "p50": 0.015277777777777777,
+        "p75": 0.05527777777777778,
+        "p90": 0.1947222222222222,
+        "p95": 0.4330555555555556,
+        "p99": 4.523786111111145,
+        "p100": 2109.6719444444443
+      },
+      "farthest_history_hours": {
+        "p0": 0.001388888888888889,
+        "p25": 494.4765972222222,
+        "p50": 1046.4295833333333,
+        "p75": 1754.3956249999999,
+        "p90": 2179.7147499999996,
+        "p95": 2276.7429722222223,
+        "p99": 2376.2186833333335,
+        "p100": 2405.361388888889
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.023055555298924446,
+        "p50": 0.060277778655290604,
+        "p75": 0.22555555403232574,
+        "p90": 0.7358333468437195,
+        "p95": 1.6097222566604614,
+        "p99": 20.04824436187736,
+        "p100": 2199.90087890625
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9998253917163086,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11849,
+        "historical_edges": 585130573,
+        "fraud_historical_edges": 16492310,
+        "edge_weighted_fraud_rate": 0.028185691811389933,
+        "root_weighted_fraud_rate": 0.04140516288603922
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 339701,
+        "historical_edges": 17574059432,
+        "fraud_historical_edges": 460910529,
+        "edge_weighted_fraud_rate": 0.02622675374368792,
+        "root_weighted_fraud_rate": 0.028404003787529823
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 792,
+            "historical_edges": 3056926,
+            "fraud_historical_edges": 74046,
+            "edge_weighted_fraud_rate": 0.024222372409407358,
+            "root_weighted_fraud_rate": 0.047466714142280125
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 26623,
+            "historical_edges": 107477569,
+            "fraud_historical_edges": 2414834,
+            "edge_weighted_fraud_rate": 0.022468260330674207,
+            "root_weighted_fraud_rate": 0.026118667542076035
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 702,
+            "historical_edges": 6749443,
+            "fraud_historical_edges": 173630,
+            "edge_weighted_fraud_rate": 0.02572508575892855,
+            "root_weighted_fraud_rate": 0.041144271083563826
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27601,
+            "historical_edges": 348547173,
+            "fraud_historical_edges": 8231665,
+            "edge_weighted_fraud_rate": 0.02361707578675441,
+            "root_weighted_fraud_rate": 0.028333566887500373
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 866,
+            "historical_edges": 16525488,
+            "fraud_historical_edges": 388384,
+            "edge_weighted_fraud_rate": 0.023502119876883516,
+            "root_weighted_fraud_rate": 0.0389946907290634
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34615,
+            "historical_edges": 754961424,
+            "fraud_historical_edges": 16748153,
+            "edge_weighted_fraud_rate": 0.022184117582145495,
+            "root_weighted_fraud_rate": 0.027690645376271215
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 713,
+            "historical_edges": 21072599,
+            "fraud_historical_edges": 467150,
+            "edge_weighted_fraud_rate": 0.022168599136727273,
+            "root_weighted_fraud_rate": 0.03474722823833899
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 33973,
+            "historical_edges": 1106392057,
+            "fraud_historical_edges": 23331277,
+            "edge_weighted_fraud_rate": 0.02108771194838757,
+            "root_weighted_fraud_rate": 0.02544861965204313
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 885,
+            "historical_edges": 28378480,
+            "fraud_historical_edges": 668224,
+            "edge_weighted_fraud_rate": 0.02354685663220863,
+            "root_weighted_fraud_rate": 0.03571052021141642
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23542,
+            "historical_edges": 945071484,
+            "fraud_historical_edges": 20441421,
+            "edge_weighted_fraud_rate": 0.021629497182035384,
+            "root_weighted_fraud_rate": 0.024380283850953942
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 787,
+            "historical_edges": 28885959,
+            "fraud_historical_edges": 717997,
+            "edge_weighted_fraud_rate": 0.024856263210786943,
+            "root_weighted_fraud_rate": 0.038592624055221236
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 20013,
+            "historical_edges": 965851035,
+            "fraud_historical_edges": 21873014,
+            "edge_weighted_fraud_rate": 0.0226463638877811,
+            "root_weighted_fraud_rate": 0.02569356374659461
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 823,
+            "historical_edges": 38676043,
+            "fraud_historical_edges": 974185,
+            "edge_weighted_fraud_rate": 0.0251883317018755,
+            "root_weighted_fraud_rate": 0.039369753526730535
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19633,
+            "historical_edges": 1093862698,
+            "fraud_historical_edges": 25705242,
+            "edge_weighted_fraud_rate": 0.02349951419588494,
+            "root_weighted_fraud_rate": 0.026850041789633627
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 857,
+            "historical_edges": 46454714,
+            "fraud_historical_edges": 1232407,
+            "edge_weighted_fraud_rate": 0.0265292129448908,
+            "root_weighted_fraud_rate": 0.04119825309193514
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18763,
+            "historical_edges": 1154026573,
+            "fraud_historical_edges": 28769564,
+            "edge_weighted_fraud_rate": 0.0249297240402453,
+            "root_weighted_fraud_rate": 0.028262814009722907
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 912,
+            "historical_edges": 57968337,
+            "fraud_historical_edges": 1596278,
+            "edge_weighted_fraud_rate": 0.027537067347645317,
+            "root_weighted_fraud_rate": 0.04258486332575476
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20403,
+            "historical_edges": 1346569150,
+            "fraud_historical_edges": 34936284,
+            "edge_weighted_fraud_rate": 0.025944663888965522,
+            "root_weighted_fraud_rate": 0.02894263663269117
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 991,
+            "historical_edges": 63557799,
+            "fraud_historical_edges": 1863462,
+            "edge_weighted_fraud_rate": 0.029319171357711744,
+            "root_weighted_fraud_rate": 0.04481769092721091
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21419,
+            "historical_edges": 1521248765,
+            "fraud_historical_edges": 41872231,
+            "edge_weighted_fraud_rate": 0.02752490714429602,
+            "root_weighted_fraud_rate": 0.030330383672259403
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 871,
+            "historical_edges": 61927890,
+            "fraud_historical_edges": 1841019,
+            "edge_weighted_fraud_rate": 0.029728430921835056,
+            "root_weighted_fraud_rate": 0.04154441503165857
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 19985,
+            "historical_edges": 1575956574,
+            "fraud_historical_edges": 44751532,
+            "edge_weighted_fraud_rate": 0.02839642458320682,
+            "root_weighted_fraud_rate": 0.032509692578415725
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 674,
+            "historical_edges": 50184979,
+            "fraud_historical_edges": 1540421,
+            "edge_weighted_fraud_rate": 0.030694861902801632,
+            "root_weighted_fraud_rate": 0.04585337832212532
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19399,
+            "historical_edges": 1602427769,
+            "fraud_historical_edges": 46153177,
+            "edge_weighted_fraud_rate": 0.028802032698673236,
+            "root_weighted_fraud_rate": 0.032768136973517124
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 876,
+            "historical_edges": 66114263,
+            "fraud_historical_edges": 2038502,
+            "edge_weighted_fraud_rate": 0.03083301405023603,
+            "root_weighted_fraud_rate": 0.043398417447124076
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 20592,
+            "historical_edges": 1796761070,
+            "fraud_historical_edges": 51852350,
+            "edge_weighted_fraud_rate": 0.02885878977776383,
+            "root_weighted_fraud_rate": 0.031418048413928396
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 879,
+            "historical_edges": 74036464,
+            "fraud_historical_edges": 2261363,
+            "edge_weighted_fraud_rate": 0.030543908742049052,
+            "root_weighted_fraud_rate": 0.04327305728016692
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26425,
+            "historical_edges": 2565975764,
+            "fraud_historical_edges": 73850787,
+            "edge_weighted_fraud_rate": 0.02878078118901516,
+            "root_weighted_fraud_rate": 0.03091593817478633
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 221,
+            "historical_edges": 21541189,
+            "fraud_historical_edges": 655242,
+            "edge_weighted_fraud_rate": 0.03041809809105709,
+            "root_weighted_fraud_rate": 0.043023289966458496
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6715,
+            "historical_edges": 688930327,
+            "fraud_historical_edges": 19978998,
+            "edge_weighted_fraud_rate": 0.029000026877899366,
+            "root_weighted_fraud_rate": 0.03177040637741853
+          }
+        }
+      }
+    },
+    "card6": {
+      "distinct_entities_train": 4,
+      "entity_degree_train": {
+        "p0": 12.0,
+        "p25": 20.25,
+        "p50": 47912.5,
+        "p75": 136267.25,
+        "p90": 209104.7,
+        "p95": 233383.84999999995,
+        "p99": 252807.16999999995,
+        "p100": 257663.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 43860.75,
+        "p50": 88151.0,
+        "p75": 169081.25,
+        "p90": 222229.7,
+        "p95": 239945.84999999998,
+        "p99": 254118.77000000002,
+        "p100": 257662.0
+      },
+      "historical_edge_incidences": 37783938722,
+      "missing_targets_fraction": 0.0023255551416217924,
+      "targets_without_history_fraction": 0.0023368442442510246,
+      "new_values_fraction_among_observed_targets": 1.1315417256011316e-05,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.0022222222222222222,
+        "p50": 0.005833333333333334,
+        "p75": 0.013055555555555556,
+        "p90": 0.0275,
+        "p95": 0.04555555555555556,
+        "p99": 0.1313888888888889,
+        "p100": 474.1738888888889
+      },
+      "farthest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 495.37375,
+        "p50": 1046.7656944444443,
+        "p75": 1754.45,
+        "p90": 2180.1033333333335,
+        "p95": 2277.057152777778,
+        "p99": 2376.498388888889,
+        "p100": 2405.3619444444444
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.011111111380159855,
+        "p50": 0.02388888970017433,
+        "p75": 0.046388890594244,
+        "p90": 0.09444444626569748,
+        "p95": 0.15194444358348846,
+        "p99": 0.43416666984558105,
+        "p100": 937.8427734375
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9999930674511748,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11964,
+        "historical_edges": 1146456083,
+        "fraud_historical_edges": 35779417,
+        "edge_weighted_fraud_rate": 0.03120871137634323,
+        "root_weighted_fraud_rate": 0.03602750602915372
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 341532,
+        "historical_edges": 36637482639,
+        "fraud_historical_edges": 926838401,
+        "edge_weighted_fraud_rate": 0.025297545962216183,
+        "root_weighted_fraud_rate": 0.028041983166712824
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 804,
+            "historical_edges": 5607803,
+            "fraud_historical_edges": 162427,
+            "edge_weighted_fraud_rate": 0.028964462553338625,
+            "root_weighted_fraud_rate": 0.039686285285286095
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 26787,
+            "historical_edges": 221293469,
+            "fraud_historical_edges": 4897994,
+            "edge_weighted_fraud_rate": 0.02213347742314076,
+            "root_weighted_fraud_rate": 0.027330694116952343
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 715,
+            "historical_edges": 14892662,
+            "fraud_historical_edges": 415214,
+            "edge_weighted_fraud_rate": 0.027880442059317535,
+            "root_weighted_fraud_rate": 0.03494529209072174
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27746,
+            "historical_edges": 642761044,
+            "fraud_historical_edges": 15804664,
+            "edge_weighted_fraud_rate": 0.02458870858390105,
+            "root_weighted_fraud_rate": 0.029819757190321386
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 869,
+            "historical_edges": 32669767,
+            "fraud_historical_edges": 846802,
+            "edge_weighted_fraud_rate": 0.02592005017972733,
+            "root_weighted_fraud_rate": 0.02929404960724813
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34832,
+            "historical_edges": 1380357132,
+            "fraud_historical_edges": 34273921,
+            "edge_weighted_fraud_rate": 0.024829748914572927,
+            "root_weighted_fraud_rate": 0.027859877688874594
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 724,
+            "historical_edges": 40331258,
+            "fraud_historical_edges": 995153,
+            "edge_weighted_fraud_rate": 0.02467448449041684,
+            "root_weighted_fraud_rate": 0.026893936034038113
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 34179,
+            "historical_edges": 2010252204,
+            "fraud_historical_edges": 46310556,
+            "edge_weighted_fraud_rate": 0.023037187029493738,
+            "root_weighted_fraud_rate": 0.0250703379830597
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 889,
+            "historical_edges": 63276310,
+            "fraud_historical_edges": 1582565,
+            "edge_weighted_fraud_rate": 0.02501038698369105,
+            "root_weighted_fraud_rate": 0.02748421741067036
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23649,
+            "historical_edges": 1932991089,
+            "fraud_historical_edges": 42705469,
+            "edge_weighted_fraud_rate": 0.02209294664782596,
+            "root_weighted_fraud_rate": 0.023581691081333844
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 803,
+            "historical_edges": 63911785,
+            "fraud_historical_edges": 1766001,
+            "edge_weighted_fraud_rate": 0.027631852247594086,
+            "root_weighted_fraud_rate": 0.03115329642812744
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 20116,
+            "historical_edges": 1929904127,
+            "fraud_historical_edges": 44821131,
+            "edge_weighted_fraud_rate": 0.023224537619738455,
+            "root_weighted_fraud_rate": 0.02529488515294707
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 823,
+            "historical_edges": 73927350,
+            "fraud_historical_edges": 2145046,
+            "edge_weighted_fraud_rate": 0.029015594363926207,
+            "root_weighted_fraud_rate": 0.03338231421878653
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19741,
+            "historical_edges": 2152536019,
+            "fraud_historical_edges": 51816198,
+            "edge_weighted_fraud_rate": 0.02407216304053865,
+            "root_weighted_fraud_rate": 0.02664133602332668
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 862,
+            "historical_edges": 85138294,
+            "fraud_historical_edges": 2610399,
+            "edge_weighted_fraud_rate": 0.03066069188560438,
+            "root_weighted_fraud_rate": 0.03565494448120355
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18899,
+            "historical_edges": 2291589374,
+            "fraud_historical_edges": 57585150,
+            "edge_weighted_fraud_rate": 0.025128912995212728,
+            "root_weighted_fraud_rate": 0.028120025207033533
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 927,
+            "historical_edges": 99339245,
+            "fraud_historical_edges": 3225193,
+            "edge_weighted_fraud_rate": 0.03246645371625283,
+            "root_weighted_fraud_rate": 0.03836561520804509
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20505,
+            "historical_edges": 2781982323,
+            "fraud_historical_edges": 70754401,
+            "edge_weighted_fraud_rate": 0.025433087915418793,
+            "root_weighted_fraud_rate": 0.028681426156940408
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 996,
+            "historical_edges": 116918559,
+            "fraud_historical_edges": 3948450,
+            "edge_weighted_fraud_rate": 0.03377094307157857,
+            "root_weighted_fraud_rate": 0.04062667869719466
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21537,
+            "historical_edges": 3277852618,
+            "fraud_historical_edges": 84563542,
+            "edge_weighted_fraud_rate": 0.025798457665737552,
+            "root_weighted_fraud_rate": 0.029261401663702672
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 880,
+            "historical_edges": 114092701,
+            "fraud_historical_edges": 3901640,
+            "edge_weighted_fraud_rate": 0.03419710433535972,
+            "root_weighted_fraud_rate": 0.04182544786018412
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 20073,
+            "historical_edges": 3278646576,
+            "fraud_historical_edges": 87530107,
+            "edge_weighted_fraud_rate": 0.02669702420527073,
+            "root_weighted_fraud_rate": 0.03100020221204463
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 676,
+            "historical_edges": 95720403,
+            "fraud_historical_edges": 3257693,
+            "edge_weighted_fraud_rate": 0.034033423365340404,
+            "root_weighted_fraud_rate": 0.041975735141029584
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19498,
+            "historical_edges": 3480952115,
+            "fraud_historical_edges": 92403612,
+            "edge_weighted_fraud_rate": 0.02654549931951592,
+            "root_weighted_fraud_rate": 0.030802517188757865
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 890,
+            "historical_edges": 135993899,
+            "fraud_historical_edges": 4635740,
+            "edge_weighted_fraud_rate": 0.034087852720510646,
+            "root_weighted_fraud_rate": 0.04250649860429728
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 20688,
+            "historical_edges": 4039471270,
+            "fraud_historical_edges": 105925598,
+            "edge_weighted_fraud_rate": 0.02622263928120474,
+            "root_weighted_fraud_rate": 0.030330631862929384
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 884,
+            "historical_edges": 163565138,
+            "fraud_historical_edges": 4972643,
+            "edge_weighted_fraud_rate": 0.03040160672869056,
+            "root_weighted_fraud_rate": 0.03794581394234376
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26545,
+            "historical_edges": 5696672712,
+            "fraud_historical_edges": 147682848,
+            "edge_weighted_fraud_rate": 0.02592440455441773,
+            "root_weighted_fraud_rate": 0.029895867817652744
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 222,
+            "historical_edges": 41070909,
+            "fraud_historical_edges": 1314451,
+            "edge_weighted_fraud_rate": 0.032004429217770664,
+            "root_weighted_fraud_rate": 0.0403961325723766
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6737,
+            "historical_edges": 1520220567,
+            "fraud_historical_edges": 39763210,
+            "edge_weighted_fraud_rate": 0.026156211054602842,
+            "root_weighted_fraud_rate": 0.03033037861469284
+          }
+        }
+      }
+    },
+    "ProductCD": {
+      "distinct_entities_train": 5,
+      "entity_degree_train": {
+        "p0": 6314.0,
+        "p25": 26612.0,
+        "p50": 28182.0,
+        "p75": 41081.0,
+        "p90": 167713.40000000002,
+        "p95": 209924.19999999995,
+        "p99": 243692.84,
+        "p100": 252135.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 20566.0,
+        "p50": 74972.5,
+        "p75": 163553.25,
+        "p90": 216701.7,
+        "p95": 234417.84999999998,
+        "p99": 248590.77000000002,
+        "p100": 252134.0
+      },
+      "historical_edge_incidences": 33400814561,
+      "missing_targets_fraction": 0.0,
+      "targets_without_history_fraction": 1.4111378286540002e-05,
+      "new_values_fraction_among_observed_targets": 1.4111378286540002e-05,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.0025,
+        "p50": 0.006944444444444444,
+        "p75": 0.017777777777777778,
+        "p90": 0.0525,
+        "p95": 0.11388888888888889,
+        "p99": 0.49472222222222223,
+        "p100": 11.171666666666667
+      },
+      "farthest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 495.82916666666665,
+        "p50": 1049.3775,
+        "p75": 1765.7891666666667,
+        "p90": 2179.761,
+        "p95": 2276.9224999999997,
+        "p99": 2376.4854055555556,
+        "p100": 2405.3811111111113
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.012500000186264515,
+        "p50": 0.027222221717238426,
+        "p75": 0.06277777999639511,
+        "p90": 0.2058333307504654,
+        "p95": 0.4302777647972107,
+        "p99": 1.6868416702747036,
+        "p100": 16.498611450195312
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9999804176931432,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 11988,
+        "historical_edges": 811274371,
+        "fraud_historical_edges": 24140682,
+        "edge_weighted_fraud_rate": 0.029756495290543326,
+        "root_weighted_fraud_rate": 0.050195459950355625
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 342331,
+        "historical_edges": 32589540190,
+        "fraud_historical_edges": 703739787,
+        "edge_weighted_fraud_rate": 0.02159403854418113,
+        "root_weighted_fraud_rate": 0.027944800722215394
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 804,
+            "historical_edges": 4611231,
+            "fraud_historical_edges": 122769,
+            "edge_weighted_fraud_rate": 0.02662391018797367,
+            "root_weighted_fraud_rate": 0.04924917994698439
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 26787,
+            "historical_edges": 198446148,
+            "fraud_historical_edges": 3934382,
+            "edge_weighted_fraud_rate": 0.019825942905175465,
+            "root_weighted_fraud_rate": 0.02521693562711124
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 717,
+            "historical_edges": 10378526,
+            "fraud_historical_edges": 294028,
+            "edge_weighted_fraud_rate": 0.02833041994595379,
+            "root_weighted_fraud_rate": 0.051851267956971044
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 27746,
+            "historical_edges": 505174049,
+            "fraud_historical_edges": 10704588,
+            "edge_weighted_fraud_rate": 0.021189900829604966,
+            "root_weighted_fraud_rate": 0.028151645788314326
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 869,
+            "historical_edges": 18075330,
+            "fraud_historical_edges": 565888,
+            "edge_weighted_fraud_rate": 0.03130720158359488,
+            "root_weighted_fraud_rate": 0.05307418811125958
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 34832,
+            "historical_edges": 908339887,
+            "fraud_historical_edges": 19508358,
+            "edge_weighted_fraud_rate": 0.021476936419065343,
+            "root_weighted_fraud_rate": 0.027918119409225235
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 724,
+            "historical_edges": 23842300,
+            "fraud_historical_edges": 662402,
+            "edge_weighted_fraud_rate": 0.027782638419951097,
+            "root_weighted_fraud_rate": 0.042733676528818876
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 34182,
+            "historical_edges": 1201920618,
+            "fraud_historical_edges": 25006344,
+            "edge_weighted_fraud_rate": 0.020805320772024564,
+            "root_weighted_fraud_rate": 0.02550944969117979
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 889,
+            "historical_edges": 33978186,
+            "fraud_historical_edges": 1049722,
+            "edge_weighted_fraud_rate": 0.030893997696051227,
+            "root_weighted_fraud_rate": 0.0467324935439199
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 23650,
+            "historical_edges": 1510939146,
+            "fraud_historical_edges": 31399027,
+            "edge_weighted_fraud_rate": 0.0207811327697244,
+            "root_weighted_fraud_rate": 0.02666641699101907
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 803,
+            "historical_edges": 39665808,
+            "fraud_historical_edges": 1151018,
+            "edge_weighted_fraud_rate": 0.029017888656144356,
+            "root_weighted_fraud_rate": 0.045071661774512266
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 20116,
+            "historical_edges": 1644205349,
+            "fraud_historical_edges": 33115960,
+            "edge_weighted_fraud_rate": 0.020141012203944608,
+            "root_weighted_fraud_rate": 0.025717083799554705
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 823,
+            "historical_edges": 51321391,
+            "fraud_historical_edges": 1397409,
+            "edge_weighted_fraud_rate": 0.0272285877832111,
+            "root_weighted_fraud_rate": 0.04351463090251917
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 19741,
+            "historical_edges": 1943364970,
+            "fraud_historical_edges": 38887393,
+            "edge_weighted_fraud_rate": 0.020010339591538483,
+            "root_weighted_fraud_rate": 0.02517972588970554
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 862,
+            "historical_edges": 60362795,
+            "fraud_historical_edges": 1717040,
+            "edge_weighted_fraud_rate": 0.028445336237329633,
+            "root_weighted_fraud_rate": 0.0466419468510813
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 18899,
+            "historical_edges": 2088742570,
+            "fraud_historical_edges": 43437358,
+            "edge_weighted_fraud_rate": 0.02079593657154218,
+            "root_weighted_fraud_rate": 0.027153671413242462
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 927,
+            "historical_edges": 71887699,
+            "fraud_historical_edges": 2128728,
+            "edge_weighted_fraud_rate": 0.029611853343643673,
+            "root_weighted_fraud_rate": 0.050126590292158706
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 20505,
+            "historical_edges": 2551225476,
+            "fraud_historical_edges": 54867125,
+            "edge_weighted_fraud_rate": 0.02150618419114595,
+            "root_weighted_fraud_rate": 0.028706286911814288
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 996,
+            "historical_edges": 79981099,
+            "fraud_historical_edges": 2634274,
+            "edge_weighted_fraud_rate": 0.03293620659050959,
+            "root_weighted_fraud_rate": 0.05724123539393352
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 21538,
+            "historical_edges": 3025294096,
+            "fraud_historical_edges": 66135283,
+            "edge_weighted_fraud_rate": 0.021860778126478055,
+            "root_weighted_fraud_rate": 0.02956570084162442
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 880,
+            "historical_edges": 78610084,
+            "fraud_historical_edges": 2440745,
+            "edge_weighted_fraud_rate": 0.031048751964188208,
+            "root_weighted_fraud_rate": 0.05333747085853307
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 20073,
+            "historical_edges": 2957470686,
+            "fraud_historical_edges": 66403625,
+            "edge_weighted_fraud_rate": 0.022452843003428504,
+            "root_weighted_fraud_rate": 0.03157793262773363
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 676,
+            "historical_edges": 62890312,
+            "fraud_historical_edges": 2040499,
+            "edge_weighted_fraud_rate": 0.032445362967828816,
+            "root_weighted_fraud_rate": 0.056293969094967505
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 19499,
+            "historical_edges": 3215729556,
+            "fraud_historical_edges": 71775025,
+            "edge_weighted_fraud_rate": 0.02231998174911199,
+            "root_weighted_fraud_rate": 0.03161619074178758
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 912,
+            "historical_edges": 113416053,
+            "fraud_historical_edges": 3336764,
+            "edge_weighted_fraud_rate": 0.0294205618317541,
+            "root_weighted_fraud_rate": 0.052965847862030145
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 21479,
+            "historical_edges": 3910753220,
+            "fraud_historical_edges": 86916616,
+            "edge_weighted_fraud_rate": 0.022225032138438027,
+            "root_weighted_fraud_rate": 0.030868793616575903
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 884,
+            "historical_edges": 129821927,
+            "fraud_historical_edges": 3661928,
+            "edge_weighted_fraud_rate": 0.028207315086302795,
+            "root_weighted_fraud_rate": 0.051722915608718556
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 26545,
+            "historical_edges": 5488518501,
+            "fraud_historical_edges": 119586112,
+            "edge_weighted_fraud_rate": 0.02178841375467926,
+            "root_weighted_fraud_rate": 0.028693249539369237
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 222,
+            "historical_edges": 32431630,
+            "fraud_historical_edges": 937468,
+            "edge_weighted_fraud_rate": 0.028905978515418436,
+            "root_weighted_fraud_rate": 0.052495335395188865
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6739,
+            "historical_edges": 1439415918,
+            "fraud_historical_edges": 32062591,
+            "edge_weighted_fraud_rate": 0.022274723100568074,
+            "root_weighted_fraud_rate": 0.03067170774453577
+          }
+        }
+      }
+    },
+    "addr1": {
+      "distinct_entities_train": 308,
+      "entity_degree_train": {
+        "p0": 1.0,
+        "p25": 1.0,
+        "p50": 3.0,
+        "p75": 23.75,
+        "p90": 2909.9000000000005,
+        "p95": 5567.849999999987,
+        "p99": 23103.38000000006,
+        "p100": 28752.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 914.0,
+        "p50": 3492.0,
+        "p75": 8753.0,
+        "p90": 16867.0,
+        "p95": 21296.0,
+        "p99": 25306.77000000002,
+        "p100": 28751.0
+      },
+      "historical_edge_incidences": 2123707554,
+      "missing_targets_fraction": 0.10986272451202854,
+      "targets_without_history_fraction": 0.1107319854144794,
+      "new_values_fraction_among_observed_targets": 0.0009765470185195167,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.0325,
+        "p50": 0.09472222222222222,
+        "p75": 0.2866666666666667,
+        "p90": 0.8147222222222222,
+        "p95": 1.5809999999999935,
+        "p99": 7.7091666666666665,
+        "p100": 2217.2516666666666
+      },
+      "farthest_history_hours": {
+        "p0": 0.006944444444444444,
+        "p25": 479.08722222222224,
+        "p50": 1047.0297222222223,
+        "p75": 1764.4141666666667,
+        "p90": 2181.5325555555555,
+        "p95": 2276.9261666666666,
+        "p99": 2376.179133333333,
+        "p100": 2405.3505555555557
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.16138888895511627,
+        "p50": 0.41972222924232483,
+        "p75": 1.1375000476837158,
+        "p90": 3.165555477142334,
+        "p95": 7.210833549499512,
+        "p99": 18.439167022705078,
+        "p100": 2287.389404296875
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9966434893605883,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 7803,
+        "historical_edges": 54131587,
+        "fraud_historical_edges": 1242403,
+        "edge_weighted_fraud_rate": 0.02295153474809449,
+        "root_weighted_fraud_rate": 0.031625769142453186
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 307286,
+        "historical_edges": 2069575967,
+        "fraud_historical_edges": 44866792,
+        "edge_weighted_fraud_rate": 0.021679219664034684,
+        "root_weighted_fraud_rate": 0.021010904539697717
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 623,
+            "historical_edges": 270545,
+            "fraud_historical_edges": 7798,
+            "edge_weighted_fraud_rate": 0.028823301114417194,
+            "root_weighted_fraud_rate": 0.07767498731980092
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 25060,
+            "historical_edges": 13267529,
+            "fraud_historical_edges": 262103,
+            "edge_weighted_fraud_rate": 0.01975522344816431,
+            "root_weighted_fraud_rate": 0.020480978955648724
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 562,
+            "historical_edges": 799551,
+            "fraud_historical_edges": 19957,
+            "edge_weighted_fraud_rate": 0.024960258945333068,
+            "root_weighted_fraud_rate": 0.05729473514331389
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 26402,
+            "historical_edges": 41013110,
+            "fraud_historical_edges": 833274,
+            "edge_weighted_fraud_rate": 0.020317259529940547,
+            "root_weighted_fraud_rate": 0.02364697117543415
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 492,
+            "historical_edges": 1420463,
+            "fraud_historical_edges": 28213,
+            "edge_weighted_fraud_rate": 0.019861833782365328,
+            "root_weighted_fraud_rate": 0.028465598607903122
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 30442,
+            "historical_edges": 88266899,
+            "fraud_historical_edges": 1634873,
+            "edge_weighted_fraud_rate": 0.018521926322573087,
+            "root_weighted_fraud_rate": 0.018188429633102313
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 451,
+            "historical_edges": 2170267,
+            "fraud_historical_edges": 40735,
+            "edge_weighted_fraud_rate": 0.01876957996412423,
+            "root_weighted_fraud_rate": 0.022396837588899363
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 29492,
+            "historical_edges": 129393161,
+            "fraud_historical_edges": 2222155,
+            "edge_weighted_fraud_rate": 0.017173666543319085,
+            "root_weighted_fraud_rate": 0.016891911559424478
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 502,
+            "historical_edges": 2760851,
+            "fraud_historical_edges": 51309,
+            "edge_weighted_fraud_rate": 0.018584487174425568,
+            "root_weighted_fraud_rate": 0.019329574421133536
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 20613,
+            "historical_edges": 109501929,
+            "fraud_historical_edges": 2017659,
+            "edge_weighted_fraud_rate": 0.018425784992335614,
+            "root_weighted_fraud_rate": 0.017676058649134466
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 500,
+            "historical_edges": 3034603,
+            "fraud_historical_edges": 60805,
+            "edge_weighted_fraud_rate": 0.020037217388897327,
+            "root_weighted_fraud_rate": 0.022151978196724466
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 18056,
+            "historical_edges": 112551869,
+            "fraud_historical_edges": 2185802,
+            "edge_weighted_fraud_rate": 0.019420397185940998,
+            "root_weighted_fraud_rate": 0.018852117970595265
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 561,
+            "historical_edges": 3456352,
+            "fraud_historical_edges": 74136,
+            "edge_weighted_fraud_rate": 0.02144920424771551,
+            "root_weighted_fraud_rate": 0.02382560513404382
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 18082,
+            "historical_edges": 126179700,
+            "fraud_historical_edges": 2567269,
+            "edge_weighted_fraud_rate": 0.0203461333320653,
+            "root_weighted_fraud_rate": 0.01986609846182823
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 571,
+            "historical_edges": 4221003,
+            "fraud_historical_edges": 95987,
+            "edge_weighted_fraud_rate": 0.022740329727318365,
+            "root_weighted_fraud_rate": 0.02440700986338221
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 17060,
+            "historical_edges": 133270505,
+            "fraud_historical_edges": 2815358,
+            "edge_weighted_fraud_rate": 0.02112513942976355,
+            "root_weighted_fraud_rate": 0.020957898426642804
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 601,
+            "historical_edges": 4339482,
+            "fraud_historical_edges": 102014,
+            "edge_weighted_fraud_rate": 0.023508335787543307,
+            "root_weighted_fraud_rate": 0.026495660065165346
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 18342,
+            "historical_edges": 157336361,
+            "fraud_historical_edges": 3429823,
+            "edge_weighted_fraud_rate": 0.021799302959600038,
+            "root_weighted_fraud_rate": 0.02202343896227423
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 585,
+            "historical_edges": 5069791,
+            "fraud_historical_edges": 118781,
+            "edge_weighted_fraud_rate": 0.023429170946100145,
+            "root_weighted_fraud_rate": 0.02629015442078515
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 19278,
+            "historical_edges": 178056039,
+            "fraud_historical_edges": 3945830,
+            "edge_weighted_fraud_rate": 0.02216060753772019,
+            "root_weighted_fraud_rate": 0.02261925960421395
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 583,
+            "historical_edges": 5666441,
+            "fraud_historical_edges": 133139,
+            "edge_weighted_fraud_rate": 0.023496053342830184,
+            "root_weighted_fraud_rate": 0.025207020526872518
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 17751,
+            "historical_edges": 179832542,
+            "fraud_historical_edges": 4090742,
+            "edge_weighted_fraud_rate": 0.022747506955665454,
+            "root_weighted_fraud_rate": 0.023261124301330906
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 431,
+            "historical_edges": 5022680,
+            "fraud_historical_edges": 123684,
+            "edge_weighted_fraud_rate": 0.024625100543932722,
+            "root_weighted_fraud_rate": 0.027002236256077398
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 17168,
+            "historical_edges": 187768952,
+            "fraud_historical_edges": 4340740,
+            "edge_weighted_fraud_rate": 0.0231174534115736,
+            "root_weighted_fraud_rate": 0.02357698728580008
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 597,
+            "historical_edges": 7610543,
+            "fraud_historical_edges": 183440,
+            "edge_weighted_fraud_rate": 0.02410340497386323,
+            "root_weighted_fraud_rate": 0.026483787942158225
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 19131,
+            "historical_edges": 224646947,
+            "fraud_historical_edges": 5283500,
+            "edge_weighted_fraud_rate": 0.02351912665877449,
+            "root_weighted_fraud_rate": 0.023748115956289246
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 595,
+            "historical_edges": 6760138,
+            "fraud_historical_edges": 164683,
+            "edge_weighted_fraud_rate": 0.024360893224369087,
+            "root_weighted_fraud_rate": 0.026720873180897605
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 24334,
+            "historical_edges": 307089101,
+            "fraud_historical_edges": 7303465,
+            "edge_weighted_fraud_rate": 0.02378288573647555,
+            "root_weighted_fraud_rate": 0.023987612102719175
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 149,
+            "historical_edges": 1528877,
+            "fraud_historical_edges": 37722,
+            "edge_weighted_fraud_rate": 0.024673011628796822,
+            "root_weighted_fraud_rate": 0.03120562253140004
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6075,
+            "historical_edges": 81401323,
+            "fraud_historical_edges": 1934199,
+            "edge_weighted_fraud_rate": 0.023761272283006996,
+            "root_weighted_fraud_rate": 0.02463720807667591
+          }
+        }
+      }
+    },
+    "addr2": {
+      "distinct_entities_train": 64,
+      "entity_degree_train": {
+        "p0": 1.0,
+        "p25": 1.75,
+        "p50": 3.0,
+        "p75": 8.25,
+        "p90": 38.200000000000045,
+        "p95": 68.54999999999987,
+        "p99": 116916.8499999992,
+        "p100": 312283.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 46539.75,
+        "p50": 135120.5,
+        "p75": 223701.25,
+        "p90": 276849.7,
+        "p95": 294565.85,
+        "p99": 308738.77,
+        "p100": 312282.0
+      },
+      "historical_edge_incidences": 48762654066,
+      "missing_targets_fraction": 0.10986272451202854,
+      "targets_without_history_fraction": 0.11004335015409625,
+      "new_values_fraction_among_observed_targets": 0.0002029188609910684,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.0016666666666666668,
+        "p50": 0.0038888888888888888,
+        "p75": 0.008333333333333333,
+        "p90": 0.01638888888888889,
+        "p95": 0.02638888888888889,
+        "p99": 0.095,
+        "p100": 1589.4952777777778
+      },
+      "farthest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 479.3305555555556,
+        "p50": 1047.3983333333333,
+        "p75": 1765.4063888888888,
+        "p90": 2182.1957222222222,
+        "p95": 2277.4897222222216,
+        "p99": 2376.553177777778,
+        "p100": 2405.3811111111113
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.007777777966111898,
+        "p50": 0.016111111268401146,
+        "p75": 0.029444444924592972,
+        "p90": 0.05166666582226753,
+        "p95": 0.08500000089406967,
+        "p99": 0.3305555582046509,
+        "p100": 1995.52587890625
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9999923210291324,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 7803,
+        "historical_edges": 1284935167,
+        "fraud_historical_edges": 28270424,
+        "edge_weighted_fraud_rate": 0.022001440015066535,
+        "root_weighted_fraud_rate": 0.025529555368782885
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 307530,
+        "historical_edges": 47477718899,
+        "fraud_historical_edges": 1034437361,
+        "edge_weighted_fraud_rate": 0.02178784880546963,
+        "root_weighted_fraud_rate": 0.021206425380454995
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 626,
+            "historical_edges": 6455002,
+            "fraud_historical_edges": 134137,
+            "edge_weighted_fraud_rate": 0.020780318890683536,
+            "root_weighted_fraud_rate": 0.041080324013072086
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 25202,
+            "historical_edges": 305870019,
+            "fraud_historical_edges": 6089961,
+            "edge_weighted_fraud_rate": 0.019910290717312835,
+            "root_weighted_fraud_rate": 0.021183966726473623
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 564,
+            "historical_edges": 16964971,
+            "fraud_historical_edges": 348174,
+            "edge_weighted_fraud_rate": 0.020523112005319668,
+            "root_weighted_fraud_rate": 0.0425574960223382
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 26478,
+            "historical_edges": 946365396,
+            "fraud_historical_edges": 18649038,
+            "edge_weighted_fraud_rate": 0.019705959324827216,
+            "root_weighted_fraud_rate": 0.024839349408968828
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 491,
+            "historical_edges": 31803581,
+            "fraud_historical_edges": 580075,
+            "edge_weighted_fraud_rate": 0.018239298272732244,
+            "root_weighted_fraud_rate": 0.018310906156168486
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 30443,
+            "historical_edges": 1997628962,
+            "fraud_historical_edges": 36427593,
+            "edge_weighted_fraud_rate": 0.018235414930873436,
+            "root_weighted_fraud_rate": 0.01828971816997745
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 450,
+            "historical_edges": 43405930,
+            "fraud_historical_edges": 735401,
+            "edge_weighted_fraud_rate": 0.01694240856030501,
+            "root_weighted_fraud_rate": 0.018732757691959288
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 29486,
+            "historical_edges": 2818764198,
+            "fraud_historical_edges": 47882053,
+            "edge_weighted_fraud_rate": 0.01698689554591824,
+            "root_weighted_fraud_rate": 0.017029023030338746
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 502,
+            "historical_edges": 60381901,
+            "fraud_historical_edges": 1061233,
+            "edge_weighted_fraud_rate": 0.017575349275604953,
+            "root_weighted_fraud_rate": 0.021662248360673913
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 20614,
+            "historical_edges": 2501489529,
+            "fraud_historical_edges": 44008994,
+            "edge_weighted_fraud_rate": 0.017593115417753963,
+            "root_weighted_fraud_rate": 0.017573667825737663
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 499,
+            "historical_edges": 70288891,
+            "fraud_historical_edges": 1308993,
+            "edge_weighted_fraud_rate": 0.018623042437815672,
+            "root_weighted_fraud_rate": 0.0185738852641759
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 18056,
+            "historical_edges": 2549439208,
+            "fraud_historical_edges": 47523282,
+            "edge_weighted_fraud_rate": 0.01864068060570911,
+            "root_weighted_fraud_rate": 0.018615631940860827
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 561,
+            "historical_edges": 89475054,
+            "fraud_historical_edges": 1764778,
+            "edge_weighted_fraud_rate": 0.019723687453711957,
+            "root_weighted_fraud_rate": 0.020649691770458847
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 18083,
+            "historical_edges": 2888674608,
+            "fraud_historical_edges": 56962672,
+            "edge_weighted_fraud_rate": 0.01971931066318287,
+            "root_weighted_fraud_rate": 0.01974899622016012
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 570,
+            "historical_edges": 100748557,
+            "fraud_historical_edges": 2113244,
+            "edge_weighted_fraud_rate": 0.020975426973112877,
+            "root_weighted_fraud_rate": 0.021769966276033993
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 17061,
+            "historical_edges": 3034818665,
+            "fraud_historical_edges": 63802561,
+            "edge_weighted_fraud_rate": 0.021023516737860844,
+            "root_weighted_fraud_rate": 0.02108859157047717
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 601,
+            "historical_edges": 117374484,
+            "fraud_historical_edges": 2573513,
+            "edge_weighted_fraud_rate": 0.021925659754125096,
+            "root_weighted_fraud_rate": 0.021916179779152598
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 18347,
+            "historical_edges": 3597821487,
+            "fraud_historical_edges": 78904050,
+            "edge_weighted_fraud_rate": 0.021931063085009587,
+            "root_weighted_fraud_rate": 0.021926280664983738
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 584,
+            "historical_edges": 125817559,
+            "fraud_historical_edges": 2853203,
+            "edge_weighted_fraud_rate": 0.02267730372991897,
+            "root_weighted_fraud_rate": 0.024346562572170646
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 19283,
+            "historical_edges": 4151467717,
+            "fraud_historical_edges": 94140043,
+            "edge_weighted_fraud_rate": 0.02267632784773983,
+            "root_weighted_fraud_rate": 0.02273866040857695
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 583,
+            "historical_edges": 136885526,
+            "fraud_historical_edges": 3193090,
+            "edge_weighted_fraud_rate": 0.02332671753768912,
+            "root_weighted_fraud_rate": 0.023322600375869806
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 17755,
+            "historical_edges": 4163602357,
+            "fraud_historical_edges": 97129864,
+            "edge_weighted_fraud_rate": 0.023328323809957915,
+            "root_weighted_fraud_rate": 0.02331186269646953
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 431,
+            "historical_edges": 106668359,
+            "fraud_historical_edges": 2523457,
+            "edge_weighted_fraud_rate": 0.023657034041369287,
+            "root_weighted_fraud_rate": 0.0237501315525357
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 17174,
+            "historical_edges": 4337368085,
+            "fraud_historical_edges": 102616558,
+            "edge_weighted_fraud_rate": 0.023658715605641294,
+            "root_weighted_fraud_rate": 0.023650707762794338
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 597,
+            "historical_edges": 161925688,
+            "fraud_historical_edges": 3873933,
+            "edge_weighted_fraud_rate": 0.023924141054135893,
+            "root_weighted_fraud_rate": 0.023921610137648375
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 19133,
+            "historical_edges": 5187792149,
+            "fraud_historical_edges": 124141608,
+            "edge_weighted_fraud_rate": 0.023929564723199168,
+            "root_weighted_fraud_rate": 0.0239275388650848
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 595,
+            "historical_edges": 172532522,
+            "fraud_historical_edges": 4142368,
+            "edge_weighted_fraud_rate": 0.024009201001536393,
+            "root_weighted_fraud_rate": 0.028252902947171633
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 24339,
+            "historical_edges": 7131773745,
+            "fraud_historical_edges": 171243075,
+            "edge_weighted_fraud_rate": 0.02401128823247603,
+            "root_weighted_fraud_rate": 0.024155187664459912
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 149,
+            "historical_edges": 44207142,
+            "fraud_historical_edges": 1064825,
+            "edge_weighted_fraud_rate": 0.024087171253911868,
+            "root_weighted_fraud_rate": 0.03769638236164507
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 6076,
+            "historical_edges": 1864842774,
+            "fraud_historical_edges": 44916009,
+            "edge_weighted_fraud_rate": 0.02408568144522837,
+            "root_weighted_fraud_rate": 0.024568064769225125
+          }
+        }
+      }
+    },
+    "P_emaildomain": {
+      "distinct_entities_train": 59,
+      "entity_degree_train": {
+        "p0": 19.0,
+        "p25": 97.0,
+        "p50": 183.0,
+        "p75": 1132.0,
+        "p90": 3915.400000000004,
+        "p95": 23657.899999999972,
+        "p99": 91615.92000000013,
+        "p100": 135247.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 1512.0,
+        "p50": 17281.0,
+        "p75": 53343.0,
+        "p90": 99813.70000000001,
+        "p95": 117529.84999999998,
+        "p99": 131702.77000000002,
+        "p100": 135246.0
+      },
+      "historical_edge_incidences": 11786713764,
+      "missing_targets_fraction": 0.15974080220363282,
+      "targets_without_history_fraction": 0.15990731646741402,
+      "new_values_fraction_among_observed_targets": 0.0001981701172898389,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.006388888888888889,
+        "p50": 0.018333333333333333,
+        "p75": 0.0575,
+        "p90": 0.24544444444445415,
+        "p95": 0.8097222222222222,
+        "p99": 10.098177777777762,
+        "p100": 815.8591666666666
+      },
+      "farthest_history_hours": {
+        "p0": 0.006388888888888889,
+        "p25": 495.5991666666667,
+        "p50": 1045.9805555555556,
+        "p75": 1766.908888888889,
+        "p90": 2177.4044444444444,
+        "p95": 2274.250777777778,
+        "p99": 2374.8427,
+        "p100": 2405.3791666666666
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.029722223058342934,
+        "p50": 0.07305555790662766,
+        "p75": 0.22277778387069702,
+        "p90": 1.0013889074325562,
+        "p95": 3.5041110515593967,
+        "p99": 29.430877075195095,
+        "p100": 1411.0496826171875
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9997250086779998,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 10366,
+        "historical_edges": 478762105,
+        "fraud_historical_edges": 18546852,
+        "edge_weighted_fraud_rate": 0.03873918133098692,
+        "root_weighted_fraud_rate": 0.038143005789671794
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 287299,
+        "historical_edges": 11307951659,
+        "fraud_historical_edges": 418883622,
+        "edge_weighted_fraud_rate": 0.03704328021835948,
+        "root_weighted_fraud_rate": 0.030396146699380424
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 659,
+            "historical_edges": 2185169,
+            "fraud_historical_edges": 71777,
+            "edge_weighted_fraud_rate": 0.03284734498796203,
+            "root_weighted_fraud_rate": 0.03810816398757655
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 21382,
+            "historical_edges": 60981307,
+            "fraud_historical_edges": 1779781,
+            "edge_weighted_fraud_rate": 0.029185681441691633,
+            "root_weighted_fraud_rate": 0.025508233434882427
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 630,
+            "historical_edges": 6479143,
+            "fraud_historical_edges": 227490,
+            "edge_weighted_fraud_rate": 0.03511112503613518,
+            "root_weighted_fraud_rate": 0.03613187074295472
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 23404,
+            "historical_edges": 197777104,
+            "fraud_historical_edges": 6356862,
+            "edge_weighted_fraud_rate": 0.032141546576594626,
+            "root_weighted_fraud_rate": 0.028349603444392277
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 770,
+            "historical_edges": 14210076,
+            "fraud_historical_edges": 494495,
+            "edge_weighted_fraud_rate": 0.03479889903474127,
+            "root_weighted_fraud_rate": 0.03590866841721961
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 30378,
+            "historical_edges": 448383339,
+            "fraud_historical_edges": 14269138,
+            "edge_weighted_fraud_rate": 0.03182352411180916,
+            "root_weighted_fraud_rate": 0.027097829277582097
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 636,
+            "historical_edges": 16718538,
+            "fraud_historical_edges": 531255,
+            "edge_weighted_fraud_rate": 0.031776402936668266,
+            "root_weighted_fraud_rate": 0.031814424271582965
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 30300,
+            "historical_edges": 693154571,
+            "fraud_historical_edges": 20786504,
+            "edge_weighted_fraud_rate": 0.02998826649878646,
+            "root_weighted_fraud_rate": 0.02589743393152348
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 770,
+            "historical_edges": 29226923,
+            "fraud_historical_edges": 986974,
+            "edge_weighted_fraud_rate": 0.033769343423527685,
+            "root_weighted_fraud_rate": 0.03491736234554727
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 19106,
+            "historical_edges": 591293354,
+            "fraud_historical_edges": 18412413,
+            "edge_weighted_fraud_rate": 0.031139218588274543,
+            "root_weighted_fraud_rate": 0.026997614828971075
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 703,
+            "historical_edges": 28032616,
+            "fraud_historical_edges": 989726,
+            "edge_weighted_fraud_rate": 0.03530623042815555,
+            "root_weighted_fraud_rate": 0.0384456847425795
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 16194,
+            "historical_edges": 579894936,
+            "fraud_historical_edges": 19223375,
+            "edge_weighted_fraud_rate": 0.03314975490663709,
+            "root_weighted_fraud_rate": 0.028511043113485752
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 745,
+            "historical_edges": 36438487,
+            "fraud_historical_edges": 1384074,
+            "edge_weighted_fraud_rate": 0.03798384932941919,
+            "root_weighted_fraud_rate": 0.040014874650717604
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 16051,
+            "historical_edges": 644855787,
+            "fraud_historical_edges": 22585324,
+            "edge_weighted_fraud_rate": 0.03502383704280845,
+            "root_weighted_fraud_rate": 0.029398070815845022
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 776,
+            "historical_edges": 36457471,
+            "fraud_historical_edges": 1414292,
+            "edge_weighted_fraud_rate": 0.038792926695326725,
+            "root_weighted_fraud_rate": 0.037380593023133735
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 15560,
+            "historical_edges": 690298509,
+            "fraud_historical_edges": 25406806,
+            "edge_weighted_fraud_rate": 0.036805535096411456,
+            "root_weighted_fraud_rate": 0.03143106981815401
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 795,
+            "historical_edges": 44233147,
+            "fraud_historical_edges": 1731987,
+            "edge_weighted_fraud_rate": 0.03915586200547748,
+            "root_weighted_fraud_rate": 0.036229475404399365
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 17011,
+            "historical_edges": 842703206,
+            "fraud_historical_edges": 31896963,
+            "edge_weighted_fraud_rate": 0.03785076735545254,
+            "root_weighted_fraud_rate": 0.03273621420097644
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 906,
+            "historical_edges": 50429760,
+            "fraud_historical_edges": 2020653,
+            "edge_weighted_fraud_rate": 0.04006866183777198,
+            "root_weighted_fraud_rate": 0.039299126394877724
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 18263,
+            "historical_edges": 1003968283,
+            "fraud_historical_edges": 39161252,
+            "edge_weighted_fraud_rate": 0.039006463314738005,
+            "root_weighted_fraud_rate": 0.034321739258581556
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 761,
+            "historical_edges": 46418888,
+            "fraud_historical_edges": 1885275,
+            "edge_weighted_fraud_rate": 0.04061439386484226,
+            "root_weighted_fraud_rate": 0.04012100917733403
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 17271,
+            "historical_edges": 1015811886,
+            "fraud_historical_edges": 39898068,
+            "edge_weighted_fraud_rate": 0.03927702417138285,
+            "root_weighted_fraud_rate": 0.0346985821773464
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 599,
+            "historical_edges": 42420154,
+            "fraud_historical_edges": 1722262,
+            "edge_weighted_fraud_rate": 0.0406000883447995,
+            "root_weighted_fraud_rate": 0.040779527942274185
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 16896,
+            "historical_edges": 1084418666,
+            "fraud_historical_edges": 43058759,
+            "edge_weighted_fraud_rate": 0.039706766722143454,
+            "root_weighted_fraud_rate": 0.03514750996099885
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 781,
+            "historical_edges": 54103681,
+            "fraud_historical_edges": 2207540,
+            "edge_weighted_fraud_rate": 0.04080202971771921,
+            "root_weighted_fraud_rate": 0.04576564023723029
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 17938,
+            "historical_edges": 1279291863,
+            "fraud_historical_edges": 50849329,
+            "edge_weighted_fraud_rate": 0.03974802816360914,
+            "root_weighted_fraud_rate": 0.035690224494640974
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 716,
+            "historical_edges": 61527059,
+            "fraud_historical_edges": 2499942,
+            "edge_weighted_fraud_rate": 0.04063158617739229,
+            "root_weighted_fraud_rate": 0.038776438408531504
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 22336,
+            "historical_edges": 1736390331,
+            "fraud_historical_edges": 68199144,
+            "edge_weighted_fraud_rate": 0.03927639009641548,
+            "root_weighted_fraud_rate": 0.03500569465202264
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 119,
+            "historical_edges": 9880993,
+            "fraud_historical_edges": 379110,
+            "edge_weighted_fraud_rate": 0.03836760131294496,
+            "root_weighted_fraud_rate": 0.033822874568242206
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 5209,
+            "historical_edges": 438728517,
+            "fraud_historical_edges": 16999904,
+            "edge_weighted_fraud_rate": 0.03874811720980517,
+            "root_weighted_fraud_rate": 0.03429016865811091
+          }
+        }
+      }
+    },
+    "R_emaildomain": {
+      "distinct_entities_train": 60,
+      "entity_degree_train": {
+        "p0": 7.0,
+        "p25": 29.0,
+        "p50": 64.0,
+        "p75": 377.0,
+        "p90": 1427.0,
+        "p95": 7950.099999999981,
+        "p99": 25491.29999999993,
+        "p100": 37309.0
+      },
+      "historical_neighbors_all_past": {
+        "p0": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 38.0,
+        "p90": 11112.700000000012,
+        "p95": 19591.849999999977,
+        "p99": 33764.77000000002,
+        "p100": 37308.0
+      },
+      "historical_edge_incidences": 982940119,
+      "missing_targets_fraction": 0.7444683397116764,
+      "targets_without_history_fraction": 0.7446376762511148,
+      "new_values_fraction_among_observed_targets": 0.0006626832042941872,
+      "nearest_history_hours": {
+        "p0": 0.0002777777777777778,
+        "p25": 0.014444444444444444,
+        "p50": 0.041944444444444444,
+        "p75": 0.1527777777777778,
+        "p90": 0.6947222222222222,
+        "p95": 2.466388888888889,
+        "p99": 25.825611111110906,
+        "p100": 1422.1372222222221
+      },
+      "farthest_history_hours": {
+        "p0": 0.0075,
+        "p25": 448.64444444444445,
+        "p50": 600.8769444444445,
+        "p75": 1436.006111111111,
+        "p90": 1969.2266666666667,
+        "p95": 2162.652777777778,
+        "p99": 2323.1074444444444,
+        "p100": 2405.0602777777776
+      },
+      "recent_sample_elapsed_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.0647222250699997,
+        "p50": 0.19861111044883728,
+        "p75": 0.6263889074325562,
+        "p90": 3.2386112213134766,
+        "p95": 12.85159707069397,
+        "p99": 89.8720573425294,
+        "p100": 1868.467529296875
+      },
+      "high_past_degree_threshold": 512,
+      "historical_edges_through_high_past_degree_fraction": 0.9977845517159118,
+      "fraud_targets": {
+        "target_transactions": 11988,
+        "targets_with_history": 6480,
+        "historical_edges": 105857526,
+        "fraud_historical_edges": 8313353,
+        "edge_weighted_fraud_rate": 0.07853341480888189,
+        "root_weighted_fraud_rate": 0.07664247781917945
+      },
+      "legitimate_targets": {
+        "target_transactions": 342336,
+        "targets_with_history": 84001,
+        "historical_edges": 877082593,
+        "fraud_historical_edges": 59911701,
+        "edge_weighted_fraud_rate": 0.06830793528244153,
+        "root_weighted_fraud_rate": 0.05338976534016501
+      },
+      "week_from_train_start": {
+        "1": {
+          "fraud_rate": 0.029134657196695172,
+          "fraud_targets": {
+            "target_transactions": 804,
+            "targets_with_history": 371,
+            "historical_edges": 279607,
+            "fraud_historical_edges": 26258,
+            "edge_weighted_fraud_rate": 0.09391038135668993,
+            "root_weighted_fraud_rate": 0.09495024519882701
+          },
+          "legitimate_targets": {
+            "target_transactions": 26792,
+            "targets_with_history": 4983,
+            "historical_edges": 2920132,
+            "fraud_historical_edges": 240558,
+            "edge_weighted_fraud_rate": 0.08237915272323305,
+            "root_weighted_fraud_rate": 0.06320224320135923
+          }
+        },
+        "2": {
+          "fraud_rate": 0.02519059832062678,
+          "fraud_targets": {
+            "target_transactions": 717,
+            "targets_with_history": 389,
+            "historical_edges": 1009146,
+            "fraud_historical_edges": 89078,
+            "edge_weighted_fraud_rate": 0.08827067639370319,
+            "root_weighted_fraud_rate": 0.08687741373576717
+          },
+          "legitimate_targets": {
+            "target_transactions": 27746,
+            "targets_with_history": 7833,
+            "historical_edges": 15744101,
+            "fraud_historical_edges": 1166342,
+            "edge_weighted_fraud_rate": 0.07408120666908831,
+            "root_weighted_fraud_rate": 0.05783767733576009
+          }
+        },
+        "3": {
+          "fraud_rate": 0.02434105487241254,
+          "fraud_targets": {
+            "target_transactions": 869,
+            "targets_with_history": 553,
+            "historical_edges": 3137668,
+            "fraud_historical_edges": 221921,
+            "edge_weighted_fraud_rate": 0.07072800563985737,
+            "root_weighted_fraud_rate": 0.06836620923472483
+          },
+          "legitimate_targets": {
+            "target_transactions": 34832,
+            "targets_with_history": 15777,
+            "historical_edges": 74812147,
+            "fraud_historical_edges": 4418602,
+            "edge_weighted_fraud_rate": 0.059062627891163184,
+            "root_weighted_fraud_rate": 0.04723119459286324
+          }
+        },
+        "4": {
+          "fraud_rate": 0.02074141981321263,
+          "fraud_targets": {
+            "target_transactions": 724,
+            "targets_with_history": 430,
+            "historical_edges": 4834893,
+            "fraud_historical_edges": 257985,
+            "edge_weighted_fraud_rate": 0.05335898850295136,
+            "root_weighted_fraud_rate": 0.052934449494332965
+          },
+          "legitimate_targets": {
+            "target_transactions": 34182,
+            "targets_with_history": 18785,
+            "historical_edges": 171398320,
+            "fraud_historical_edges": 8393874,
+            "edge_weighted_fraud_rate": 0.048972907085670384,
+            "root_weighted_fraud_rate": 0.04003240296242464
+          }
+        },
+        "5": {
+          "fraud_rate": 0.036228045152614206,
+          "fraud_targets": {
+            "target_transactions": 889,
+            "targets_with_history": 555,
+            "historical_edges": 8815672,
+            "fraud_historical_edges": 481626,
+            "edge_weighted_fraud_rate": 0.05463293098926548,
+            "root_weighted_fraud_rate": 0.05581152934073118
+          },
+          "legitimate_targets": {
+            "target_transactions": 23650,
+            "targets_with_history": 5296,
+            "historical_edges": 66313812,
+            "fraud_historical_edges": 3309229,
+            "edge_weighted_fraud_rate": 0.049902560269043196,
+            "root_weighted_fraud_rate": 0.04279597687949043
+          }
+        },
+        "6": {
+          "fraud_rate": 0.038386156126009846,
+          "fraud_targets": {
+            "target_transactions": 803,
+            "targets_with_history": 474,
+            "historical_edges": 8480247,
+            "fraud_historical_edges": 542499,
+            "edge_weighted_fraud_rate": 0.06397207534167342,
+            "root_weighted_fraud_rate": 0.064603995181186
+          },
+          "legitimate_targets": {
+            "target_transactions": 20116,
+            "targets_with_history": 3440,
+            "historical_edges": 46551656,
+            "fraud_historical_edges": 2655213,
+            "edge_weighted_fraud_rate": 0.05703799237560958,
+            "root_weighted_fraud_rate": 0.04813571474670223
+          }
+        },
+        "7": {
+          "fraud_rate": 0.04002139661544447,
+          "fraud_targets": {
+            "target_transactions": 823,
+            "targets_with_history": 451,
+            "historical_edges": 7950052,
+            "fraud_historical_edges": 566202,
+            "edge_weighted_fraud_rate": 0.07121991151755988,
+            "root_weighted_fraud_rate": 0.07107386132800864
+          },
+          "legitimate_targets": {
+            "target_transactions": 19741,
+            "targets_with_history": 2877,
+            "historical_edges": 40831094,
+            "fraud_historical_edges": 2653358,
+            "edge_weighted_fraud_rate": 0.06498375968079621,
+            "root_weighted_fraud_rate": 0.053043764616780245
+          }
+        },
+        "8": {
+          "fraud_rate": 0.043621274227012806,
+          "fraud_targets": {
+            "target_transactions": 862,
+            "targets_with_history": 463,
+            "historical_edges": 7646674,
+            "fraud_historical_edges": 563099,
+            "edge_weighted_fraud_rate": 0.07363972885466283,
+            "root_weighted_fraud_rate": 0.06963531628259564
+          },
+          "legitimate_targets": {
+            "target_transactions": 18899,
+            "targets_with_history": 3106,
+            "historical_edges": 47274765,
+            "fraud_historical_edges": 3242691,
+            "edge_weighted_fraud_rate": 0.06859242980901122,
+            "root_weighted_fraud_rate": 0.05717035744198638
+          }
+        },
+        "9": {
+          "fraud_rate": 0.04325307950727884,
+          "fraud_targets": {
+            "target_transactions": 927,
+            "targets_with_history": 494,
+            "historical_edges": 10459608,
+            "fraud_historical_edges": 812865,
+            "edge_weighted_fraud_rate": 0.07771467152497494,
+            "root_weighted_fraud_rate": 0.07064515141808927
+          },
+          "legitimate_targets": {
+            "target_transactions": 20505,
+            "targets_with_history": 3428,
+            "historical_edges": 55292780,
+            "fraud_historical_edges": 4075646,
+            "edge_weighted_fraud_rate": 0.07371027465068676,
+            "root_weighted_fraud_rate": 0.06300191774333372
+          }
+        },
+        "10": {
+          "fraud_rate": 0.0441998757433212,
+          "fraud_targets": {
+            "target_transactions": 996,
+            "targets_with_history": 580,
+            "historical_edges": 11135524,
+            "fraud_historical_edges": 884122,
+            "edge_weighted_fraud_rate": 0.07939653311330477,
+            "root_weighted_fraud_rate": 0.07507673902598276
+          },
+          "legitimate_targets": {
+            "target_transactions": 21538,
+            "targets_with_history": 3486,
+            "historical_edges": 58779384,
+            "fraud_historical_edges": 4583423,
+            "edge_weighted_fraud_rate": 0.0779767103377606,
+            "root_weighted_fraud_rate": 0.06632753708231888
+          }
+        },
+        "11": {
+          "fraud_rate": 0.04199875912757123,
+          "fraud_targets": {
+            "target_transactions": 880,
+            "targets_with_history": 504,
+            "historical_edges": 10595813,
+            "fraud_historical_edges": 903275,
+            "edge_weighted_fraud_rate": 0.08524829571831817,
+            "root_weighted_fraud_rate": 0.08177781319209614
+          },
+          "legitimate_targets": {
+            "target_transactions": 20073,
+            "targets_with_history": 4225,
+            "historical_edges": 78093078,
+            "fraud_historical_edges": 6394802,
+            "edge_weighted_fraud_rate": 0.08188692472846312,
+            "root_weighted_fraud_rate": 0.06790294880868758
+          }
+        },
+        "12": {
+          "fraud_rate": 0.033506815365551425,
+          "fraud_targets": {
+            "target_transactions": 676,
+            "targets_with_history": 393,
+            "historical_edges": 9520712,
+            "fraud_historical_edges": 874019,
+            "edge_weighted_fraud_rate": 0.09180185263455086,
+            "root_weighted_fraud_rate": 0.08844437273007197
+          },
+          "legitimate_targets": {
+            "target_transactions": 19499,
+            "targets_with_history": 3579,
+            "historical_edges": 68784648,
+            "fraud_historical_edges": 5736761,
+            "edge_weighted_fraud_rate": 0.08340176430066197,
+            "root_weighted_fraud_rate": 0.06992186240240497
+          }
+        },
+        "13": {
+          "fraud_rate": 0.0407306507078737,
+          "fraud_targets": {
+            "target_transactions": 912,
+            "targets_with_history": 431,
+            "historical_edges": 10900191,
+            "fraud_historical_edges": 1016880,
+            "edge_weighted_fraud_rate": 0.09329010840268762,
+            "root_weighted_fraud_rate": 0.10934619002925658
+          },
+          "legitimate_targets": {
+            "target_transactions": 21479,
+            "targets_with_history": 3559,
+            "historical_edges": 72824399,
+            "fraud_historical_edges": 6259035,
+            "edge_weighted_fraud_rate": 0.08594695027967206,
+            "root_weighted_fraud_rate": 0.07192539890438879
+          }
+        },
+        "14": {
+          "fraud_rate": 0.03222866309380583,
+          "fraud_targets": {
+            "target_transactions": 884,
+            "targets_with_history": 358,
+            "historical_edges": 10313047,
+            "fraud_historical_edges": 1001141,
+            "edge_weighted_fraud_rate": 0.09707519029051259,
+            "root_weighted_fraud_rate": 0.10350486869290677
+          },
+          "legitimate_targets": {
+            "target_transactions": 26545,
+            "targets_with_history": 3244,
+            "historical_edges": 69417862,
+            "fraud_historical_edges": 6077439,
+            "edge_weighted_fraud_rate": 0.08754863409650963,
+            "root_weighted_fraud_rate": 0.07165577522489733
+          }
+        },
+        "15": {
+          "fraud_rate": 0.03189196954460566,
+          "fraud_targets": {
+            "target_transactions": 222,
+            "targets_with_history": 34,
+            "historical_edges": 778672,
+            "fraud_historical_edges": 72383,
+            "edge_weighted_fraud_rate": 0.09295698317134814,
+            "root_weighted_fraud_rate": 0.07526759726958403
+          },
+          "legitimate_targets": {
+            "target_transactions": 6739,
+            "targets_with_history": 383,
+            "historical_edges": 8044415,
+            "fraud_historical_edges": 704728,
+            "edge_weighted_fraud_rate": 0.0876046300445713,
+            "root_weighted_fraud_rate": 0.06387527879121492
+          }
+        }
+      }
+    }
+  },
+  "overlap": {
+    "sampling": "latest_per_relation",
+    "fanout": 6,
+    "historical_edge_incidences": 20734482,
+    "unique_edges": 11044284,
+    "unique_fraction": 0.5326529980348678,
+    "by_relation": {
+      "card1": {
+        "sampled_edges": 1953591,
+        "exclusive_edges": 1254922,
+        "exclusive_fraction": 0.6423668004203541
+      },
+      "card2": {
+        "sampled_edges": 2079213,
+        "exclusive_edges": 1161909,
+        "exclusive_fraction": 0.5588215348788219
+      },
+      "card3": {
+        "sampled_edges": 2119233,
+        "exclusive_edges": 51018,
+        "exclusive_fraction": 0.02407380406024255
+      },
+      "card4": {
+        "sampled_edges": 2120898,
+        "exclusive_edges": 367492,
+        "exclusive_fraction": 0.17327188766267873
+      },
+      "card5": {
+        "sampled_edges": 2108084,
+        "exclusive_edges": 755070,
+        "exclusive_fraction": 0.3581783268598405
+      },
+      "card6": {
+        "sampled_edges": 2120916,
+        "exclusive_edges": 399075,
+        "exclusive_fraction": 0.18816162450563814
+      },
+      "ProductCD": {
+        "sampled_edges": 2125838,
+        "exclusive_edges": 301490,
+        "exclusive_fraction": 0.14182171924671588
+      },
+      "addr1": {
+        "sampled_edges": 1888185,
+        "exclusive_edges": 1568319,
+        "exclusive_fraction": 0.8305960485863408
+      },
+      "addr2": {
+        "sampled_edges": 1891433,
+        "exclusive_edges": 6199,
+        "exclusive_fraction": 0.0032774092447366626
+      },
+      "P_emaildomain": {
+        "sampled_edges": 1785105,
+        "exclusive_edges": 905777,
+        "exclusive_fraction": 0.5074082476941132
+      },
+      "R_emaildomain": {
+        "sampled_edges": 541986,
+        "exclusive_edges": 263017,
+        "exclusive_fraction": 0.48528375271685986
+      }
+    },
+    "cross_relation_sampled_intersections": {
+      "card1": {
+        "card1": 1953591,
+        "card2": 657286,
+        "card3": 47695,
+        "card4": 56877,
+        "card5": 150832,
+        "card6": 39710,
+        "ProductCD": 49468,
+        "addr1": 82967,
+        "addr2": 23080,
+        "P_emaildomain": 42200,
+        "R_emaildomain": 28746
+      },
+      "card2": {
+        "card1": 657286,
+        "card2": 2079213,
+        "card3": 123676,
+        "card4": 162451,
+        "card5": 241629,
+        "card6": 117709,
+        "ProductCD": 128726,
+        "addr1": 102939,
+        "addr2": 83511,
+        "P_emaildomain": 85612,
+        "R_emaildomain": 44608
+      },
+      "card3": {
+        "card1": 47695,
+        "card2": 123676,
+        "card3": 2119233,
+        "card4": 1023662,
+        "card5": 690936,
+        "card6": 1200100,
+        "ProductCD": 1493158,
+        "addr1": 100625,
+        "addr2": 1856153,
+        "P_emaildomain": 417332,
+        "R_emaildomain": 96921
+      },
+      "card4": {
+        "card1": 56877,
+        "card2": 162451,
+        "card3": 1023662,
+        "card4": 2120898,
+        "card5": 1037606,
+        "card6": 962131,
+        "ProductCD": 860172,
+        "addr1": 92103,
+        "addr2": 987751,
+        "P_emaildomain": 379174,
+        "R_emaildomain": 55568
+      },
+      "card5": {
+        "card1": 150832,
+        "card2": 241629,
+        "card3": 690936,
+        "card4": 1037606,
+        "card5": 2108084,
+        "card6": 601711,
+        "ProductCD": 596879,
+        "addr1": 96827,
+        "addr2": 639013,
+        "P_emaildomain": 268128,
+        "R_emaildomain": 57124
+      },
+      "card6": {
+        "card1": 39710,
+        "card2": 117709,
+        "card3": 1200100,
+        "card4": 962131,
+        "card5": 601711,
+        "card6": 2120916,
+        "ProductCD": 1110456,
+        "addr1": 92238,
+        "addr2": 1168325,
+        "P_emaildomain": 402318,
+        "R_emaildomain": 65709
+      },
+      "ProductCD": {
+        "card1": 49468,
+        "card2": 128726,
+        "card3": 1493158,
+        "card4": 860172,
+        "card5": 596879,
+        "card6": 1110456,
+        "ProductCD": 2125838,
+        "addr1": 106661,
+        "addr2": 1346071,
+        "P_emaildomain": 401996,
+        "R_emaildomain": 138865
+      },
+      "addr1": {
+        "card1": 82967,
+        "card2": 102939,
+        "card3": 100625,
+        "card4": 92103,
+        "card5": 96827,
+        "card6": 92238,
+        "ProductCD": 106661,
+        "addr1": 1888185,
+        "addr2": 101183,
+        "P_emaildomain": 82571,
+        "R_emaildomain": 20857
+      },
+      "addr2": {
+        "card1": 23080,
+        "card2": 83511,
+        "card3": 1856153,
+        "card4": 987751,
+        "card5": 639013,
+        "card6": 1168325,
+        "ProductCD": 1346071,
+        "addr1": 101183,
+        "addr2": 1891433,
+        "P_emaildomain": 370206,
+        "R_emaildomain": 31609
+      },
+      "P_emaildomain": {
+        "card1": 42200,
+        "card2": 85612,
+        "card3": 417332,
+        "card4": 379174,
+        "card5": 268128,
+        "card6": 402318,
+        "ProductCD": 401996,
+        "addr1": 82571,
+        "addr2": 370206,
+        "P_emaildomain": 1785105,
+        "R_emaildomain": 170847
+      },
+      "R_emaildomain": {
+        "card1": 28746,
+        "card2": 44608,
+        "card3": 96921,
+        "card4": 55568,
+        "card5": 57124,
+        "card6": 65709,
+        "ProductCD": 138865,
+        "addr1": 20857,
+        "addr2": 31609,
+        "P_emaildomain": 170847,
+        "R_emaildomain": 541986
+      }
+    },
+    "cross_relation_sampled_jaccard": {
+      "card1": {
+        "card1": 1.0,
+        "card2": 0.19472152125984812,
+        "card3": 0.011849309674298637,
+        "card4": 0.014156917094034964,
+        "card5": 0.03856764385581318,
+        "card6": 0.009841882999318182,
+        "ProductCD": 0.01227505675613238,
+        "addr1": 0.02207268312915075,
+        "addr2": 0.006038811662337282,
+        "P_emaildomain": 0.011416216871328955,
+        "R_emaildomain": 0.01165300744153126
+      },
+      "card2": {
+        "card1": 0.19472152125984812,
+        "card2": 1.0,
+        "card3": 0.030351651749669306,
+        "card4": 0.04023394738536677,
+        "card5": 0.06123906015407277,
+        "card6": 0.028833143086698577,
+        "ProductCD": 0.031578934456894386,
+        "addr1": 0.026637363729308552,
+        "addr2": 0.021483946402684754,
+        "P_emaildomain": 0.022656433181094268,
+        "R_emaildomain": 0.0173127981895458
+      },
+      "card3": {
+        "card1": 0.011849309674298637,
+        "card2": 0.030351651749669306,
+        "card3": 1.0,
+        "card4": 0.3182564482978073,
+        "card5": 0.1953794005792928,
+        "card6": 0.3947633738798289,
+        "ProductCD": 0.5425891007455541,
+        "addr1": 0.02575641965161707,
+        "addr2": 0.8615185891196757,
+        "P_emaildomain": 0.11968204241690436,
+        "R_emaildomain": 0.03779630916531542
+      },
+      "card4": {
+        "card1": 0.014156917094034964,
+        "card2": 0.04023394738536677,
+        "card3": 0.3182564482978073,
+        "card4": 1.0,
+        "card5": 0.32512809521660874,
+        "card6": 0.29336097421610563,
+        "ProductCD": 0.25399549513902586,
+        "addr1": 0.02351377847219031,
+        "addr2": 0.32657459878726963,
+        "P_emaildomain": 0.1075113083169045,
+        "R_emaildomain": 0.021312338051851024
+      },
+      "card5": {
+        "card1": 0.03856764385581318,
+        "card2": 0.06123906015407277,
+        "card3": 0.1953794005792928,
+        "card4": 0.32512809521660874,
+        "card5": 1.0,
+        "card6": 0.1658844939016439,
+        "ProductCD": 0.16411106495029065,
+        "addr1": 0.024830988638887306,
+        "addr2": 0.1901539173885822,
+        "P_emaildomain": 0.07396510017348673,
+        "R_emaildomain": 0.022030539779848868
+      },
+      "card6": {
+        "card1": 0.009841882999318182,
+        "card2": 0.028833143086698577,
+        "card3": 0.3947633738798289,
+        "card4": 0.29336097421610563,
+        "card5": 0.1658844939016439,
+        "card6": 1.0,
+        "ProductCD": 0.3540658445083981,
+        "addr1": 0.02354894720596559,
+        "addr2": 0.4107999791844232,
+        "P_emaildomain": 0.11482651354866551,
+        "R_emaildomain": 0.0253000065840313
+      },
+      "ProductCD": {
+        "card1": 0.01227505675613238,
+        "card2": 0.031578934456894386,
+        "card3": 0.5425891007455541,
+        "card4": 0.25399549513902586,
+        "card5": 0.16411106495029065,
+        "card6": 0.3540658445083981,
+        "ProductCD": 1.0,
+        "addr1": 0.02729744518168524,
+        "addr2": 0.5039199610661875,
+        "P_emaildomain": 0.11456314387193652,
+        "R_emaildomain": 0.05490994515925327
+      },
+      "addr1": {
+        "card1": 0.02207268312915075,
+        "card2": 0.026637363729308552,
+        "card3": 0.02575641965161707,
+        "card4": 0.02351377847219031,
+        "card5": 0.024830988638887306,
+        "card6": 0.02354894720596559,
+        "ProductCD": 0.02729744518168524,
+        "addr1": 1.0,
+        "addr2": 0.02750707841785977,
+        "P_emaildomain": 0.022995673011449797,
+        "R_emaildomain": 0.008656820987218768
+      },
+      "addr2": {
+        "card1": 0.006038811662337282,
+        "card2": 0.021483946402684754,
+        "card3": 0.8615185891196757,
+        "card4": 0.32657459878726963,
+        "card5": 0.1901539173885822,
+        "card6": 0.4107999791844232,
+        "ProductCD": 0.5039199610661875,
+        "addr1": 0.02750707841785977,
+        "addr2": 1.0,
+        "P_emaildomain": 0.11196879200273899,
+        "R_emaildomain": 0.013160491462688556
+      },
+      "P_emaildomain": {
+        "card1": 0.011416216871328955,
+        "card2": 0.022656433181094268,
+        "card3": 0.11968204241690436,
+        "card4": 0.1075113083169045,
+        "card5": 0.07396510017348673,
+        "card6": 0.11482651354866551,
+        "ProductCD": 0.11456314387193652,
+        "addr1": 0.022995673011449797,
+        "addr2": 0.11196879200273899,
+        "P_emaildomain": 1.0,
+        "R_emaildomain": 0.07923361178048495
+      },
+      "R_emaildomain": {
+        "card1": 0.01165300744153126,
+        "card2": 0.0173127981895458,
+        "card3": 0.03779630916531542,
+        "card4": 0.021312338051851024,
+        "card5": 0.022030539779848868,
+        "card6": 0.0253000065840313,
+        "ProductCD": 0.05490994515925327,
+        "addr1": 0.008656820987218768,
+        "addr2": 0.013160491462688556,
+        "P_emaildomain": 0.07923361178048495,
+        "R_emaildomain": 1.0
+      }
+    }
+  },
+  "dataset": "ieee-cis",
+  "data_sha256": {
+    "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+    "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+  },
+  "commit": "01b1c84b0fa300068962813530064157dc712709",
+  "preparation": {
+    "cache_key": "814e5d0a33beba24a9db",
+    "cache_hit": true,
+    "preprocessing_s": 22.94573807300003
+  },
+  "elapsed_s": 104.6318865369999,
+  "peak_rss_bytes": 353906688
+}

@@ -44,3 +44,23 @@ jobs:
             --set "data.cache=$run_temp/cache" --set train.cache_features_on_device=false \
             --set architecture_search.screening.budget=96 --set architecture_search.screening.targets=96 \
             --set architecture_search.screening.epochs=1
+      - name: Adaptive graph training and results queue
+        run: |
+          run_temp=$(mktemp -d)
+          python scripts/run_adaptive_graph_study.py --phase screen --limit 2 --output "$run_temp/runs" \
+            --set device=cpu --set threads=1 --set data.name=synthetic --set "data.path=$run_temp/raw" \
+            --set "data.cache=$run_temp/cache" --set train.cache_features_on_device=false \
+            --set adaptive_study.screen_budget=96 --set adaptive_study.screen_epochs=1
+          python - "$run_temp/runs/experiment_queue.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          queue = json.loads(path.read_text())
+          complete = [entry for entry in queue.values() if entry["status"] == "completed"]
+          assert len(complete) == 2, {name: entry["status"] for name, entry in queue.items()}
+          for entry in complete:
+              report = json.loads((path.parent / entry["result"]).read_text())
+              assert report["cohorts"]["train"]["n_unique"] == 96
+              assert report["test_status"] is None
+              assert report["windows"]["development_late"]["quality"]["average_precision"] is not None
+          PY
