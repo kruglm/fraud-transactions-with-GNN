@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 from threadpoolctl import threadpool_limits
 
 from confirmatory_report import ID_COLUMNS, QUALITY
@@ -28,6 +29,9 @@ LABELS = {
     "catboost": "CatBoost", "best_classical": "Best classical GNN", "legacy_temporal": "Previous temporal GNN",
     "matched_root": "Matched root", "matched_entity": "Matched entity", "matched_full": "Matched full GNN",
     "parameter_matched_root": "Size-matched root",
+    "root": "Root-only", "entity": "Entity-only", "neighbor": "Neighbor-only", "hybrid": "Full GNN",
+    "mlp_raw": "MLP (raw)", "mlp_embeddings": "MLP (embeddings)",
+    "neighbor_depth_2_partial": "Neighbor-only, 2 hops",
 }
 
 
@@ -395,8 +399,18 @@ def series_key(axis):
 
 
 def display_series(key):
-    labels = [plot_label(part) for part in key if pd.notna(part)]
+    role, parent, *settings = key
+    if pd.notna(parent) and pd.notna(role):
+        parent = str(parent).removeprefix(f"{role}_")
+        if parent.isdecimal():
+            parent = None
+    labels = [plot_label(part) for part in (role, parent, *settings) if pd.notna(part)]
     return " · ".join(labels) if labels else "Architecture"
+
+
+def series_colors(labels):
+    palette = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+    return {name: palette[i % len(palette)] for i, name in enumerate(sorted(set(labels)))}
 
 
 def numeric_sweep(trials, axis, xlabel, out):
@@ -405,13 +419,19 @@ def numeric_sweep(trials, axis, xlabel, out):
     data = data.loc[data.level.notna()]
     if data.empty:
         return
+    colors = series_colors(display_series(key) for key, _ in data.groupby(series_key(axis), dropna=False))
     fig, panels = plot_panels(data)
     for stage, panel in panels:
-        subset = data.loc[data.stage.eq(stage)]
+        # The core table and the width sweep can repeat the very same configuration.
+        # Prefer the named sweep so a repeated score cannot add a second line or seed.
+        subset = data.loc[data.stage.eq(stage)].assign(sweep=lambda rows: rows.search_parent.notna())
+        subset = subset.sort_values("sweep", ascending=False, kind="stable").drop_duplicates(
+            ["seed", "level", "configuration_sha256"])
         for key, group in subset.groupby(series_key(axis), dropna=False, sort=False):
             aggregate = group.groupby("level")[AP].agg(["mean", "std"]).sort_index()
+            label = display_series(key)
             panel.errorbar(aggregate.index, aggregate["mean"], aggregate["std"].fillna(0),
-                           marker="o", markersize=4, capsize=2, linewidth=1.2, label=display_series(key))
+                           marker="o", markersize=4, capsize=2, linewidth=1.2, label=label, color=colors[label])
         ticks = sorted(subset.level.unique())
         if axis == "fanout":
             panel.set_xscale("log")
@@ -427,6 +447,7 @@ def aggregation_plot(trials, out):
     data = trials.loc[trials.search_axis.eq("aggregation") & trials.search_value.notna() & trials[AP].notna()]
     if data.empty:
         return
+    colors = series_colors(display_series(key) for key, _ in data.groupby(series_key("aggregation"), dropna=False))
     fig, panels = plot_panels(data, 4.8)
     for stage, panel in panels:
         subset = data.loc[data.stage.eq(stage)]
@@ -436,8 +457,9 @@ def aggregation_plot(trials, out):
         for offset, (key, group) in zip(offsets, groups):
             aggregate = group.assign(level=group.search_value.astype(str)).groupby("level")[AP].agg(["mean", "std"])
             cells = np.array([values.index(value) for value in aggregate.index])
+            label = display_series(key)
             panel.errorbar(aggregate["mean"], cells + offset, xerr=aggregate["std"].fillna(0),
-                           fmt="o", markersize=4, capsize=2, label=display_series(key))
+                           fmt="o", markersize=4, capsize=2, label=label, color=colors[label])
         panel.set(yticks=range(len(values)), yticklabels=[plot_label(value) for value in values],
                   title=f"Stage {stage} · {int(subset.budget.iloc[0]):,} labels", xlabel="Validation AP")
         panel.grid(axis="x", alpha=0.2)
@@ -446,16 +468,18 @@ def aggregation_plot(trials, out):
 
 
 def parameter_plot(trials, out):
-    data = trials.loc[trials.trainable_parameters.notna() & trials[AP].notna()]
+    data = trials.loc[trials.trainable_parameters.notna() & trials[AP].notna()].copy()
     if data.empty:
         return
+    data["label"] = data.search_role.fillna("Control").map(plot_label)
+    colors = series_colors(data.label)
     fig, panels = plot_panels(data)
     for stage, panel in panels:
         subset = data.loc[data.stage.eq(stage)]
-        for role, group in subset.groupby("search_role", dropna=False, sort=False):
+        for label, group in subset.groupby("label", sort=False):
             by_model = group.groupby("model")[[AP, "trainable_parameters"]].mean()
             panel.scatter(by_model.trainable_parameters, by_model[AP], s=20, alpha=0.72,
-                          label=plot_label(role) if pd.notna(role) else "Control")
+                          label=label, color=colors[label])
         panel.set(xscale="log", xlabel="Trainable coefficients excluding padding", ylabel="Validation AP",
                   title=f"Stage {stage} · {int(subset.budget.iloc[0]):,} labels")
         panel.grid(alpha=0.2)
@@ -496,6 +520,9 @@ def pareto_plot(rows, out):
     panel.set(xscale="log", xlabel="Measured scoring pipeline (seconds)",
               ylabel="Exploratory test AP" if split == "test" else "Validation AP",
               title=f"Stage {latest} · same IDs and training seeds")
+    panel.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5)))
+    panel.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+    panel.xaxis.set_minor_formatter(NullFormatter())
     panel.grid(alpha=0.2)
     panel.margins(0.1, 0.14)
     save(fig, out / "pareto")

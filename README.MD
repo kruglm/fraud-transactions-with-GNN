@@ -126,3 +126,12 @@ bash scripts/run_message_series.sh results/runs/temporal-message-passing
 python scripts/check_message_study.py results/runs/temporal-message-passing --nested
 python scripts/message_report.py --runs results/runs/temporal-message-passing --out results/message_passing
 ```
+
+## Поиск архитектуры временной GNN
+
+В серии сравниваются классические GNN, временные агрегаторы, отдельно настроенный Neighbor-only и модели с таблицами сущностей. Этапы A и B используют 16 384 и 32 768 меток. На этапе B лучший Neighbor-only дал среднюю AP 0,5039 при одном временном переходе и ширине 64. Финалисты зафиксированы для пяти повторов на общем бюджете 65 536 меток. [Статья PDF](paper/architecture_search.pdf) · [LaTeX](paper/architecture_search.tex) · [Протокол](docs/architecture_search_report.md) · [Таблицы и графики](results/architecture_search/)
+
+```bash
+python scripts/run_architecture_search.py --output results/runs/architecture-search
+python scripts/report_architecture_search.py --runs results/runs/architecture-search --out results/architecture_search
+```
