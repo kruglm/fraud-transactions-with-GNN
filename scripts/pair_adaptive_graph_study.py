@@ -79,6 +79,9 @@ def pair_models(phase, names):
     if phase == 'matched_messages':
         controls = [('neighbor_only', 'neighbor_root_matched'), ('full_gnn', 'full_entity_matched')]
         return [(name, ref) for name, ref in controls if {name, ref} <= names]
+    if phase == 'feature_confirm':
+        return [(name, ref) for name in ('G0_mlp', 'G2_mlp', 'G4_mlp') for ref in ('mlp_raw', 'G0_mlp')
+                if name != ref and {name, ref} <= names]
     if phase in ('screen', 'controls', 'confirm', 'similarity'):
         return [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
                 if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]

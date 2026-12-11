@@ -64,13 +64,17 @@ def trial_files(source, out):
             raise ValueError(f'Published results require real data at a clean revision: {path}')
         cohort = doc['cohorts']['train']
         config = path.with_name('config.yaml')
-        if config.is_file():
-            digest = hashlib.sha256(config.read_bytes()).hexdigest()
-            if digest != doc['configuration_sha256']:
-                raise ValueError(f'Config checksum differs: {config}')
-            public = out / 'configs' / relative / 'config.yaml'
-            public.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(config, public)
+        if not config.is_file() or hashlib.sha256(config.read_bytes()).hexdigest() != doc['configuration_sha256']:
+            raise ValueError(f'Effective config is absent or its checksum differs: {config}')
+        public = out / 'configs' / relative / 'config.yaml'
+        public.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(config, public)
+        for variant in sorted(path.parent.glob('*_variant.json')):
+            contents = read_json(variant)
+            if set(contents) != {'features', 'model', 'train'}:
+                raise ValueError(f'The model variant should contain only resolved settings: {variant}')
+            target = public.with_name(variant.name)
+            shutil.copyfile(variant, target)
         identity = job['phase'], job['budget'], job['seed']
         previous = shared.setdefault(identity, cohort['sha256_ordered_ids_int64_le'])
         if previous != cohort['sha256_ordered_ids_int64_le']:
@@ -152,7 +156,7 @@ def markdown(rows, statuses, relations):
               'ablation': 'Абляция правил построения графа',
               'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
               'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей',
-              'crossfit': 'Временное cross-fitting'}
+              'feature_confirm': 'Исторические признаки для MLP', 'crossfit': 'Временное cross-fitting'}
     for phase in dict.fromkeys(row['phase'] for row in primary_rows(rows)):
         groups = {}
         for row in primary_rows(rows):

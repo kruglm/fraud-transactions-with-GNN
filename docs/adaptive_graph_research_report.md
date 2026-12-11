@@ -52,6 +52,8 @@
 
 Модели обучены на одинаковых 354 324 метках с seed 42. Во всех строках тест содержит одни и те же 118 108 транзакций с 4 064 положительными примерами. Деревья обучались на CPU, нейросети на T4. Время скоринга относится к одному проходу по тесту. [Полная таблица](../results/adaptive_graph/tables/baseline.csv) · [Конфигурации](../results/adaptive_graph/configs/baseline/full/)
 
+Скрытая ширина Neighbor-only равна 64, Full GNN — 96, Entity-only — 128, независимо выбранного Root-only — 192. Число обучаемых параметров у этих моделей составляет 0,995, 1,925, 2,399 и 2,995 млн. Число завершённых эпох в полном сравнении составляет от 8 до 18 при максимуме 18. [Параметры моделей](../results/adaptive_graph/tables/baseline.csv) · [Кривые обучения](../results/adaptive_graph/tables/learning_curves.csv)
+
 | Модель | AP | ROC-AUC | Precision@100 | Подготовка и обучение, с | Скоринг, с |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CatBoost | 0,4884 | 0,8799 | 0,97 | 660,6 | 2,04 |
@@ -87,7 +89,7 @@ Neighbor-only на полном наборе опередил отдельно �
 
 На G2 измерены максимальные AP обеих GNN. LightGBM получил максимальную AP на G4. Разница между G2 и G4 в среднем по трём парным сравнениям составила около 0,0003 AP. Предварительное правило перевело G0, G2 и G4 в контрольный этап с 65 536 метками. При G1 сокращение охвата сопровождалось падением AP Neighbor-only на 0,0148. [Выбор графа](../results/adaptive_graph/screen_lock.json)
 
-Разница Full GNN на G2 относительно G0 составляет +0,0134 AP с парным дневным интервалом [−0,0019, +0,0288]. У LightGBM выигрыш G4 составляет +0,0123 AP с интервалом [−0,0012, +0,0272]. Оба интервала охватывают ноль при десяти дневных блоках. В скрининге использовано одно обучение каждой модели. [Парные оценки](../results/adaptive_graph/paired/development_screen.json)
+Разница Full GNN на G2 относительно G0 составляет +0,0134 AP с парным дневным интервалом [−0,0019, +0,0288]. У LightGBM выигрыш G4 составляет +0,0123 AP с интервалом [−0,0012, +0,0272]. Оба интервала охватывают ноль при десяти дневных блоках. На более раннем внутреннем окне соответствующие разницы составили −0,0023 и −0,0011. У Neighbor-only разница G2 относительно G0 положительна в обоих окнах и составляет +0,0120 и +0,0047. В скрининге использовано одно обучение каждой модели. [Парные оценки](../results/adaptive_graph/paired/development_screen.json)
 
 ## Стоимость выбора соседей
 
@@ -108,12 +110,16 @@ Neighbor-only на полном наборе опередил отдельно �
 ```bash
 study_runs=results/runs/adaptive-graph
 python scripts/audit_adaptive_graph.py --out "$study_runs/audit/relations.json"
-for stage in baseline screen controls selectors hybrids scale matched_messages confirm similarity ablation crossfit; do
+python scripts/audit_adaptive_graph.py --variant-sample 32768 --out "$study_runs/audit/variants.json"
+python scripts/audit_adaptive_graph.py --cache-benchmark 32768 --chunk-size 256 \
+  --out "$study_runs/audit/cache_benchmark.json"
+for stage in baseline screen controls selectors hybrids scale matched_messages confirm feature_confirm similarity ablation crossfit; do
   python scripts/run_adaptive_graph_study.py --phase "$stage" --output "$study_runs" --max-attempts 2
 done
 python scripts/pair_adaptive_graph_study.py --runs "$study_runs" \
   --out "$study_runs/paired/comparisons.json"
 python scripts/report_adaptive_graph_study.py --runs "$study_runs" --out results/adaptive_graph
+(cd paper && tectonic adaptive_graph_study.tex)
 ```
 
 Оценочные показатели используют AP и трапецеидальную PR-AUC по нескалиброванному ранжированию. Brier и ECE вычисляются после калибровки на отдельном раннем окне. Пороги для заданной точности фиксируются по этому раннему участку, поэтому в отчёте вместе с полнотой приводится наблюдаемая точность. При равных оценках порядок алертов определяется номером транзакции. В парных сравнениях сверяются ID, timestamps и метки, а разности AP оцениваются повторной выборкой целых суточных и недельных блоков. [Определения метрик](../code/fraudgnn/metrics.py) · [Проверка пар](../scripts/pair_adaptive_graph_study.py)

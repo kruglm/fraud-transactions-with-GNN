@@ -49,7 +49,7 @@ def baseline_models(base):
 
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
     family = {'baseline': 'H1', 'scale': 'H1', 'matched_messages': 'H1/H7', 'selectors': 'H4',
-              'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
+              'feature_confirm': 'H7', 'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if phase in ('scale', 'matched_messages'):
         config['label_sampling'] = 'proportional'
@@ -200,6 +200,14 @@ def jobs(base, phase, output):
         return [graph_job(base, phase, kind, role, 65536, seed, models)
                 for kind in screen_lock(base, output)['controls']
                 for role in ('lgb', 'cat', 'mlp', 'neighbor', 'full')]
+    if phase == 'feature_confirm':
+        experiments = []
+        for budget in (65536, 'full'):
+            for repeat in plan['seeds']:
+                experiments.append(job(phase, 'mlp_raw', models['best_mlp'], budget, repeat, priority='P1'))
+                experiments.extend(graph_job(base, phase, kind, 'mlp', budget, repeat, models, priority='P1')
+                                   for kind in ('G0', 'G2', 'G4'))
+        return experiments
     if phase == 'selectors':
         kind = screen_lock(base, output)['winner']
         runs = [graph_job(base, phase, kind, 'neighbor', plan['screen_budget'], seed, models, method, 'P1')
@@ -334,7 +342,7 @@ def assign_labels(study, budget, sampling='balanced'):
 
 def trial_config(base, spec):
     phase = spec['phase']
-    exploratory = phase in ('baseline', 'scale', 'confirm', 'matched_messages')
+    exploratory = phase in ('baseline', 'scale', 'confirm', 'matched_messages', 'feature_confirm')
     cfg = merge(base, {'seed': spec['seed'], 'resolved_device': base['device'],
                        'evaluation': {'test': exploratory, 'fixed_finalists': [spec['model']]},
                        'experiment': {'phase': 'adaptive', 'selection_lock': None}})
@@ -521,7 +529,7 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--phase', choices=('baseline', 'scale', 'matched_messages', 'screen', 'similarity', 'ablation', 'controls',
-                                             'selectors', 'confirm', 'hybrids', 'crossfit'),
+                                             'selectors', 'confirm', 'feature_confirm', 'hybrids', 'crossfit'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)
