@@ -3,18 +3,21 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"code"))
+sys.path[:0] = [str(ROOT/"code"), str(ROOT/"scripts")]
 
 from fraudgnn.adaptive_hybrids import _cascade_indices, run_adaptive_hybrids
 from fraudgnn.config import load_config, merge
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
 from fraudgnn.training import checkpoint_validation_rows, validation_window_rows
+from run_adaptive_graph_study import baseline_models, job
+from run_adaptive_hybrid_study import run_hybrid_trial
 
 
 class AdaptiveHybridTests(unittest.TestCase):
@@ -83,6 +86,31 @@ class AdaptiveHybridTests(unittest.TestCase):
             base, _ = predictors["catboost_A"](rows)
             self.assertEqual(cost["graph_rows"], 1)
             self.assertLessEqual(np.count_nonzero(selected != base), 1)
+
+    def test_trial_keeps_explicit_history_controls_for_outer_evaluation(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)
+            base = merge(load_config(ROOT/"configs/adaptive_graph/profile.yaml"), {
+                "device": "cpu", "threads": 1,
+                "data": {"name": "synthetic", "path": str(path/"raw"), "cache": str(path/"cache")},
+                "train": {"cache_features_on_device": False},
+            })
+            models = baseline_models(base)
+            for name in ("catboost_raw", "catboost_history"):
+                models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
+            models["lightgbm_history"] = merge(models["lightgbm_history"], {"params": {"n_estimators": 8}})
+            spec = job("hybrids", "catboost_union", models["catboost_raw"], 96, 42)
+            spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
+                                         embedding_controls=False)
+            with patch("run_adaptive_hybrid_study.baseline_models", return_value=models):
+                run_hybrid_trial(path, base, spec)
+            report = json.loads((path/"report.json").read_text())
+            self.assertEqual(report["cohorts"]["train"]["n_unique"], 96)
+            for name in ("catboost_rare_history", "lightgbm_rare_history"):
+                control = report["inference_replays"][name]
+                self.assertEqual(control["model"]["training_cohort"], "union")
+                self.assertEqual(control["model"]["test"]["n"], report["cohorts"]["test"]["n_unique"])
+                self.assertTrue((path/f"{name}_test_predictions.csv.gz").is_file())
 
 
 if __name__ == "__main__":

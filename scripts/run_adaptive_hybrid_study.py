@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import hashlib
 import os
+from pathlib import Path
 import time
 
 import numpy as np
@@ -71,11 +72,11 @@ def run_hybrid_trial(work, base, spec):
                        'data': {'split': {'boundaries': [0.48, 0.6, 1.0]}},
                        'train': {'epochs': 14, 'early_stopping_min_epochs': 6},
                        'experiment': {'phase': 'adaptive', 'selection_lock': None,
+                                      'discard_screening_predictors': False,
                                       'models': {'catboost_raw': cb_spec}},
                        'evaluation': {'max_targets': None, 'test': False}})
-    source = cfg['data']['path']
-    from pathlib import Path
-    if cfg['data']['name'] == 'synthetic' and not all((Path(source) / file).exists() for file in FILES):
+    source = Path(cfg['data']['path'])
+    if cfg['data']['name'] == 'synthetic' and not all((source / file).exists() for file in FILES):
         generate(source)
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     torch.set_num_threads(cfg['threads'])
