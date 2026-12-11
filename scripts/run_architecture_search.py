@@ -157,14 +157,33 @@ def refinement_trials(base, screened, scores):
     depth = result["neighbor"]
     depth_options = [name for name in screened if screened[name]["search_axis"] == "depth" and screened[name]["search_value"] > 1]
     if depth_options:
-        best_depth = screened[max(depth_options, key=scores.get)]["search_value"]
+        deep = max(depth_options, key=scores.get)
+        best_depth = screened[deep]["search_value"]
         depth["neighbor_depth_1_shared"] = screened["neighbor_depth_1_shared"]
         for name in depth_options:
             if screened[name]["search_value"] == best_depth:
                 depth[name] = screened[name]
+        # A wider deep model tests an interaction between the two one-factor sweeps.
+        # The depth limit keeps the larger activation tensors practical on a T4.
+        ceiling = 128 if best_depth <= 2 else 96
+        widths = [name for name in screened if screened[name]["search_role"] == "neighbor"
+                  and screened[name]["search_axis"] == "width" and 64 < screened[name]["search_value"] <= ceiling]
+        if widths:
+            width = screened[max(widths, key=scores.get)]["search_value"]
+            depth["neighbor_wider_deep"] = adjust((deep, screened[deep]), "interaction", "width_depth",
+                                                   model={"hidden": width})
     for name in ("neighbor_mean", "neighbor_weighted_mean", "neighbor_attention", "neighbor_attention_decay",
                  "neighbor_transformer"):
         depth[name] = screened[name]
+    hybrid_widths = [name for name in screened if screened[name]["search_role"] == "hybrid"
+                     and screened[name]["search_axis"] == "width"]
+    entity_dims = [name for name in screened if screened[name]["search_axis"] == "entity_dim"]
+    if hybrid_widths and entity_dims:
+        width = max(hybrid_widths, key=scores.get)
+        dim = screened[max(entity_dims, key=scores.get)]["search_value"]
+        if dim != screened[width]["model"]["entity_dim"]:
+            result["hybrid"]["hybrid_width_entity_dim"] = adjust((width, screened[width]), "interaction",
+                                                                 "width_entity_dim", model={"entity_dim": dim})
     return result
 
 
