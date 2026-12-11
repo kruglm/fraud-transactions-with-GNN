@@ -29,7 +29,21 @@
 
 | Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G0_cat | 65 536 | development_late | 1 | 0.4273 | — | — |
+| G2_lgb | 65 536 | development_late | 1 | 0.4210 | — | — |
 | G0_lgb | 65 536 | development_late | 1 | 0.4169 | — | — |
+| G2_cat | 65 536 | development_late | 1 | 0.4164 | — | — |
+| G4_lgb | 65 536 | development_late | 1 | 0.4128 | — | — |
+| G4_cat | 65 536 | development_late | 1 | 0.4115 | — | — |
+| G2_neighbor | 65 536 | development_late | 1 | 0.3147 | — | — |
+| G4_neighbor | 65 536 | development_late | 1 | 0.3124 | — | — |
+| G4_mlp | 65 536 | development_late | 1 | 0.3123 | — | — |
+| G0_neighbor | 65 536 | development_late | 1 | 0.3074 | — | — |
+| G4_full | 65 536 | development_late | 1 | 0.3056 | — | — |
+| G2_mlp | 65 536 | development_late | 1 | 0.3053 | — | — |
+| G2_full | 65 536 | development_late | 1 | 0.2971 | — | — |
+| G0_full | 65 536 | development_late | 1 | 0.2956 | — | — |
+| G0_mlp | 65 536 | development_late | 1 | 0.2939 | — | — |
 
 ## Скрининг графов
 
@@ -54,8 +68,24 @@
 | G0_full | 16 384 | development_late | 1 | 0.2571 | — | — |
 | G6_full | 16 384 | development_late | 1 | 0.2563 | — | — |
 
+## Отбор соседей
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G2_neighbor_recent | 16 384 | development_late | 1 | 0.2938 | — | — |
+| G2_neighbor_similarity | 16 384 | development_late | 1 | 0.2894 | — | — |
+| G2_neighbor_stratified_random | 16 384 | development_late | 1 | 0.2888 | — | — |
+| G2_neighbor_random | 16 384 | development_late | 1 | 0.2886 | — | — |
+| G2_neighbor_soft | 16 384 | development_late | 1 | 0.2883 | — | — |
+| G2_neighbor_soft_k20 | 16 384 | development_late | 1 | 0.2883 | — | — |
+| G2_neighbor_soft_k10 | 16 384 | development_late | 1 | 0.2875 | — | — |
+| G2_neighbor_soft_k5 | 16 384 | development_late | 1 | 0.2872 | — | — |
+| G2_neighbor_matches | 16 384 | development_late | 1 | 0.2857 | — | — |
+| G2_neighbor_soft_k3 | 16 384 | development_late | 1 | 0.2857 | — | — |
+| G2_neighbor_specificity | 16 384 | development_late | 1 | 0.2848 | — | — |
+
 ## Состояние очереди
 
-- `completed` — 30
-- `pending` — 13
+- `completed` — 51
+- `pending` — 2
 - `running` — 1

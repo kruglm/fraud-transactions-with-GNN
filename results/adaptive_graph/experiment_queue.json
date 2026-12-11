@@ -1586,9 +1586,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-11T22:54:50+00:00"
+    "started_at": "2026-12-11T22:54:50+00:00",
+    "ended_at": "2026-12-11T22:57:27+00:00",
+    "result": "controls/65536/G0_cat/seed_42/report.json"
   },
   "controls/65536/G0_mlp/seed_42": {
     "plan": {
@@ -1625,8 +1627,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T22:57:27+00:00",
+    "ended_at": "2026-12-11T22:57:53+00:00",
+    "result": "controls/65536/G0_mlp/seed_42/report.json"
   },
   "controls/65536/G0_neighbor/seed_42": {
     "plan": {
@@ -1687,8 +1692,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T22:57:53+00:00",
+    "ended_at": "2026-12-11T22:59:57+00:00",
+    "result": "controls/65536/G0_neighbor/seed_42/report.json"
   },
   "controls/65536/G0_full/seed_42": {
     "plan": {
@@ -1750,8 +1758,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T22:59:57+00:00",
+    "ended_at": "2026-12-11T23:01:42+00:00",
+    "result": "controls/65536/G0_full/seed_42/report.json"
   },
   "controls/65536/G2_lgb/seed_42": {
     "plan": {
@@ -1784,8 +1795,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:01:42+00:00",
+    "ended_at": "2026-12-11T23:02:15+00:00",
+    "result": "controls/65536/G2_lgb/seed_42/report.json"
   },
   "controls/65536/G2_cat/seed_42": {
     "plan": {
@@ -1822,8 +1836,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:02:15+00:00",
+    "ended_at": "2026-12-11T23:04:58+00:00",
+    "result": "controls/65536/G2_cat/seed_42/report.json"
   },
   "controls/65536/G2_mlp/seed_42": {
     "plan": {
@@ -1860,8 +1877,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:04:58+00:00",
+    "ended_at": "2026-12-11T23:05:29+00:00",
+    "result": "controls/65536/G2_mlp/seed_42/report.json"
   },
   "controls/65536/G2_neighbor/seed_42": {
     "plan": {
@@ -1922,8 +1942,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:05:29+00:00",
+    "ended_at": "2026-12-11T23:06:48+00:00",
+    "result": "controls/65536/G2_neighbor/seed_42/report.json"
   },
   "controls/65536/G2_full/seed_42": {
     "plan": {
@@ -1985,8 +2008,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:06:48+00:00",
+    "ended_at": "2026-12-11T23:08:16+00:00",
+    "result": "controls/65536/G2_full/seed_42/report.json"
   },
   "controls/65536/G4_lgb/seed_42": {
     "plan": {
@@ -2019,8 +2045,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:08:16+00:00",
+    "ended_at": "2026-12-11T23:08:45+00:00",
+    "result": "controls/65536/G4_lgb/seed_42/report.json"
   },
   "controls/65536/G4_cat/seed_42": {
     "plan": {
@@ -2057,8 +2086,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:08:45+00:00",
+    "ended_at": "2026-12-11T23:11:23+00:00",
+    "result": "controls/65536/G4_cat/seed_42/report.json"
   },
   "controls/65536/G4_mlp/seed_42": {
     "plan": {
@@ -2095,8 +2127,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:11:23+00:00",
+    "ended_at": "2026-12-11T23:11:49+00:00",
+    "result": "controls/65536/G4_mlp/seed_42/report.json"
   },
   "controls/65536/G4_neighbor/seed_42": {
     "plan": {
@@ -2157,8 +2192,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:11:49+00:00",
+    "ended_at": "2026-12-11T23:13:25+00:00",
+    "result": "controls/65536/G4_neighbor/seed_42/report.json"
   },
   "controls/65536/G4_full/seed_42": {
     "plan": {
@@ -2217,6 +2255,711 @@
           "candidate_cap": 20
         },
         "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:13:25+00:00",
+    "ended_at": "2026-12-11T23:15:09+00:00",
+    "result": "controls/65536/G4_full/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_recent/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_recent/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_recent",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:15:16+00:00",
+    "ended_at": "2026-12-11T23:15:56+00:00",
+    "result": "selectors/16384/G2_neighbor_recent/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_random/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_random/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_random",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "random",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "random"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:15:56+00:00",
+    "ended_at": "2026-12-11T23:16:31+00:00",
+    "result": "selectors/16384/G2_neighbor_random/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_stratified_random/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_stratified_random/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_stratified_random",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "stratified_random",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "stratified_random"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:16:31+00:00",
+    "ended_at": "2026-12-11T23:17:08+00:00",
+    "result": "selectors/16384/G2_neighbor_stratified_random/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_matches/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_matches/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_matches",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "matches",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "matches"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:17:08+00:00",
+    "ended_at": "2026-12-11T23:17:42+00:00",
+    "result": "selectors/16384/G2_neighbor_matches/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_specificity/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_specificity/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_specificity",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:17:42+00:00",
+    "ended_at": "2026-12-11T23:18:18+00:00",
+    "result": "selectors/16384/G2_neighbor_specificity/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_similarity/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_similarity/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_similarity",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "similarity",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "similarity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:18:18+00:00",
+    "ended_at": "2026-12-11T23:18:53+00:00",
+    "result": "selectors/16384/G2_neighbor_similarity/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_soft/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_soft/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_soft",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "soft",
+              "fanout": 10,
+              "hidden": 32
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "soft"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:18:53+00:00",
+    "ended_at": "2026-12-11T23:19:53+00:00",
+    "result": "selectors/16384/G2_neighbor_soft/seed_42/report.json"
+  },
+  "hybrids/65536/catboost_union/seed_42": {
+    "plan": {
+      "id": "hybrids/65536/catboost_union/seed_42",
+      "phase": "hybrids",
+      "model": "catboost_union",
+      "hypothesis": "H5/H6",
+      "priority": "P0",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "graph_winner": "G2",
+        "graphs": {
+          "G0": {
+            "kind": "G0",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G1": {
+            "kind": "G1",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "excluded_relations": [
+              "card3",
+              "card4",
+              "card6",
+              "ProductCD"
+            ],
+            "max_past_fraction": 0.05
+          },
+          "G2": {
+            "kind": "G2",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G3": {
+            "kind": "G3",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "min_matches": 2
+          },
+          "G4": {
+            "kind": "G4",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G5": {
+            "kind": "G5",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "similarity_cap": 10
+          },
+          "G6": {
+            "kind": "G6",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "time_cap": 3,
+            "similarity_cap": 5
+          }
+        },
+        "embedding_controls": true
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-11T23:20:05+00:00"
+  },
+  "hybrids/65536/catboost_union/seed_43": {
+    "plan": {
+      "id": "hybrids/65536/catboost_union/seed_43",
+      "phase": "hybrids",
+      "model": "catboost_union",
+      "hypothesis": "H5/H6",
+      "priority": "P0",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "graph_winner": "G2",
+        "graphs": {
+          "G0": {
+            "kind": "G0",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G1": {
+            "kind": "G1",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "excluded_relations": [
+              "card3",
+              "card4",
+              "card6",
+              "ProductCD"
+            ],
+            "max_past_fraction": 0.05
+          },
+          "G2": {
+            "kind": "G2",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G3": {
+            "kind": "G3",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "min_matches": 2
+          },
+          "G4": {
+            "kind": "G4",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G5": {
+            "kind": "G5",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "similarity_cap": 10
+          },
+          "G6": {
+            "kind": "G6",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "time_cap": 3,
+            "similarity_cap": 5
+          }
+        },
+        "embedding_controls": false
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "hybrids/65536/catboost_union/seed_44": {
+    "plan": {
+      "id": "hybrids/65536/catboost_union/seed_44",
+      "phase": "hybrids",
+      "model": "catboost_union",
+      "hypothesis": "H5/H6",
+      "priority": "P0",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "graph_winner": "G2",
+        "graphs": {
+          "G0": {
+            "kind": "G0",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G1": {
+            "kind": "G1",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "excluded_relations": [
+              "card3",
+              "card4",
+              "card6",
+              "ProductCD"
+            ],
+            "max_past_fraction": 0.05
+          },
+          "G2": {
+            "kind": "G2",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G3": {
+            "kind": "G3",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "min_matches": 2
+          },
+          "G4": {
+            "kind": "G4",
+            "source_cap": 10,
+            "candidate_cap": 20
+          },
+          "G5": {
+            "kind": "G5",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "similarity_cap": 10
+          },
+          "G6": {
+            "kind": "G6",
+            "source_cap": 10,
+            "candidate_cap": 20,
+            "time_cap": 3,
+            "similarity_cap": 5
+          }
+        },
+        "embedding_controls": false
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },

@@ -46,8 +46,9 @@ def evaluation_fields(record):
                standalone_scoring_estimate_s=component_s,
                sampling_s=inference.get('sampling_s', inference.get('graph_sampling_s')),
                graph_fraction=inference.get('graph_fraction'), graph_rows=inference.get('graph_rows'))
+    neighborhood = inference.get('sampling') or inference.get('neighborhood') or {}
     for key in ('candidate_edges', 'encoded_candidate_edges', 'message_edges', 'feature_upload_s'):
-        row[key] = inference.get(key, inference.get('neighborhood', {}).get(key))
+        row[key] = inference.get(key, neighborhood.get(key))
     return row
 
 
