@@ -225,9 +225,10 @@ def run_groups(base, output, groups, phase):
                            "experiment": {"collect_history_slices": False, "phase_overrides": {"screening": {"evaluation": options}}}})
     scores, variants, counts = {}, {}, {}
     for name, group in groups.items():
-        for start in range(0, len(group), 9):
-            chunk = dict(list(group.items())[start:start+9])
-            stage = output/f"{name}_{start//9+1}"
+        chunk_size = 1 if name == "depth" else 9
+        for start in range(0, len(group), chunk_size):
+            chunk = dict(list(group.items())[start:start+chunk_size])
+            stage = output/f"{name}_{start//chunk_size+1}"
             print(f"{stage}: {len(chunk)} trials × {len(settings['seeds'])} seeds", flush=True)
             scores.update(run_stage(profile, stage, chunk, settings["budget"], settings["seeds"], settings["epochs"]))
             variants.update(chunk)
