@@ -20,6 +20,24 @@ from run_adaptive_graph_study import baseline_models, job
 from run_adaptive_hybrid_study import run_hybrid_trial
 
 
+def small_trial(path, phase):
+    base = merge(load_config(ROOT/"configs/adaptive_graph/profile.yaml"), {
+        "device": "cpu", "threads": 1,
+        "data": {"name": "synthetic", "path": str(path/"raw"), "cache": str(path/"cache")},
+        "train": {"cache_features_on_device": False},
+    })
+    models = baseline_models(base)
+    for name in ("catboost_raw", "catboost_history"):
+        models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
+    models["lightgbm_history"] = merge(models["lightgbm_history"], {"params": {"n_estimators": 8}})
+    spec = job(phase, "catboost_union", models["catboost_raw"], 96, 42)
+    spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
+                                 embedding_controls=False)
+    with patch("run_adaptive_hybrid_study.baseline_models", return_value=models):
+        run_hybrid_trial(path, base, spec)
+    return json.loads((path/"report.json").read_text())
+
+
 class AdaptiveHybridTests(unittest.TestCase):
     def test_exact_cascade_budget_and_deterministic_ties(self):
         ids = np.array([4, 1, 3, 2, 0])
@@ -90,27 +108,31 @@ class AdaptiveHybridTests(unittest.TestCase):
     def test_trial_keeps_explicit_history_controls_for_outer_evaluation(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)
-            base = merge(load_config(ROOT/"configs/adaptive_graph/profile.yaml"), {
-                "device": "cpu", "threads": 1,
-                "data": {"name": "synthetic", "path": str(path/"raw"), "cache": str(path/"cache")},
-                "train": {"cache_features_on_device": False},
-            })
-            models = baseline_models(base)
-            for name in ("catboost_raw", "catboost_history"):
-                models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
-            models["lightgbm_history"] = merge(models["lightgbm_history"], {"params": {"n_estimators": 8}})
-            spec = job("hybrids", "catboost_union", models["catboost_raw"], 96, 42)
-            spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
-                                         embedding_controls=False)
-            with patch("run_adaptive_hybrid_study.baseline_models", return_value=models):
-                run_hybrid_trial(path, base, spec)
-            report = json.loads((path/"report.json").read_text())
+            report = small_trial(path, "hybrids")
             self.assertEqual(report["cohorts"]["train"]["n_unique"], 96)
             for name in ("catboost_rare_history", "lightgbm_rare_history"):
                 control = report["inference_replays"][name]
                 self.assertEqual(control["model"]["training_cohort"], "union")
                 self.assertEqual(control["model"]["test"]["n"], report["cohorts"]["test"]["n_unique"])
                 self.assertTrue((path/f"{name}_test_predictions.csv.gz").is_file())
+
+    def test_crossfit_trains_every_offset_before_its_scored_window(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)
+            report = small_trial(path, "crossfit")
+            lock = json.loads((path/"hybrid_lock.json").read_text())["selection"]
+            self.assertEqual(lock["mode"], "temporal_crossfit")
+            self.assertEqual(lock["offsets"]["inference_generator"], "catboost_union")
+            folds = lock["offsets"]["training_folds"]
+            self.assertEqual(len(folds), 3)
+            for fold in folds:
+                self.assertLess(fold["latest_train_timestamp"], fold["first_scored_timestamp"])
+            self.assertEqual(sum(fold["scored_labels"] for fold in folds), lock["offsets"]["targets"])
+            with np.load(path/"catboost_crossfit_logits.npz") as saved:
+                self.assertTrue(np.isfinite(saved["logits"]).all())
+                self.assertGreater(len(np.unique(saved["ids"])), 48)
+            self.assertEqual(set(report["inference_replays"]),
+                             {"cat_correction_crossfit_g6", "cat_correction_crossfit_mlp"})
 
 
 if __name__ == "__main__":

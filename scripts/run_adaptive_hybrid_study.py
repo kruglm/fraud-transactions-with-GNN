@@ -64,6 +64,48 @@ def per_window(study, work, name, model, inner, outer):
     return info
 
 
+def fit_crossfit(study, trial, models, development):
+    kind = trial['graph_winner']
+    start = time.monotonic()
+    graph = AdaptiveGraphIndex(study.dataset, study.graph, trial['graphs'][kind])
+    study.graph_s += time.monotonic() - start
+    selection = {'G3': 'matches', 'G4': 'specificity', 'G6': 'specificity'}.get(kind, 'recent')
+    role = graph_models(models, selection)['neighbor']['model']
+    run_adaptive_hybrids(study, {kind.lower(): (graph, role)}, development_rows=development,
+                         settings={'crossfit': True})
+
+
+def fit_sequential(study, trial, models, development):
+    old, dataset = study.graph, study.dataset
+    # G4 aggregates match the hard rarity-selected edges precisely.
+    extra = {'configuration': {'model': graph_models(models, 'specificity')['cat'],
+                               'graph': trial['graphs']['G4'], 'selector': 'specificity'}}
+    views, _, structure = graph_views(study, extra)
+    history = views['same_edge'][0]
+    rarity = study.graph
+    study.graph = old
+    compound = AdaptiveGraphIndex(dataset, old, trial['graphs']['G2'])
+    adaptive = AdaptiveGraphIndex(dataset, old, trial['graphs'][trial['graph_winner']])
+    variants = {'old': (old, models['neighbor_only']['model']),
+                'compound': (compound, graph_models(models, 'recent')['neighbor']['model']),
+                'rare': (rarity, graph_models(models, 'specificity')['neighbor']['model']),
+                'learned': (adaptive, graph_models(models, 'soft')['neighbor']['model'])}
+    settings = {'gate_variant': 'rare', 'ensemble_graph': 'learned', 'cascade': True, 'moderate_for': ['rare']}
+    if trial['embedding_controls']:
+        settings.update(embedding_variants={'rare': ['catboost', 'lightgbm'], 'mlp': ['catboost'], 'entity': ['catboost']},
+                        embedding_features={'rare': ['raw', 'embedding_only', 'raw_logit', 'raw_history'],
+                                            'mlp': ['raw'], 'entity': ['raw']})
+    run_adaptive_hybrids(study, variants, history, development_rows=development,
+                         gate_features=(history[:, :7], list(structure['feature_names'][:7])), settings=settings)
+    # Strong controls see the exact same label union and the graph-derived historical aggregates.
+    study.config['experiment']['models'].update({
+        'catboost_rare_history': graph_models(models, 'specificity')['cat'],
+        'lightgbm_rare_history': graph_models(models, 'specificity')['lgb'],
+    })
+    run_models(study, ['catboost_rare_history', 'lightgbm_rare_history'], views, None)
+    return structure
+
+
 def run_hybrid_trial(work, base, spec):
     trial = spec['configuration']
     models = baseline_models(base)
@@ -94,33 +136,11 @@ def run_hybrid_trial(work, base, spec):
         manifest = sample_manifest(work, dataset, train_A=study.a_rows, train_B=study.b_rows,
                                    train=study.union_rows, checkpoint=checkpoint_validation_rows(dataset, cfg),
                                    validation=study.val, **inner, **outer)
-        old = study.graph
-        # G4 aggregates match the hard rarity-selected edges precisely.
-        extra = {'configuration': {'model': graph_models(models, 'specificity')['cat'],
-                                   'graph': trial['graphs']['G4'], 'selector': 'specificity'}}
-        views, _, structure = graph_views(study, extra)
-        history = views['same_edge'][0]
-        rarity = study.graph
-        study.graph = old
-        compound = AdaptiveGraphIndex(dataset, old, trial['graphs']['G2'])
-        adaptive = AdaptiveGraphIndex(dataset, old, trial['graphs'][trial['graph_winner']])
-        variants = {'old': (old, models['neighbor_only']['model']),
-                    'compound': (compound, graph_models(models, 'recent')['neighbor']['model']),
-                    'rare': (rarity, graph_models(models, 'specificity')['neighbor']['model']),
-                    'learned': (adaptive, graph_models(models, 'soft')['neighbor']['model'])}
-        settings = {'gate_variant': 'rare', 'ensemble_graph': 'learned', 'cascade': True, 'moderate_for': ['rare']}
-        if trial['embedding_controls']:
-            settings.update(embedding_variants={'rare': ['catboost', 'lightgbm'], 'mlp': ['catboost'], 'entity': ['catboost']},
-                            embedding_features={'rare': ['raw', 'embedding_only', 'raw_logit', 'raw_history'],
-                                                'mlp': ['raw'], 'entity': ['raw']})
-        run_adaptive_hybrids(study, variants, history, development_rows=development,
-                             gate_features=(history[:, :7], list(structure['feature_names'][:7])), settings=settings)
-        # Strong controls see the exact same label union and the graph-derived historical aggregates.
-        study.config['experiment']['models'].update({
-            'catboost_rare_history': graph_models(models, 'specificity')['cat'],
-            'lightgbm_rare_history': graph_models(models, 'specificity')['lgb'],
-        })
-        run_models(study, ['catboost_rare_history', 'lightgbm_rare_history'], views, None)
+        structure = None
+        if spec['phase'] == 'crossfit':
+            fit_crossfit(study, trial, models, development)
+        else:
+            structure = fit_sequential(study, trial, models, development)
         write_json(work / 'hybrid_lock.json', {'frozen_on': 'internal development only',
                    'outer_first_timestamp': float(dataset.times[int(outer['outer_early'][0])]),
                    'models': sorted(study.results), 'graph_winner': trial['graph_winner'],

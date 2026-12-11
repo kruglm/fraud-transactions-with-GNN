@@ -212,9 +212,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-11T21:58:27+00:00"
+    "started_at": "2026-12-11T21:58:27+00:00",
+    "ended_at": "2026-12-11T22:01:02+00:00",
+    "result": "baseline/full/root_only/seed_42/report.json"
   },
   "baseline/full/entity_only/seed_42": {
     "plan": {
@@ -264,8 +266,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-11T22:01:02+00:00",
+    "ended_at": "2026-12-11T22:04:11+00:00",
+    "result": "baseline/full/entity_only/seed_42/report.json"
   },
   "baseline/full/neighbor_only/seed_42": {
     "plan": {
@@ -315,8 +320,9 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-11T22:04:11+00:00"
   },
   "baseline/full/full_gnn/seed_42": {
     "plan": {

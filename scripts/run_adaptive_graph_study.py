@@ -48,7 +48,7 @@ def baseline_models(base):
 
 
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
-    family = {'baseline': 'H1', 'scale': 'H1', 'selectors': 'H4', 'hybrids': 'H5/H6'}.get(phase, 'H2/H3/H7')
+    family = {'baseline': 'H1', 'scale': 'H1', 'selectors': 'H4', 'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if selector is not None:
         config['selector'] = selector
@@ -205,10 +205,16 @@ def jobs(base, phase, output):
                                           embedding_controls=repeat == seed)
             experiments.append(trial)
         return experiments
+    if phase == 'crossfit':
+        trial = job(phase, 'catboost_union', models['catboost_raw'], 65536, seed, priority='P2',
+                    depends=(f'hybrids/65536/catboost_union/seed_{seed}',))
+        trial['configuration'].update(graph_winner=confirmation_lock(base, output)['graph_winner'],
+                                      graphs=plan['graph_variants'], embedding_controls=False)
+        return [trial]
     raise ValueError(f'Unsupported phase: {phase}')
 
 
-def queue_run(base, output, phase, limit, max_attempts):
+def queue_run(base, output, phase, limit, max_attempts, stop_starting=None, deadline=None):
     output.mkdir(parents=True, exist_ok=True)
     index = output / 'experiment_queue.json'
     records = read_json(index) if index.exists() else {}
@@ -240,6 +246,10 @@ def queue_run(base, output, phase, limit, max_attempts):
             continue
         if state['attempts'] >= max_attempts or (limit is not None and attempted >= limit):
             continue
+        if stop_starting is not None and time.time() >= stop_starting:
+            state.update(status='skipped', ended_at=utc_now(), reason='Session stopped starting new trials.')
+            write_json(index, records)
+            continue
         if work.exists():
             work.rename(work.with_name(f'{work.name}.interrupted-{time.time_ns()}'))
         work.mkdir(parents=True)
@@ -249,12 +259,20 @@ def queue_run(base, output, phase, limit, max_attempts):
         attempted += 1
         (work / 'trial.yaml').write_text(yaml.safe_dump({'base': base, 'trial': spec}, sort_keys=False), encoding='utf-8')
         print(f'{state["started_at"]} {identifier} attempt {state["attempts"]}', flush=True)
+        timeout = None if deadline is None else max(.1, deadline-time.time())
+        timed_out = False
         with (work / 'run.log').open('w', encoding='utf-8') as log:
-            completed = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), '--worker', str(work)],
-                                       cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+            try:
+                result = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), '--worker', str(work)],
+                                        cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=timeout).returncode
+            except subprocess.TimeoutExpired:
+                timed_out, result = True, None
         state['ended_at'] = utc_now()
-        if completed.returncode != 0 or not done.is_file():
-            state.update(status='failed', reason=f'Worker exit {completed.returncode}. See per-trial run.log.')
+        if timed_out and not done.is_file():
+            state.update(status='skipped', reason='Session deadline reached during training. Trial can be resumed.')
+            print(f'{identifier}: {state["reason"]}', flush=True)
+        elif not done.is_file() or (result not in (0, None)):
+            state.update(status='failed', reason=f'Worker exit {result}. See per-trial run.log.')
             print(f'{identifier}: {state["reason"]}', flush=True)
         else:
             state.update(status='completed', result=done.relative_to(output).as_posix())
@@ -385,7 +403,7 @@ def worker(work):
 
     payload = yaml.safe_load((work / 'trial.yaml').read_text(encoding='utf-8'))
     base, spec = payload['base'], payload['trial']
-    if spec['phase'] == 'hybrids':
+    if spec['phase'] in ('hybrids', 'crossfit'):
         from run_adaptive_hybrid_study import run_hybrid_trial
 
         run_hybrid_trial(work, base, spec)
@@ -457,15 +475,24 @@ def worker(work):
                'ended_at': utc_now()})
 
 
+def timestamp(value):
+    parsed = datetime.fromisoformat(value)
+    if parsed.utcoffset() is None:
+        raise argparse.ArgumentTypeError('A session time must include a timezone offset')
+    return parsed.timestamp()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'ablation', 'controls',
-                                             'selectors', 'confirm', 'hybrids'),
+                                             'selectors', 'confirm', 'hybrids', 'crossfit'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)
+    parser.add_argument('--stop-starting', type=timestamp, metavar='ISO_TIME')
+    parser.add_argument('--deadline', type=timestamp, metavar='ISO_TIME')
     parser.add_argument('--set', action='append', default=[])
     parser.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -474,12 +501,15 @@ def main():
         return
     if not args.output or args.max_attempts < 1:
         parser.error('--output and positive --max-attempts are required')
+    if args.deadline is not None and args.stop_starting is not None and args.deadline < args.stop_starting:
+        parser.error('--deadline must follow --stop-starting')
     base = merge(load_config(args.config), assignments(args.set))
     from filelock import FileLock
 
     args.output.mkdir(parents=True, exist_ok=True)
+    stop_starting = args.deadline if args.stop_starting is None else args.stop_starting
     with FileLock(str(args.output.resolve() / '.controller.lock'), timeout=0):
-        queue_run(base, args.output.resolve(), args.phase, args.limit, args.max_attempts)
+        queue_run(base, args.output.resolve(), args.phase, args.limit, args.max_attempts, stop_starting, args.deadline)
 
 
 if __name__ == '__main__':

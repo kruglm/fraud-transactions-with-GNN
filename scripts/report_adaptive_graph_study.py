@@ -142,7 +142,8 @@ def markdown(rows, statuses, relations):
               'screen': 'Скрининг графов', 'similarity': 'Поиск по сходству транзакций',
               'ablation': 'Абляция правил построения графа',
               'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
-              'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей'}
+              'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей',
+              'crossfit': 'Временное cross-fitting'}
     for phase in dict.fromkeys(row['phase'] for row in primary_rows(rows)):
         groups = {}
         for row in primary_rows(rows):
@@ -162,7 +163,7 @@ def markdown(rows, statuses, relations):
     return '\n'.join(lines) + '\n'
 
 
-def plots(rows, relations, curves, out):
+def plots(rows, relations, variants, curves, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -230,6 +231,23 @@ def plots(rows, relations, curves, out):
         ax.legend(frameon=False)
         ax.grid(axis='y', alpha=.3)
         save(fig, 'relation_label_association')
+
+    if variants:
+        fig, (left, right) = plt.subplots(1, 2, sharey=True, figsize=(9.0, 3.65), width_ratios=(1.35, 1))
+        names = [entry['graph'] for entry in variants]
+        fraud = [100 * entry['fraud_root_weighted'] for entry in variants]
+        legitimate = [100 * entry['legitimate_root_weighted'] for entry in variants]
+        left.plot(fraud, names, 'o', color=colors[2], label='Мошенническая цель')
+        left.plot(legitimate, names, 's', color=colors[0], label='Легитимная цель')
+        left.set(xlabel='Мошеннические соседи, %')
+        left.legend(frameon=False, loc='lower right', fontsize=8)
+        right.barh(names, [100 * (1-entry['isolated_fraction']) for entry in variants], color=colors[1])
+        right.set(xlabel='Цели с историей, %', xlim=(0, 108))
+        for ax in (left, right):
+            ax.grid(axis='x', alpha=.25)
+        left.invert_yaxis()
+        fig.suptitle('Состав окрестностей и охват на обучающем периоде')
+        save(fig, 'graph_structure')
 
     test = [row for row in rows if row['split'] == 'test' and row[AP] is not None]
     full = sorted((row for row in test if row['phase'] == 'baseline'), key=lambda row: row[AP])
@@ -363,7 +381,8 @@ def main():
         write_csv(tables / 'temporal_windows.csv', [row for row in rows if row['split'] in WINDOWS])
         write_csv(tables / 'learning_curves.csv', curves)
     write_csv(args.out / 'relation_statistics.csv', relations)
-    write_csv(args.out / 'graph_structure.csv', variant_rows(args.runs))
+    variants = variant_rows(args.runs)
+    write_csv(args.out / 'graph_structure.csv', variants)
     (args.out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     paired = [str(path.relative_to(args.runs)) for path in sorted((args.runs / 'paired').glob('*.json'))]
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
@@ -373,7 +392,8 @@ def main():
             target = args.out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-    hybrid_locks = sorted(args.runs.glob('hybrids/*/*/seed_*/hybrid_lock.json'))
+    hybrid_locks = sorted(path for stage in ('hybrids', 'crossfit')
+                          for path in (args.runs/stage).glob('*/*/seed_*/hybrid_lock.json'))
     for source in hybrid_locks:
         if source.with_name('report.json').is_file():
             target = args.out / 'locks' / source.relative_to(args.runs)
@@ -386,7 +406,7 @@ def main():
             statuses[state] = statuses.get(state, 0) + 1
     (args.out / 'report.md').write_text(markdown(rows, statuses, relations), encoding='utf-8')
     if not args.no_plots:
-        plots(rows, relations, curves, args.out)
+        plots(rows, relations, variants, curves, args.out)
     print(f'Published {len(manifest)} experiment reports, {len(rows)} metric rows and {len(relations)} relations.')
 
 

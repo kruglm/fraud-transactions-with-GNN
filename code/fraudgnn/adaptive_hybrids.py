@@ -16,6 +16,7 @@ import torch
 from .artifacts import PeakMemory, json_write
 from .boosting import boost_input, fit_booster
 from .config import merge
+from .data import prepare, prefix_boundary
 from .hybrids import _categorical_indices, _timed, combine_scores
 from .models import build_neural
 from .training import _infer_boost, checkpoint_validation_rows
@@ -253,12 +254,14 @@ class AdaptiveHybrids:
         self._save_audit()
         return offsets, seconds
 
-    def _fit_residual(self, label, graph, overrides, baseline, baseline_cost, offsets, snapshot_s, power, history=None):
+    def _fit_residual(self, label, graph, overrides, baseline, baseline_cost, offsets, snapshot_s, power, history=None,
+                      *, correction_rows=None):
         study = self.study
         name = f"cat_correction_{label}" + ("_w05" if power else "")
-        view = replace(study.b, logit_offset=offsets, residual_clip=self.clip)
+        rows = study.b_rows if correction_rows is None else correction_rows
+        view = replace(study.b if correction_rows is None else self.dataset, logit_offset=offsets, residual_clip=self.clip)
         if history is not None:
-            view, center, scale = _standardize_history(view, history, study.b_rows)
+            view, center, scale = _standardize_history(view, history, rows)
             np.savez_compressed(study.output/f"{name}_history_scale.npz", center=center, scale=scale)
         model_config = merge(self.config["model"], overrides)
         torch.manual_seed(self.config["seed"])
@@ -269,7 +272,7 @@ class AdaptiveHybrids:
         if model.head[-1].bias is not None:
             torch.nn.init.zeros_(model.head[-1].bias)
         model, config, runtime = study.fit_neural(
-            name, view, model=model, model_overrides=overrides, graph=graph, train_rows=study.b_rows,
+            name, view, model=model, model_overrides=overrides, graph=graph, train_rows=rows,
             train_overrides={"loss": "bce", "positive_weight_power": power, "residual_penalty": self.penalty},
         )
         infer_view = replace(view, logit_offset=None)
@@ -284,7 +287,8 @@ class AdaptiveHybrids:
             "total_train_s": runtime["total_train_s"] + baseline_cost["total_train_s"] + snapshot_s,
             "residual_coefficient": scale, "residual_clip": self.clip, "residual_penalty": self.penalty,
             "positive_weight_power": power, "training_labels": len(study.union_rows),
-            "stage_a_training_labels": len(study.a_rows), "stage_b_training_labels": len(study.b_rows),
+            "stage_a_training_labels": len(study.a_rows) if correction_rows is None else len(study.union_rows),
+            "stage_b_training_labels": len(rows),
         }
 
         def combined(rows):
@@ -304,6 +308,57 @@ class AdaptiveHybrids:
         self._save_audit()
         if label == self.gate_variant and not power:
             self._gate_and_cascades(baseline, correction, shared, cost)
+
+    def run_crossfit(self):
+        study, dataset = self.study, self.dataset
+        self.audit['mode'] = 'temporal_crossfit'
+        fractions = (0.30, self.config['data']['preprocessing']['fit_train_fraction'], 0.80)
+        cuts = [prefix_boundary(dataset.times, dataset.train_end, fraction) for fraction in fractions]
+        cuts.append(dataset.train_end)
+        if sorted(set(cuts)) != cuts or cuts[1] != study.cut:
+            raise ValueError('Three disjoint cross-fitting blocks must align with the configured A/B cutoff')
+        offsets = np.full(len(dataset.ids), np.nan, dtype=np.float32)
+        folds, fold_seconds = [], 0.0
+        for i, (fraction, start, stop) in enumerate(zip(fractions, cuts, cuts[1:]), 1):
+            fit_rows = study.union_rows[study.union_rows < start]
+            score_rows = study.union_rows[(study.union_rows >= start) & (study.union_rows < stop)]
+            if not len(score_rows) or not np.array_equal(np.unique(dataset.labels[fit_rows]), [0, 1]):
+                raise ValueError('Each cross-fitting block needs earlier training labels of both classes and scoring rows')
+            fold_config = merge(self.config, {'data': {'preprocessing': {'fit_train_fraction': fraction}}})
+            prefix, prep = prepare(fold_config)
+            if prefix.manifest['fit_end'] != start or not np.array_equal(prefix.ids, dataset.ids):
+                raise ValueError('Fold preprocessing must end at the first scored timestamp')
+            name = f'catboost_crossfit_fold_{i}'
+            # The logged diagnostic loss uses rows from the training prefix only.
+            diagnostics = fit_rows[-min(4096, len(fit_rows)):]
+            tree, cat_config, cost = self._fit_cat(name, prefix, fit_rows, diagnostics, register=False)
+            (scores, _), score_s = _timed(_infer_boost, tree, prefix, None, cat_config, score_rows)
+            offsets[score_rows] = scores
+            fold_seconds += prep['preprocessing_s'] + cost['total_train_s'] + score_s
+            folds.append({'name': name, 'training_labels': len(fit_rows), 'scored_labels': len(score_rows),
+                          'training_ids_sha256': _sha_ids(dataset, fit_rows),
+                          'scored_ids_sha256': _sha_ids(dataset, score_rows),
+                          'latest_train_timestamp': int(dataset.times[fit_rows[-1]]),
+                          'first_scored_timestamp': int(dataset.times[score_rows[0]]),
+                          'fit_end': start, 'preprocessing': prep, 'fit_s': cost['total_train_s'], 'score_s': score_s})
+            del tree, prefix
+        baseline, cost = self._fit_cat('catboost_union', dataset, study.union_rows, self.checkpoint, cohort='union')
+        (scores, _), checkpoint_s = _timed(baseline, self.checkpoint)
+        offsets[self.checkpoint] = scores
+        correction_rows = study.union_rows[study.union_rows >= cuts[0]]
+        if not np.isfinite(offsets[correction_rows]).all():
+            raise ValueError('Every residual training label needs an earlier-fold CatBoost offset')
+        np.savez_compressed(study.output/'catboost_crossfit_logits.npz', ids=dataset.ids[correction_rows],
+                            logits=offsets[correction_rows])
+        self.audit['offsets'] = {'training_folds': folds, 'inference_generator': 'catboost_union',
+                                 'training_ids_sha256': _sha_ids(dataset, correction_rows),
+                                 'targets': len(correction_rows)}
+        self._save_audit()
+        model_options = {'crossfit_mlp': (study.graph, {'name': 'mlp'})}
+        model_options.update({f'crossfit_{name}': value for name, value in self.variants.items()})
+        for name, (graph, options) in model_options.items():
+            self._fit_residual(name, graph, options, baseline, cost, offsets, fold_seconds + checkpoint_s, 0.,
+                               correction_rows=correction_rows)
 
     def _gate_and_cascades(self, baseline, raw_correction, shared_correction, cost):
         study = self.study
@@ -559,5 +614,8 @@ def run_adaptive_hybrids(study, graph_variants, history=None, *, development_row
     checkpoint cohort. Without explicit rows, selection reuses checkpoint
     validation. The caller persists the model list and scores later periods.
     """
-    return AdaptiveHybrids(study, graph_variants, history, development_rows, gate_features, independent,
-                           settings or {}).run()
+    experiment = AdaptiveHybrids(study, graph_variants, history, development_rows, gate_features, independent, settings or {})
+    if experiment.settings.get('crossfit'):
+        experiment.run_crossfit()
+        return study.predictors
+    return experiment.run()

@@ -19,6 +19,7 @@ from fraudgnn.metrics import paired_ap_effects, prediction_scores
 META = ['TransactionID', 'TransactionDT', 'isFraud']
 DEVELOPMENT = ('development_early', 'development_late')
 OUTER = ('outer_early', 'outer_middle', 'outer_late', 'test')
+HYBRID_PHASES = ('hybrids', 'crossfit')
 
 
 def load(path):
@@ -81,6 +82,9 @@ def pair_models(phase, names):
                       for ref in ('catboost_A', 'catboost_rare_history', 'cat_correction_mlp', 'cat_correction_history')
                       if ref in names and name != ref]
         return main + correction
+    if phase == 'crossfit':
+        return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_crossfit_')
+                for ref in ('catboost_union', 'cat_correction_crossfit_mlp') if ref in names and name != ref]
     return []
 
 
@@ -112,10 +116,10 @@ def score_window(group, names, window):
         if public_id_hash not in (None, cohort['sha256_ordered_ids_int64_le']):
             raise ValueError(f'Cohort checksum differs for {name}')
         public_id_hash = cohort['sha256_ordered_ids_int64_le']
-        raw_type = window if window == 'test' or (doc['experiment']['phase'] == 'hybrids'
+        raw_type = window if window == 'test' or (doc['experiment']['phase'] in HYBRID_PHASES
                                                      and window.startswith('outer_')) else 'val'
         frame = pd.read_csv(directory / f'{name}_{raw_type}_predictions.csv.gz')
-        if window != 'test' or doc['experiment']['phase'] == 'hybrids':
+        if window != 'test' or doc['experiment']['phase'] in HYBRID_PHASES:
             with np.load(directory / 'transaction_ids.npz', allow_pickle=False) as archive:
                 ids = archive[window]
             index = pd.Index(frame.TransactionID)
