@@ -79,7 +79,9 @@ def extract_trial(doc):
     cohort = doc['cohorts']['train']
     common = {'trial': spec['id'], 'phase': spec['phase'], 'seed': spec['seed'], 'budget': spec['budget'],
               'available_labels': cohort['n_unique'], 'graph': graph['kind'] if graph else None,
-              'selector': spec['configuration'].get('selector'), 'priority': spec['priority'],
+              'selector': spec['configuration'].get('selector'),
+              'fixed_edge_weights': spec['configuration']['model'].get('model', {}).get('adaptive_edges', {}).get('fixed_weights'),
+              'priority': spec['priority'],
               'commit': doc['environment']['commit'], 'code_sha256': doc['environment']['code_sha256'],
               'test_status': doc['test_status'], 'configuration_sha256': doc['configuration_sha256'],
               'train_ids_sha256': cohort['sha256_ordered_ids_int64_le'], 'elapsed_s': doc['elapsed_s'],
@@ -139,6 +141,7 @@ def markdown(rows, statuses, relations):
     if relations:
         lines.extend(['', '[Статистики отношений на обучающем периоде](relation_statistics.csv)', ''])
     titles = {'baseline': 'Обучение на всех метках', 'scale': 'Масштабирование по числу меток',
+              'matched_messages': 'Вклад сообщений при согласованных настройках',
               'screen': 'Скрининг графов', 'similarity': 'Поиск по сходству транзакций',
               'ablation': 'Абляция правил построения графа',
               'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
@@ -240,7 +243,7 @@ def plots(rows, relations, variants, curves, out):
         left.plot(fraud, names, 'o', color=colors[2], label='Мошенническая цель')
         left.plot(legitimate, names, 's', color=colors[0], label='Легитимная цель')
         left.set(xlabel='Мошеннические соседи, %')
-        left.legend(frameon=False, loc='lower right', fontsize=8)
+        left.legend(frameon=False, loc='upper center', bbox_to_anchor=(.61, .99), fontsize=8)
         right.barh(names, [100 * (1-entry['isolated_fraction']) for entry in variants], color=colors[1])
         right.set(xlabel='Цели с историей, %', xlim=(0, 108))
         for ax in (left, right):

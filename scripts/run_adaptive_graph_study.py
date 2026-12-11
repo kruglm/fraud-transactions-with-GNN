@@ -48,7 +48,8 @@ def baseline_models(base):
 
 
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
-    family = {'baseline': 'H1', 'scale': 'H1', 'selectors': 'H4', 'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
+    family = {'baseline': 'H1', 'scale': 'H1', 'matched_messages': 'H1/H7', 'selectors': 'H4',
+              'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if selector is not None:
         config['selector'] = selector
@@ -172,6 +173,20 @@ def jobs(base, phase, output):
         return [job(phase, name, models[name], budget, seed,
                     depends=(f'baseline/full/{name}/seed_{seed}',))
                 for budget in plan['label_budgets'] for name in plan['scale_models']]
+    if phase == 'matched_messages':
+        references = {'neighbor_only': 'neighbor_root_matched', 'full_gnn': 'full_entity_matched'}
+        experiments = []
+        for budget in ('full', 65536):
+            for repeat in plan['seeds']:
+                for graph, control in references.items():
+                    reused_stage = 'baseline' if budget == 'full' else 'scale'
+                    reused = f'{reused_stage}/{budget}/{graph}/seed_{seed}'
+                    if repeat != seed:
+                        experiments.append(job(phase, graph, models[graph], budget, repeat, priority='P1'))
+                    ablated = merge(models[graph], {'model': {'temporal_depth': 0}})
+                    experiments.append(job(phase, control, ablated, budget, repeat, priority='P0' if repeat == seed else 'P1',
+                                           depends=(reused,) if repeat == seed else (f'{phase}/{budget}/{graph}/seed_{repeat}',)))
+        return experiments
     if phase in ('screen', 'similarity'):
         kinds = [kind for kind in plan['graph_variants'] if (kind == 'G5') == (phase == 'similarity')]
         return [graph_job(base, phase, kind, role, plan['screen_budget'], seed, models,
@@ -185,8 +200,14 @@ def jobs(base, phase, output):
                 for role in ('lgb', 'cat', 'mlp', 'neighbor', 'full')]
     if phase == 'selectors':
         kind = screen_lock(base, output)['winner']
-        return [graph_job(base, phase, kind, 'neighbor', plan['screen_budget'], seed, models, method, 'P1')
+        runs = [graph_job(base, phase, kind, 'neighbor', plan['screen_budget'], seed, models, method, 'P1')
                 for method in ('recent', 'random', 'stratified_random', 'matches', 'specificity', 'similarity', 'soft')]
+        for method in ('recent', 'matches', 'specificity', 'similarity'):
+            weighted = graph_models(models, method)['neighbor']
+            weighted['model']['adaptive_edges']['fixed_weights'] = True
+            runs.append(job(phase, f'{kind}_neighbor_{method}_weighted', weighted, plan['screen_budget'], seed,
+                            priority='P1', graph=plan['graph_variants'][kind], selector=method))
+        return runs
     if phase == 'confirm':
         lock = confirmation_lock(base, output)
         graph_roles, tree_roles = ('neighbor', 'full'), ('lgb', 'cat')
@@ -300,7 +321,7 @@ def assign_labels(study, budget):
 
 def trial_config(base, spec):
     phase = spec['phase']
-    exploratory = phase in ('baseline', 'scale', 'confirm')
+    exploratory = phase in ('baseline', 'scale', 'confirm', 'matched_messages')
     cfg = merge(base, {'seed': spec['seed'], 'resolved_device': base['device'],
                        'evaluation': {'test': exploratory, 'fixed_finalists': [spec['model']]},
                        'experiment': {'phase': 'adaptive', 'selection_lock': None}})
@@ -486,7 +507,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'ablation', 'controls',
+    parser.add_argument('--phase', choices=('baseline', 'scale', 'matched_messages', 'screen', 'similarity', 'ablation', 'controls',
                                              'selectors', 'confirm', 'hybrids', 'crossfit'),
                         default='baseline')
     parser.add_argument('--limit', type=int)

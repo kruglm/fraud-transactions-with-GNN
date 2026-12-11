@@ -58,9 +58,15 @@
 | LightGBM с историей | 0,4812 | 0,8742 | 0,96 | 52,4 | 2,77 |
 | LightGBM | 0,4734 | 0,8723 | 0,97 | 40,5 | 2,41 |
 | CatBoost с историей | 0,4686 | 0,8676 | 0,99 | 696,1 | 2,38 |
+| Full GNN | 0,3952 | 0,8254 | 0,99 | 192,0 | 2,46 |
+| Neighbor-only | 0,3906 | 0,8313 | 0,99 | 146,9 | 2,17 |
+| Entity-only | 0,3702 | 0,8194 | 0,99 | 165,4 | 1,91 |
+| Root-only | 0,3462 | 0,8189 | 0,98 | 134,5 | 1,01 |
 | MLP | 0,3440 | 0,8284 | 0,96 | 67,1 | 1,18 |
 
 Исходный набор исторических агрегатов дал LightGBM +0,0077 AP с дневным 95% интервалом [+0,0019, +0,0141]. Разница для CatBoost составляет −0,0198 AP с интервалом [−0,0382, +0,0028]. У CatBoost с историей выше Precision@100 на этом seed. Показатели чувствительны к семейству деревьев и управляемому числу алертов. Интервалы по 5 000 выборкам из 42 дневных блоков характеризуют вариацию тестового периода условно на обученных моделях. Рандомизацию обучения оценивают повторы. [Парные оценки](../results/adaptive_graph/paired/early_boosting.json)
+
+Neighbor-only на полном наборе опередил отдельно настроенный Root-only на 0,0444 AP. Поскольку при независимой настройке ширина и вес положительного класса различаются, самостоятельный вклад сообщений проверяется парой с общей шириной, входами и функцией потерь. Аналогичный контроль убирает сообщения из Full GNN с сохранением эмбеддингов и частот сущностей. [Кривые обучения](../results/adaptive_graph/convergence.pdf) · [Зафиксированные сравнения](../scripts/run_adaptive_graph_study.py)
 
 ## Воспроизведение
 
@@ -69,7 +75,7 @@
 ```bash
 study_runs=results/runs/adaptive-graph
 python scripts/audit_adaptive_graph.py --out "$study_runs/audit/relations.json"
-for stage in baseline screen controls selectors hybrids scale confirm similarity ablation; do
+for stage in baseline screen controls selectors hybrids scale matched_messages confirm similarity ablation crossfit; do
   python scripts/run_adaptive_graph_study.py --phase "$stage" --output "$study_runs" --max-attempts 2
 done
 python scripts/pair_adaptive_graph_study.py --runs "$study_runs" \

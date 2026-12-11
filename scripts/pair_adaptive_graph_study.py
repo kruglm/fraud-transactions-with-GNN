@@ -33,9 +33,10 @@ def available(runs, phase=None):
             continue
         doc = load(path)
         plan = doc['experiment']
-        comparison_source = phase and ('ablation' in phase or 'similarity' in phase)
-        if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and
-                                        not (comparison_source and plan['phase'] in ('screen', 'similarity'))):
+        comparison_source = phase and ((('ablation' in phase or 'similarity' in phase) and
+                                        plan['phase'] in ('screen', 'similarity')) or
+                                       ('matched_messages' in phase and plan['phase'] in ('baseline', 'scale')))
+        if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and not comparison_source):
             continue
         if path.parent.relative_to(runs).as_posix() != plan['id'] or doc['environment']['dirty']:
             raise ValueError(f'Unexpected trial provenance: {path}')
@@ -47,6 +48,12 @@ def available(runs, phase=None):
                 raise ValueError(f'Model {name} repeated within a comparison block')
             group[name] = (doc, path.parent)
     for (stage, budget, seed), group in grouped.items():
+        if stage == 'matched_messages':
+            source = 'baseline' if budget == 'full' else 'scale'
+            reused = grouped.get((source, budget, seed), {})
+            for name in ('neighbor_only', 'full_gnn'):
+                if name in reused:
+                    group.setdefault(name, reused[name])
         if stage not in ('ablation', 'similarity'):
             continue
         for name in list(group):
@@ -67,12 +74,18 @@ def pair_models(phase, names):
         history = [(f'{family}_history', f'{family}_raw') for family in ('catboost', 'lightgbm')
                    if {f'{family}_history', f'{family}_raw'} <= names]
         return baseline + history
+    if phase == 'matched_messages':
+        controls = [('neighbor_only', 'neighbor_root_matched'), ('full_gnn', 'full_entity_matched')]
+        return [(name, ref) for name, ref in controls if {name, ref} <= names]
     if phase in ('screen', 'controls', 'confirm', 'similarity'):
         return [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
                 if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]
     if phase == 'selectors':
         reference = next((name for name in sorted(names) if name.endswith('_recent')), None)
-        return [(name, reference) for name in sorted(names) if reference and name != reference]
+        controls = [(name, reference) for name in sorted(names) if reference and name != reference]
+        reweights = [(name, unweighted) for name in sorted(names) if name.endswith('_weighted') and
+                     (unweighted := name.removesuffix('_weighted')) in names and unweighted != reference]
+        return controls + reweights
     if phase == 'ablation':
         return [(name, ref) for name in sorted(names) if '__' in name and
                 (ref := name.split('__', 1)[0]) in names]

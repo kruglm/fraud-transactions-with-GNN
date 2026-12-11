@@ -17,12 +17,14 @@
 | lightgbm_history | 354 324 | test | 1 | 0.4812 | — | 2.77 |
 | lightgbm_raw | 354 324 | test | 1 | 0.4734 | — | 2.41 |
 | catboost_history | 354 324 | test | 1 | 0.4686 | — | 2.38 |
+| full_gnn | 354 324 | test | 1 | 0.3952 | — | 2.46 |
+| neighbor_only | 354 324 | test | 1 | 0.3906 | — | 2.17 |
 | entity_only | 354 324 | test | 1 | 0.3702 | — | 1.91 |
 | root_only | 354 324 | test | 1 | 0.3462 | — | 1.01 |
 | best_mlp | 354 324 | test | 1 | 0.3440 | — | 1.18 |
 
 ## Состояние очереди
 
-- `completed` — 7
-- `pending` — 3
+- `completed` — 9
+- `pending` — 1
 - `running` — 1
