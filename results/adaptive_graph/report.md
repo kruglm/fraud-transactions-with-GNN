@@ -16,9 +16,11 @@
 | catboost_raw | 354 324 | test | 1 | 0.4884 | — | 2.04 |
 | lightgbm_history | 354 324 | test | 1 | 0.4812 | — | 2.77 |
 | lightgbm_raw | 354 324 | test | 1 | 0.4734 | — | 2.41 |
+| catboost_history | 354 324 | test | 1 | 0.4686 | — | 2.38 |
+| best_mlp | 354 324 | test | 1 | 0.3440 | — | 1.18 |
 
 ## Состояние очереди
 
-- `completed` — 3
-- `pending` — 7
+- `completed` — 5
+- `pending` — 5
 - `running` — 1

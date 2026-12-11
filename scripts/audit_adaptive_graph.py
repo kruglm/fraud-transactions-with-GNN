@@ -152,6 +152,52 @@ def audit_relations(dataset, graph, *, fanout=6, high_degree=512, chunk_size=409
     }
 
 
+def audit_variants(dataset, graph, variants, sample_size, chunk_size):
+    start, stop = dataset.manifest['splits']['train']
+    if start != 0 or stop <= 1:
+        raise ValueError('Graph variant audit requires an initial training prefix')
+    roots = np.linspace(0, stop - 1, min(sample_size, stop), dtype=np.int64)
+    labels = dataset.labels[:stop]
+    root_labels = labels[roots]
+    report = {}
+    for kind, settings in variants.items():
+        tick = time.perf_counter()
+        index = AdaptiveGraphIndex(dataset, graph, settings)
+        build_s = time.perf_counter() - tick
+        selector = {'G3': 'matches', 'G4': 'specificity', 'G5': 'similarity',
+                    'G6': 'specificity'}.get(kind, 'recent')
+        all_degree, degree, hits = (np.zeros(len(roots), dtype=np.int64) for _ in range(3))
+        origins = np.zeros(len(index.source_names), dtype=np.int64)
+        age, overlapping = [], 0
+        tick = time.perf_counter()
+        for offset in range(0, len(roots), chunk_size):
+            query = roots[offset:offset+chunk_size]
+            pool = index.candidate_edges(query)
+            edges = index.candidate_edges(query, select=selector, fanout=10)
+            if (edges.child >= stop).any() or (edges.age_seconds <= 0).any():
+                raise ValueError('Audit received nonhistorical neighbors')
+            position = slice(offset, offset+len(query))
+            all_degree[position] = np.diff(pool.indptr)
+            degree[position] = np.diff(edges.indptr)
+            hits[position] = np.bincount(edges.parent, weights=labels[edges.child], minlength=len(query))
+            age.append(edges.age_seconds/HOUR)
+            origins += edges.origin.sum(axis=0)
+            overlapping += int(np.count_nonzero(edges.origin.sum(axis=1) > 1))
+        selected = int(degree.sum())
+        report[kind] = {'settings': settings, 'selector': selector, 'fanout': 10,
+                        'index_s': build_s, 'candidate_and_selection_s': time.perf_counter() - tick,
+                        'pool_unique_edges': int(all_degree.sum()), 'selected_edges': selected,
+                        'pool_degree': quantiles(all_degree), 'selected_degree': quantiles(degree),
+                        'empty_fraction': float((degree == 0).mean()), 'selected_age_hours': quantiles(np.concatenate(age)),
+                        'edges_by_origin': dict(zip(index.source_names, origins.tolist())),
+                        'multi_source_edge_fraction': overlapping/selected if selected else None,
+                        'fraud_targets': exposure(root_labels == 1, degree, hits),
+                        'legitimate_targets': exposure(root_labels == 0, degree, hits)}
+    return {'split': 'train', 'label_use': 'retrospective audit only', 'train_targets': stop,
+            'sample_size': len(roots), 'sample_positive': int(root_labels.sum()),
+            'sample_rule': 'even positions across the sorted training prefix', 'graphs': report}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT/"configs/adaptive_graph/profile.yaml")
@@ -161,7 +207,10 @@ def main():
     parser.add_argument("--fanout", type=int, default=6)
     parser.add_argument("--high-degree", type=int, default=512)
     parser.add_argument("--chunk-size", type=int, default=4096)
+    parser.add_argument("--variant-sample", type=int, metavar="N")
     args = parser.parse_args()
+    if args.chunk_size < 1 or (args.variant_sample is not None and args.variant_sample < 1):
+        parser.error('Positive chunk and sample sizes are required')
     config = load_config(args.config)
     if args.data_path is not None:
         config["data"]["path"] = str(args.data_path)
@@ -171,14 +220,21 @@ def main():
     with PeakMemory() as memory:
         dataset, preparation = prepare(config)
         graph = TransactionGraph(dataset, config)
-        report = audit_relations(dataset, graph, fanout=args.fanout, high_degree=args.high_degree, chunk_size=args.chunk_size)
+        if args.variant_sample is None:
+            report = audit_relations(dataset, graph, fanout=args.fanout, high_degree=args.high_degree, chunk_size=args.chunk_size)
+        else:
+            report = audit_variants(dataset, graph, config['adaptive_study']['graph_variants'], args.variant_sample,
+                                    min(args.chunk_size, 1024))
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     report.update({"dataset": dataset.manifest["dataset"], "data_sha256": dataset.manifest["sha256"],
                    "commit": commit, "preparation": preparation, "elapsed_s": time.perf_counter()-start,
                    "peak_rss_bytes": memory.rss})
     args.out.parent.mkdir(parents=True, exist_ok=True)
     json_write(args.out, report)
-    print(f"Audited {len(report['relations'])} relations across {report['train_targets']} training transactions")
+    if args.variant_sample is None:
+        print(f"Audited {len(report['relations'])} relations across {report['train_targets']} training transactions")
+    else:
+        print(f"Audited {len(report['graphs'])} graph variants across {report['sample_size']} sampled training transactions")
 
 
 if __name__ == "__main__":

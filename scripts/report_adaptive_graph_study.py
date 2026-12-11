@@ -114,6 +114,20 @@ def primary_rows(rows):
     return [row for row in rows if row['split'] in ('test', 'development_late') and row[AP] is not None]
 
 
+def learning_curve(doc, path):
+    plan = doc['experiment']
+    name = plan['model']
+    log = path.with_name(f'{name}_history.json')
+    if not log.is_file():
+        return []
+    return [{'trial': plan['id'], 'phase': plan['phase'], 'budget': plan['budget'], 'seed': plan['seed'],
+             'model': name, 'epoch': row['epoch'], 'train_loss': row['loss'],
+             'checkpoint_ap': row['validation'][AP], 'checkpoint_roc_auc': row['validation']['roc_auc'],
+             'fit_s': row['training_s'], 'lr': row['lr'],
+             'selected': row['epoch'] == doc['model']['training'].get('best_epoch')}
+            for row in read_json(log)]
+
+
 def markdown(rows, statuses, relations):
     lines = ['# Адаптивные временные графы', '',
              'Для выбора моделей используются внутренние хронологические окна. Ранее использованные периоды IEEE-CIS имеют разведочный статус.',
@@ -148,7 +162,7 @@ def markdown(rows, statuses, relations):
     return '\n'.join(lines) + '\n'
 
 
-def plots(rows, relations, out):
+def plots(rows, relations, curves, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -225,6 +239,19 @@ def plots(rows, relations, out):
         ax.set(xlabel='Средняя точность AP', title='Полное обучение, разведочный тест IEEE-CIS')
         ax.grid(axis='x', alpha=.3)
         save(fig, 'full_training')
+    if baseline_curves := [row for row in curves if row['phase'] == 'baseline']:
+        fig, ax = plt.subplots(figsize=(7.1, 4.1))
+        for i, name in enumerate(sorted({row['model'] for row in baseline_curves})):
+            curve = [row for row in baseline_curves if row['model'] == name]
+            c = colors[i % len(colors)]
+            ax.plot([row['epoch'] for row in curve], [row['checkpoint_ap'] for row in curve], c=c, label=name)
+            picked = [row for row in curve if row['selected']]
+            ax.scatter([row['epoch'] for row in picked], [row['checkpoint_ap'] for row in picked], c=c, s=22)
+        ax.set(xlabel='Эпоха', ylabel='AP окна остановки', title='Сходимость при полном обучении')
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.legend(frameon=False, loc='lower right', fontsize=8)
+        ax.grid(axis='y', alpha=.3)
+        save(fig, 'convergence')
     if any(row['phase'] == 'scale' for row in test):
         fig, ax = plt.subplots(figsize=(7.1, 4.1))
         for i, name in enumerate(sorted({row['model'] for row in test if row['phase'] == 'scale'})):
@@ -292,6 +319,25 @@ def relation_rows(source):
              'train_fraud_rate': data['base_fraud_rate']} for name, record in data['relations'].items()]
 
 
+def variant_rows(source):
+    path = source / 'audit' / 'variants.json'
+    if not path.is_file():
+        return []
+    data = read_json(path)
+    if data['dataset'] != 'ieee-cis' or data['split'] != 'train':
+        raise ValueError(f'Publication requires real IEEE-CIS training diagnostics: {path}')
+    return [{'graph': name, 'sample_roots': data['sample_size'], 'selector': record['selector'],
+             'max_messages': record['fanout'], 'pool_edges': record['pool_unique_edges'],
+             'selected_edges': record['selected_edges'], 'pool_degree_p50': record['pool_degree']['p50'],
+             'pool_degree_p90': record['pool_degree']['p90'], 'selected_degree_p50': record['selected_degree']['p50'],
+             'selected_age_p50_hours': record['selected_age_hours']['p50'], 'isolated_fraction': record['empty_fraction'],
+             'multi_source_edge_fraction': record['multi_source_edge_fraction'], 'index_s': record['index_s'],
+             'candidate_selection_s': record['candidate_and_selection_s'],
+             'fraud_root_weighted': record['fraud_targets']['root_weighted_fraud_rate'],
+             'legitimate_root_weighted': record['legitimate_targets']['root_weighted_fraud_rate']}
+            for name, record in data['graphs'].items()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
@@ -301,9 +347,10 @@ def main():
     if args.out.resolve().is_relative_to(args.runs.resolve()):
         parser.error('Public output must be outside the run store')
     args.out.mkdir(parents=True, exist_ok=True)
-    rows, manifest = [], []
+    rows, manifest, curves = [], [], []
     for doc, path in trial_files(args.runs, args.out):
         rows.extend(extract_trial(doc))
+        curves.extend(learning_curve(doc, path))
         manifest.append({key: doc[key] for key in ('experiment', 'cohorts', 'environment', 'data_sha256',
                                                       'time_bounds', 'configuration_sha256', 'ended_at')})
     relations = relation_rows(args.runs)
@@ -314,10 +361,12 @@ def main():
         for phase in sorted({row['phase'] for row in rows}):
             write_csv(tables / f'{phase}.csv', [row for row in primary_rows(rows) if row['phase'] == phase])
         write_csv(tables / 'temporal_windows.csv', [row for row in rows if row['split'] in WINDOWS])
+        write_csv(tables / 'learning_curves.csv', curves)
     write_csv(args.out / 'relation_statistics.csv', relations)
+    write_csv(args.out / 'graph_structure.csv', variant_rows(args.runs))
     (args.out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     paired = [str(path.relative_to(args.runs)) for path in sorted((args.runs / 'paired').glob('*.json'))]
-    exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json',
+    exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
                 *paired)
     for name in exported:
         if (source := args.runs / name).is_file():
@@ -337,7 +386,7 @@ def main():
             statuses[state] = statuses.get(state, 0) + 1
     (args.out / 'report.md').write_text(markdown(rows, statuses, relations), encoding='utf-8')
     if not args.no_plots:
-        plots(rows, relations, args.out)
+        plots(rows, relations, curves, args.out)
     print(f'Published {len(manifest)} experiment reports, {len(rows)} metric rows and {len(relations)} relations.')
 
 
