@@ -313,8 +313,35 @@ def plots(rows, relations, variants, curves, paired, out):
         ax.legend(frameon=False)
         ax.grid(axis='y', alpha=.3)
         save(fig, 'label_scaling')
-    for phase, name, title in (('screen', 'graph_screen', 'Структура графа на внутреннем окне'),
-                               ('selectors', 'edge_selection', 'Выбор соседей на внутреннем окне'),
+    for phase, filename, title in (('screen', 'graph_screen', 'Скрининг структуры графа'),
+                                   ('controls', 'graph_controls', 'Сравнение моделей на общих рёбрах')):
+        measured = [row for row in primary_rows(rows) if row['phase'] == phase and row['graph'] is not None]
+        graphs = sorted({row['graph'] for row in measured})
+        if len(graphs) < 2:
+            continue
+        fig, ax = plt.subplots(figsize=(7.1, 4.1))
+        labels = {'lgb': 'LightGBM с агрегатами', 'cat': 'CatBoost с агрегатами', 'mlp': 'MLP с агрегатами',
+                  'neighbor': 'Neighbor-only', 'full': 'Full GNN'}
+        present = [role for role in labels if any(row['model'] == f'G0_{role}' for row in measured)]
+        intervals = {row['model']: row['interval_95'] for row in paired if row['phase'] == phase
+                     and row['window'] == 'development_late' and row['block_days'] == 1
+                     and row['reference'].startswith('G0_')}
+        for i, role in enumerate(present):
+            quality = {row['graph']: row[AP] for row in measured if row['model'].endswith(f'_{role}')}
+            positions = [j + (i-(len(present)-1)/2)*.13 for j, kind in enumerate(graphs) if kind in quality]
+            effects = [quality[kind]-quality['G0'] for kind in graphs if kind in quality]
+            for position, kind in zip(positions, (kind for kind in graphs if kind in quality)):
+                interval = intervals.get(f'{kind}_{role}')
+                if interval is not None:
+                    ax.vlines(position, *interval, color=colors[i], alpha=.8)
+            ax.scatter(positions, effects, label=labels[role], c=colors[i], marker=('o', 's', 'D', '^', 'P')[i], zorder=3)
+        ax.axhline(0, color='#696969', lw=1., ls='--')
+        ax.set(xlabel='Профиль графа', ylabel='Разность AP относительно G0', title=title,
+               xticks=range(len(graphs)), xticklabels=graphs)
+        ax.legend(frameon=False, loc='best', fontsize=9)
+        ax.grid(axis='y', alpha=.3)
+        save(fig, filename)
+    for phase, name, title in (('selectors', 'edge_selection', 'Выбор соседей на внутреннем окне'),
                                ('hybrids', 'hybrids', 'Гибриды на разведочном тесте')):
         subset = sorted((row for row in primary_rows(rows) if row['phase'] == phase), key=lambda row: row[AP])
         if not subset:
@@ -328,6 +355,29 @@ def plots(rows, relations, variants, curves, paired, out):
         ax.set(xlabel='Средняя точность AP', title=title)
         ax.grid(alpha=.3)
         save(fig, name)
+    cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
+               and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
+    if cascade:
+        fig, ax = plt.subplots(figsize=(7.1, 4.1))
+        full_gate = [row for row in cascade if row['model'] == 'cat_cascade_gate_100']
+        for i, (policy, label) in enumerate((('gate', 'По оценке маршрутизатора'), ('random', 'Случайный вызов'))):
+            route = sorted((row for row in cascade if row['model'].startswith(f'cat_cascade_{policy}_')),
+                           key=lambda row: row['graph_fraction'])
+            if policy == 'random':
+                route += full_gate
+            if route:
+                ax.plot([row['graph_fraction']*100 for row in route], [row[AP] for row in route], marker='o',
+                        color=colors[i], label=label)
+        for i, name in enumerate(('catboost_A', 'catboost_union'), 2):
+            anchor = next((row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
+                           and row['model'] == name), None)
+            if anchor is not None:
+                ax.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=name.replace('_', ' '))
+        ax.set(xlabel='Фактические вызовы графовой модели, %', ylabel='AP на разведочном тесте',
+               title='Бюджет каскада при 65 536 доступных метках')
+        ax.legend(frameon=False, fontsize=9)
+        ax.grid(alpha=.3)
+        save(fig, 'cascade_budget')
     if len(full) > 1:
         points = sorted((row for row in full if row['inference_s']), key=lambda row: row['inference_s'])
         if len(points) > 1:

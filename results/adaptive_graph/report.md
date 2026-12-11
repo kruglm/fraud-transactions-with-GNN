@@ -25,8 +25,37 @@
 | root_only | 354 324 | test | 1 | 0.3462 | — | 1.01 |
 | best_mlp | 354 324 | test | 1 | 0.3440 | — | 1.18 |
 
+## Сравнение на общих рёбрах
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G0_lgb | 65 536 | development_late | 1 | 0.4169 | — | — |
+
+## Скрининг графов
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G4_lgb | 16 384 | development_late | 1 | 0.3691 | — | — |
+| G6_lgb | 16 384 | development_late | 1 | 0.3651 | — | — |
+| G1_lgb | 16 384 | development_late | 1 | 0.3631 | — | — |
+| G2_lgb | 16 384 | development_late | 1 | 0.3605 | — | — |
+| G3_lgb | 16 384 | development_late | 1 | 0.3595 | — | — |
+| G0_lgb | 16 384 | development_late | 1 | 0.3568 | — | — |
+| G2_neighbor | 16 384 | development_late | 1 | 0.2938 | — | — |
+| G4_neighbor | 16 384 | development_late | 1 | 0.2911 | — | — |
+| G0_neighbor | 16 384 | development_late | 1 | 0.2891 | — | — |
+| G6_neighbor | 16 384 | development_late | 1 | 0.2888 | — | — |
+| G3_neighbor | 16 384 | development_late | 1 | 0.2866 | — | — |
+| G1_neighbor | 16 384 | development_late | 1 | 0.2743 | — | — |
+| G2_full | 16 384 | development_late | 1 | 0.2705 | — | — |
+| G4_full | 16 384 | development_late | 1 | 0.2635 | — | — |
+| G3_full | 16 384 | development_late | 1 | 0.2634 | — | — |
+| G1_full | 16 384 | development_late | 1 | 0.2621 | — | — |
+| G0_full | 16 384 | development_late | 1 | 0.2571 | — | — |
+| G6_full | 16 384 | development_late | 1 | 0.2563 | — | — |
+
 ## Состояние очереди
 
-- `completed` — 11
-- `pending` — 17
+- `completed` — 30
+- `pending` — 13
 - `running` — 1
