@@ -20,7 +20,7 @@ The department templates page links to `kisnikser/m1p-template` for the *My Firs
 
 The full-paper template has no fixed abstract character limit. Pages 53–54 of the lectures give both 200–250 words and 600–900 characters. We use a concise six- or seven-sentence abstract under the full-paper template. Confirm any exact length with the consultant before submission. The separate Week 1 file is a short exercise with its own limit. [Week 1 exercise](https://m1p.org/index.php/Week_1)
 
-We use English for the article and title across the project. The user identified V. V. Kitov as scientific supervisor. The project group serves as the author line until the personal author list and consultant details are agreed.
+The course article and talks are in Russian. Their title is «Временные графовые сообщения для выявления мошеннических транзакций». The English title, abstract and keywords accompany the article for journal preparation. The README uses English explanatory text. Russian typography uses Liberation fonts and Babel in the pinned course style. V. V. Kitov is the scientific supervisor named by the project owner. The project group serves as the author line until the personal author list and consultant details are agreed.
 
 ## Presentation and submission
 

@@ -1,6 +1,6 @@
 # Journal submission handoff
 
-The course version uses the department template. The manuscript, English abstract and keywords, bibliography and vector figures are ready for a reader to inspect. A journal format can be selected once the research team approves the text, author list and venue. [Article](../paper/main.pdf) · [LaTeX source](../paper/main.tex) · [Bibliography](../paper/references.bib) · [Figure sources and exports](../figures/)
+The course version uses the department template. The Russian manuscript includes its English title, abstract and keywords. The bibliography and vector figures are available alongside the source. A journal format can be selected once the research team approves the text, author list and venue. [Article](../paper/main.pdf) · [LaTeX source](../paper/main.tex) · [Bibliography](../paper/references.bib) · [Figure sources and exports](../figures/)
 
 | Journal or conference | Relevant publication | Fit to assess |
 | --- | --- | --- |

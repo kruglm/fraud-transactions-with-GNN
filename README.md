@@ -1,4 +1,6 @@
-# Temporal Graph Message Passing for Fraud Detection
+# Временные графовые сообщения для выявления мошеннических транзакций
+
+English title: *Temporal Graph Message Passing for Fraud Detection*
 
 GBDT–GNN Research Project · Scientific supervisor V. V. Kitov
 
@@ -105,7 +107,7 @@ make slides
 
 The models build on GraphSAGE, temporal graph attention, and gradient-boosted decision trees. The literature review maps these mechanisms to matched experiments on transaction data. [GraphSAGE](https://arxiv.org/abs/1706.02216) · [Temporal Graph Attention](https://arxiv.org/abs/2002.07962) · [LightGBM](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) · [CatBoost](https://proceedings.neurips.cc/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html)
 
-When citing the project, use *Temporal Graph Message Passing for Fraud Detection*, GBDT–GNN Research Project, 2026, and include the commit used for the result. [Paper source](paper/main.tex) · [Bibliography](paper/references.bib) · [Literature review](linkreview.md) · [Software license](LICENSE)
+For an English citation, use *Temporal Graph Message Passing for Fraud Detection*, GBDT–GNN Research Project, 2026, and include the commit used for the result. [Paper source](paper/main.tex) · [Bibliography](paper/references.bib) · [Literature review](linkreview.md) · [Software license](LICENSE)
 
 ```bibtex
 @misc{gbdtgnn2026temporal,

@@ -1,6 +1,6 @@
 # Internal technical review
 
-**Manuscript:** *Temporal Graph Message Passing for Fraud Detection*. This is a repository-based technical review for the course. Its findings can be checked against the public code and artifacts. Independent review remains available to the course reviewer.
+**Manuscript:** *Временные графовые сообщения для выявления мошеннических транзакций*. This is a repository-based technical review for the course. Its findings can be checked against the public code and artifacts. Independent review remains available to the course reviewer.
 
 | ID | Area | Finding and requested revision |
 | --- | --- | --- |

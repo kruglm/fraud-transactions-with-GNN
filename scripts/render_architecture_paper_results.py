@@ -27,24 +27,42 @@ LABELS = {
     "parameter_matched_root": "Size-matched Root-only", "lgb_history": "LightGBM + history",
     "catboost": "CatBoost",
 }
+LABELS_RU = {
+    "neighbor_only": "Корень и сообщения", "matched_root": "Согл. корень",
+    "matched_entity": "Согл. корень и сущности", "matched_full": "Согл. полная GNN",
+    "root_only": "Настроенный корень", "entity_only": "Корень и сущности",
+    "full_gnn": "Настроенная полная GNN", "best_classical": "Relational GraphConv",
+    "legacy_temporal": "TemporalRelationNet", "best_mlp": "MLP",
+    "parameter_matched_root": "Корень близкого размера", "lgb_history": "LightGBM с историей",
+    "catboost": "CatBoost",
+}
 WINDOW_LABELS = {
     "val_holdout_early": "Holdout 1", "val_holdout_late": "Holdout 2", "test": "Test",
 }
+WINDOW_LOCATIVES_RU = {
+    "val_holdout_early": "В первом отложенном окне",
+    "val_holdout_late": "Во втором отложенном окне",
+    "test": "На разведочном тесте",
+}
 SUBGROUP_LABELS = {
-    ("degree", "None"): "No matching history",
-    ("degree", "Low"): "Low historical degree",
-    ("degree", "Medium"): "Medium historical degree",
-    ("degree", "High"): "High historical degree",
-    ("degree_under_fanout", "Low"): "Low degree under fanout cap",
-    ("degree_under_fanout", "Medium"): "Medium degree under fanout cap",
-    ("degree_under_fanout", "High"): "High degree under fanout cap",
-    ("recency", "Within 1 hour"): "Nearest event within 1 hour",
-    ("recency", "1–24 hours"): "Nearest event 1--24 hours ago",
-    ("recency", "1–7 days"): "Nearest event 1--7 days ago",
-    ("recency", "Older than 7 days"): "Nearest event over 7 days ago",
-    ("pair", "Previously observed pair"): "Previously observed pair",
-    ("pair", "New pair with familiar values"): "New pair of known values",
-    ("pair", "New pair with a new value"): "New pair with an unseen value",
+    ("degree", "None"): "Совпадений в истории нет",
+    ("degree", "Low"): "Малая историческая степень",
+    ("degree", "Medium"): "Средняя историческая степень",
+    ("degree", "High"): "Большая историческая степень",
+    ("degree_under_fanout", "Low"): "Малая степень с ограничением",
+    ("degree_under_fanout", "Medium"): "Средняя степень с ограничением",
+    ("degree_under_fanout", "High"): "Большая степень с ограничением",
+    ("recency", "Within 1 hour"): "Ближайшее событие за последний час",
+    ("recency", "1–24 hours"): "Ближайшее событие 1--24 ч назад",
+    ("recency", "1–7 days"): "Ближайшее событие 1--7 суток назад",
+    ("recency", "Older than 7 days"): "Ближайшее событие старше 7 суток",
+    ("recency", "No history"): "Предыдущих событий нет",
+    ("novelty", "All observed values seen"): "Все доступные значения знакомы",
+    ("novelty", "Some observed values new"): "Часть доступных значений новая",
+    ("novelty", "Every observed value new"): "Все доступные значения новые",
+    ("pair", "Previously observed pair"): "Пара встречалась ранее",
+    ("pair", "New pair with familiar values"): "Новая пара знакомых значений",
+    ("pair", "New pair with a new value"): "Пара с новым значением",
 }
 
 
@@ -155,6 +173,10 @@ def decimal(value, digits=4):
     return f"{rounded:.{digits}f}"
 
 
+def decimal_ru(value, digits=4):
+    return decimal(value, digits).replace(".", "{,}")
+
+
 def count(value):
     return f"{round(value):,}".replace(",", r"\,")
 
@@ -165,7 +187,7 @@ def has_final_seeds(source):
 
 
 def with_sd(samples, digits=4):
-    return rf"\({decimal(statistics.mean(samples), digits)}\pm{decimal(statistics.stdev(samples), digits)}\)"
+    return rf"\({decimal_ru(statistics.mean(samples), digits)}\pm{decimal_ru(statistics.stdev(samples), digits)}\)"
 
 
 def tex_text(text):
@@ -189,12 +211,12 @@ def summaries(values, metric, split, model):
 
 def ap_table(values):
     rows = []
-    for model, label in LABELS.items():
+    for model, label in LABELS_RU.items():
         if (model, SEEDS[0], "test") in values:
             rows.append((label, *(with_sd(summaries(values, AP, split, model)) for split in REPORT_SPLITS)))
-    return table("lrrr", ("Model", "Holdout 1", "Holdout 2", "Exploratory test"), rows,
-                 "Mean AP and sample standard deviation over five seeds. "
-                 "All models use the same labels and ordered transactions within each window.",
+    return table("lrrr", ("Модель", "Окно 1", "Окно 2", "Разведочный тест"), rows,
+                 "Средняя AP и выборочное стандартное отклонение по пяти повторам. "
+                 "В каждом окне модели оцениваются на одинаковых упорядоченных транзакциях и метках.",
                  "tab:arch-final-ap")
 
 
@@ -204,11 +226,11 @@ def effect_table(paired, intervals):
         cells = []
         for split in REPORT_SPLITS:
             low, high = intervals[seed, split]
-            cells.append(rf"\({decimal(paired[seed, split])}\;[{decimal(low)};\,{decimal(high)}]\)")
+            cells.append(rf"\({decimal_ru(paired[seed, split])}\;[{decimal_ru(low)};\,{decimal_ru(high)}]\)")
         rows.append((str(seed), *cells))
-    return table("rrrr", ("Seed", "Holdout 1", "Holdout 2", "Exploratory test"), rows,
-                 "Paired AP difference, Neighbor-only minus matched Root-only. "
-                 "Brackets give 95\\% intervals from a paired one-day block bootstrap.",
+    return table("@{}rrrr@{}", ("Seed", "Окно 1", "Окно 2", "Разведочный тест"), rows,
+                 "Парная разность AP между моделью с сообщениями и согласованной корневой моделью. "
+                 "В скобках приведены 95\\%-е интервалы парного бутстрэпа по суточным блокам.",
                  "tab:arch-final-pairs")
 
 
@@ -221,19 +243,21 @@ def effect_text(values, paired, intervals):
         positive_ci = sum(intervals[seed, split][0] > 0 for seed in SEEDS)
         negative_ci = sum(intervals[seed, split][1] < 0 for seed in SEEDS)
         passages.append(
-            rf"{WINDOW_LABELS[split]} produced a mean \(\Delta \mathrm{{AP}}={decimal(statistics.mean(differences))}\). "
-            rf"Paired differences were positive in {positive} seeds and negative in {negative}. "
-            rf"The one-day interval was entirely above zero in {positive_ci} seeds and entirely below zero in {negative_ci}."
+            rf"{WINDOW_LOCATIVES_RU[split]} средняя разность составила "
+            rf"\(\Delta \mathrm{{AP}}={decimal_ru(statistics.mean(differences))}\). "
+            rf"Разность положительна в {positive} из пяти повторов, отрицательна --- в {negative}. "
+            rf"Доли интервалов по суточным блокам, целиком лежащих выше и ниже нуля, равны "
+            rf"\({positive_ci}/5\) и \({negative_ci}/5\) соответственно."
         )
     other, entity = ("matched_full", "matched_entity")
     changes = []
     for split in REPORT_SPLITS:
         full = summaries(values, AP, split, other)
         base = summaries(values, AP, split, entity)
-        changes.append(decimal(statistics.mean(a - b for a, b in zip(full, base))))
-    passages.append(r"In the matched pair with embeddings and historical counts, adding messages changed AP by "
-                    rf"\({changes[0]}\), \({changes[1]}\) and \({changes[2]}\) "
-                    r"in the first holdout, second holdout and exploratory test, respectively.")
+        changes.append(decimal_ru(statistics.mean(a - b for a, b in zip(full, base))))
+    passages.append(r"В согласованной паре с эмбеддингами и историческими счётчиками добавление сообщений изменило AP на "
+                    rf"\({changes[0]}\), \({changes[1]}\) и \({changes[2]}\) "
+                    r"в первом и втором отложенных окнах и на разведочном тесте соответственно.")
     return " ".join(passages)
 
 
@@ -243,12 +267,12 @@ def baseline_text(values):
     deltas_by_control = []
     for name in models:
         deltas = [graph - baseline for graph, baseline in zip(ap, summaries(values, AP, "test", name))]
-        deltas_by_control.append((decimal(statistics.mean(deltas)), sum(delta > 0 for delta in deltas)))
+        deltas_by_control.append((decimal_ru(statistics.mean(deltas)), sum(delta > 0 for delta in deltas)))
     ((mlp, n_mlp), (lgb, n_lgb), (cat, n_cat)) = deltas_by_control
     return (
-        rf"On the exploratory test, the mean AP difference of Neighbor-only was \({mlp}\) against MLP, "
-        rf"\({lgb}\) against LightGBM with history and \({cat}\) against CatBoost. "
-        rf"Positive differences occurred for {n_mlp}, {n_lgb} and {n_cat} of the five seeds, respectively."
+        rf"На разведочном тесте средняя разность AP между моделью с сообщениями и MLP равна \({mlp}\), "
+        rf"по отношению к LightGBM с историей --- \({lgb}\), к CatBoost --- \({cat}\). "
+        rf"Положительная разность наблюдается в {n_mlp}, {n_lgb} и {n_cat} из пяти повторов соответственно."
     )
 
 
@@ -263,12 +287,13 @@ def costs_table(values):
             cells = [values[name, seed, "test"].get(metric) for seed in SEEDS]
             coefficients.append(count(statistics.mean(map(real, cells))) if all(cells) else "---")
         costs = [with_sd(summaries(values, metric, "test", name), 2) for metric in ("train_s", "inference_s")]
-        rows.append((LABELS[name], *coefficients, *costs))
-    return table("lrrrrr", ("Model", "Total", "Trainable", "Active", "Fit (s)", "Score (s)"), rows,
-                 "Mean sizes and mean times with sample standard deviations over five seeds in the Colab T4 environment. "
-                 "Trees run on CPU. "
-                 "Trainable counts exclude padding. Active coordinates received a nonzero gradient during the first epoch. "
-                 "Scoring covers the complete test window.", "tab:arch-final-costs")
+        rows.append((LABELS_RU[name], *coefficients, *costs))
+    return table("@{}lrrrrr@{}", ("Модель", "Всего", "Обуч.", "Активн.", "Обуч., с", "Оценка, с"), rows,
+                 "Среднее число параметров и время в Colab T4. "
+                 "Для времени приведены среднее и выборочное стандартное отклонение по пяти повторам. "
+                 "Деревья обучались на CPU. В число обучаемых параметров не входят служебные строки padding. "
+                 "Активные координаты получили ненулевой градиент на первой эпохе. "
+                 "Время оценки измерено на полном тестовом окне.", "tab:arch-final-costs")
 
 
 def detailed_tables(values):
@@ -278,25 +303,26 @@ def detailed_tables(values):
 
     def average(name, column, digits=2):
         readings = [values[name, seed, "test"].get(column) for seed in SEEDS]
-        return decimal(statistics.mean(map(real, readings)), digits) if all(readings) else "---"
+        return rf"\({decimal_ru(statistics.mean(map(real, readings)), digits)}\)" if all(readings) else "---"
 
     def memory(name, column):
         readings = [values[name, seed, "test"].get(column) for seed in SEEDS]
-        return decimal(max(map(real, readings)) / 1024**3, 2) if all(readings) else "---"
+        return rf"\({decimal_ru(max(map(real, readings)) / 1024**3, 2)}\)" if all(readings) else "---"
 
-    yield table("@{}lrrrrrr@{}", ("Model", "PR-AUC", "ROC-AUC", "P@100", "R@100", "Brier", "ECE"),
-                [(LABELS[name], *(average(name, m, 3) for m in metrics)) for name in models],
-                "Secondary exploratory test metrics, averaged over five seeds. AP and its variation are in "
-                r"Table~\ref{tab:arch-final-ap}. Probabilities for Brier and ECE use the early calibration window.",
+    yield table("@{}lrrrrrr@{}", ("Модель", "PR-AUC", "ROC-AUC", "P@100", "R@100", "Brier", "ECE"),
+                [(LABELS_RU[name], *(average(name, m, 3) for m in metrics)) for name in models],
+                "Дополнительные метрики разведочного теста, усреднённые по пяти повторам. "
+                r"AP и её разброс приведены в табл.~\ref{tab:arch-final-ap}. "
+                r"Для оценки Brier и ECE использованы вероятности после калибровки на раннем окне.",
                 "tab:arch-final-metrics")
     yield table("@{}lrrrrrrr@{}",
-                ("Model", "Graph", "Hist.", "Sample", "Fwd.", "tx/s", "RAM", "GPU"),
-                [(LABELS[name], *(average(name, m, 0 if m == "throughput_per_s" else 2) for m in timings),
+                ("Модель", "Граф", "Истор.", "Выб.", "Прогон", "Опер./с", "RAM", "GPU"),
+                [(LABELS_RU[name], *(average(name, m, 0 if m == "throughput_per_s" else 2) for m in timings),
                   memory(name, "model_peak_rss_bytes"), memory(name, "model_peak_gpu_bytes")) for name in models],
-                "Seconds for graph indexing, historical features, test sampling and forward scoring, "
-                "with mean test throughput in transactions per second. Memory is the maximum of recorded "
-                "model peaks over five seeds, in GiB. Graph indexing is shared and may remain in memory "
-                "for models that use no messages. A dash indicates a missing measurement.",
+                "Время построения индекса графа, расчёта исторических признаков, выборки соседей и "
+                "прямого прохода на тесте в секундах. Пропускная способность дана в операциях за секунду, "
+                "максимум пиков памяти по пяти повторам --- в ГиБ. Общий индекс графа может оставаться "
+                "в памяти у моделей без сообщений. Прочерк означает отсутствие измерения.",
                 "tab:arch-final-timing")
 
 
@@ -322,10 +348,12 @@ def subgroups(source):
             raise ValueError(f"subgroup {key} is inconsistent across the five seeds")
         targets, positive = populations.pop()
         rows.append((label, count(targets), count(positive), with_sd([values[2] for values in group.values()])))
-    return table("lrrr", ("Test subgroup", "Transactions", "Fraud", r"\(\Delta \mathrm{AP}\)"), rows,
-                 "Neighbor-only minus matched Root-only, mean and sample standard deviation. "
-                 "Groups have at least 30 positive examples. Historical degree sums matches "
-                 "over relations. The capped degree is an upper bound on the number of messages under the selected fanout.",
+    return table("@{}lrrr@{}", ("Группа на тесте", "Операций", "Fraud", r"\(\Delta \mathrm{AP}\)"), rows,
+                 "AP модели с сообщениями минус AP согласованной корневой модели. "
+                 "Приведены среднее и выборочное стандартное отклонение. "
+                 "В каждой группе как минимум 30 положительных примеров. Историческая степень "
+                 "суммирует совпадения по отношениям. Степень с ограничением даёт верхнюю оценку числа сообщений при выбранном fanout. "
+                 r"Пара относится к значениям полей \texttt{card1} и \texttt{P\_emaildomain}.",
                  "tab:arch-final-slices") if rows else ""
 
 
@@ -345,10 +373,10 @@ def relation_text(source, path, manifests):
     if not ranking:
         return ""
     ranked = sorted(ranking, key=lambda row: real(row["ap_drop"]), reverse=True)[:3]
-    findings = ", ".join(rf"\texttt{{{tex_text(row['probe'])}}} \( {decimal(real(row['ap_drop']))} \)" for row in ranked)
-    return (rf"For seed {data['seed']}, we masked messages from one relation at a time on the two holdouts. "
-            rf"The largest differences between original and masked AP were {findings}. "
-            r"The fixed model makes this a sensitivity check of one checkpoint.")
+    findings = ", ".join(rf"\texttt{{{tex_text(row['probe'])}}} \({decimal_ru(real(row['ap_drop']))}\)" for row in ranked)
+    return (rf"В двух отложенных окнах для seed {data['seed']} поочерёдно отключались сообщения одного отношения. "
+            rf"Наибольшие разности AP между исходными и маскированными прогнозами получены для {findings}. "
+            r"Проверка характеризует чувствительность одного сохранённого состояния модели.")
 
 
 def figures(source):
@@ -360,9 +388,12 @@ def figures(source):
     learning_seeds = {int(row["seed"]) for row in load_csv(curves)
                       if row["stage"] == "C" and row["model"] == COMPARISON[0]} if curves.is_file() else set()
     candidates = (
-        (final_pareto, "pareto.pdf", "Mean test AP and total scoring time over five seeds on the exploratory window. The nondominated points trade quality for latency", "fig:arch-final-pareto"),
+        (final_pareto, "pareto.pdf",
+         "Средние AP и полное время оценки на разведочном тесте по пяти повторам. "
+         "Граница Парето показывает компромисс между качеством ранжирования и задержкой", "fig:arch-final-pareto"),
         (learning_seeds == set(SEEDS), "learning_curves.pdf",
-         "Epoch traces for the finalists. Training loss is specific to the objective. Checkpoint AP uses the common early window", "fig:arch-final-training"),
+         "Динамика обучения финалистов. Потери соответствуют функциям, использованным для обучения. "
+         "AP для выбора эпохи рассчитана на общем раннем окне", "fig:arch-final-training"),
     )
     for verified, name, caption, label in candidates:
         if verified and (source / name).is_file():
@@ -374,43 +405,46 @@ def figures(source):
 
 def neighbor_description(spec):
     model, training = spec["model"], spec.get("train", {})
-    aggregator = {"mean": "mean", "sum": "sum", "attention": "attention", "gru": "GRU",
-                  "transformer": "Transformer"}[model["neighbor_aggregation"]]
+    aggregator = {"mean": "среднее", "sum": "сумму", "attention": "взвешенную сумму с механизмом внимания",
+                  "gru": "представление последовательности с GRU",
+                  "transformer": "представление последовательности с Transformer"}[model["neighbor_aggregation"]]
     if model["decay"] != "uniform":
-        aggregator += " with time decay"
-    loss = {"bce": "BCE", "focal": "Focal Loss", "pairwise": "a pairwise objective"}[training.get("loss", "bce")]
+        aggregator += " с временным затуханием"
+    loss = {"bce": "бинарная кросс-энтропия", "focal": "Focal Loss",
+            "pairwise": "парная функция потерь"}[training.get("loss", "bce")]
     weight = training.get("positive_weight_power", 1)
-    if loss == "BCE" and weight == 0:
-        loss = "unweighted BCE"
-    return (rf"The tuned Neighbor-only uses hidden width {model['hidden']} and {model['temporal_depth']} hop. "
-            rf"Aggregation uses {aggregator}. The objective is {loss}.")
+    if training.get("loss", "bce") == "bce" and weight == 0:
+        loss = "невзвешенная бинарная кросс-энтропия"
+    return (rf"У выбранной модели с сообщениями скрытая размерность {model['hidden']}, "
+            rf"число переходов по окрестности --- {model['temporal_depth']}. "
+            rf"Агрегатор вычисляет {aggregator}. Функция потерь --- {loss}.")
 
 
 def render(source, values, cohorts, manifests, specs, paired, intervals, relation):
-    targets = ", ".join(rf"\({count(cohorts[split]['n_unique'])}\) (\({count(cohorts[split]['n_positive'])}\) fraud)"
+    targets = ", ".join(rf"\({count(cohorts[split]['n_unique'])}\) (\({count(cohorts[split]['n_positive'])}\) случаев fraud)"
                         for split in REPORT_SPLITS)
     alert_rows = ["neighbor_only", "matched_root", "lgb_history", "catboost"]
     first_budget = ", ".join(
-        rf"{LABELS[name]} \( {decimal(statistics.mean(summaries(values, 'precision@100', 'test', name)), 3)} \)"
+        rf"\({decimal_ru(statistics.mean(summaries(values, 'precision@100', 'test', name)), 3)}\) у модели «{LABELS_RU[name]}»"
         for name in alert_rows
     )
     paragraph = (
-        r"All finalists use the same 65\,536 training labels in each of the five repeats. "
-        r"The holdouts follow the epoch-selection and calibration window. "
-        rf"The two holdouts and the exploratory test have {targets} transactions, respectively. "
-        r"Table~\ref{tab:arch-final-ap} reports mean AP and variation across seeds. "
+        r"Во всех пяти повторах финалисты используют одни и те же 65\,536 обучающих меток. "
+        r"Отложенные окна следуют за окном выбора эпохи и калибровки. "
+        rf"В двух отложенных окнах и на разведочном тесте соответственно {targets} транзакций. "
+        r"Средняя AP и её разброс по повторам приведены в табл.~\ref{tab:arch-final-ap}. "
         + neighbor_description(specs["neighbor_only"]) + " "
-        r"The primary contrast compares this model against matched Root-only "
-        r"under the same root inputs and training settings."
+        r"Основное сравнение с согласованной корневой моделью использует одинаковые признаки "
+        r"целевой транзакции и настройки обучения."
     )
     sections = [
         "% Generated from verified architecture-search aggregates. Do not edit by hand.",
-        r"\subsection{Evaluation on Held-Out Time Windows}\label{sec:holdouts}",
+        r"\subsection{Оценка на отложенных временных окнах}\label{sec:holdouts}",
         paragraph, ap_table(values), effect_text(values, paired, intervals), effect_table(paired, intervals),
         baseline_text(values),
-        rf"At an exploratory test budget of 100 alerts, mean precision was "
-        rf"{first_budget}. Subgroups are matched by transaction ID "
-        r"and defined by history density, recency and pair novelty.",
+        rf"Средняя точность при бюджете в 100 алертов на разведочном тесте составила {first_budget}. "
+        r"Подгруппы приведены для общих идентификаторов транзакций и определены по плотности "
+        r"и давности истории, новизне значений и новизне пар.",
         subgroups(source), costs_table(values), *detailed_tables(values),
         relation_text(source, relation, manifests), *figures(source),
     ]
@@ -426,32 +460,31 @@ def screening_table(source):
                                  for rows in grouped.values()):
         raise ValueError("the refinement table requires all 34 configurations on the three fixed B seeds")
     variants = (
-        ("Neighbor-only, decay", "neighbor_weighted_mean"),
-        ("Neighbor-only, width 256", "neighbor_width_256"),
-        ("Neighbor-only, attention", "neighbor_attention"),
-        ("Neighbor-only, Transformer", "neighbor_transformer"),
-        ("Neighbor-only, unweighted BCE", "opt_weight_0"),
-        ("Neighbor-only, 1 hop, paired setting", "neighbor_depth_1_shared"),
-        ("Neighbor-only, 2 hops, shared", "neighbor_depth_2_shared"),
-        ("Neighbor-only, 2 hops, partial", "neighbor_depth_2_partial"),
-        ("Neighbor-only, 2 hops, independent", "neighbor_depth_2_independent"),
-        ("Neighbor-only, 2 hops, width 128", "neighbor_wider_deep"),
-        ("Full GNN, width 96", "hybrid_width_96"),
-        ("Full GNN, width 256", "hybrid_width_256"),
-        ("MLP, selected", "mlp_optimized"),
+        ("Соседская, затухание", "neighbor_weighted_mean"),
+        ("Соседская, ширина 256", "neighbor_width_256"),
+        ("Соседская, внимание", "neighbor_attention"),
+        ("Соседская, Transformer", "neighbor_transformer"),
+        ("Соседская, невзвешенная BCE", "opt_weight_0"),
+        ("Соседская, 1 переход, общий режим", "neighbor_depth_1_shared"),
+        ("Соседская, 2 перехода, общие веса", "neighbor_depth_2_shared"),
+        ("Соседская, 2 перехода, частично общие веса", "neighbor_depth_2_partial"),
+        ("Соседская, 2 перехода, независимые веса", "neighbor_depth_2_independent"),
+        ("Соседская, 2 перехода, ширина 128", "neighbor_wider_deep"),
+        ("Полная GNN, ширина 96", "hybrid_width_96"),
+        ("Полная GNN, ширина 256", "hybrid_width_256"),
+        ("Выбранная MLP", "mlp_optimized"),
     )
     rows = []
     for label, name in variants:
         runs = grouped[name]
         scores = [real(row[AP]) for row in runs]
         fit = [real(row["train_s"]) for row in runs]
-        rows.append((label, with_sd(scores), count(int(runs[0]["trainable_parameters"])),
-                     rf"\({decimal(statistics.mean(fit), 2)}\pm{decimal(statistics.stdev(fit), 2)}\)"))
-    return table("@{}lrrr@{}", ("Refinement candidate", "Early AP", "Trainable", "Fit (s)"), rows,
-                 "Selected Stage B architecture and optimization comparisons on the early window. "
-                 "AP and fit time are means and sample standard deviations across seeds 42--44. "
-                 "Width, aggregation and loss rows use the shared single-hop anchor where applicable. "
-                 "The four depth rows at width 64 share batch size 128.",
+        rows.append((label, with_sd(scores), count(int(runs[0]["trainable_parameters"])), with_sd(fit, 2)))
+    return table("@{}lrrr@{}", ("Вариант", "AP", "Обуч. пар.", "Время, с"), rows,
+                 "Выбранные сравнения архитектур и обучения на раннем окне этапа B. "
+                 "Для AP и времени обучения приведены средние и выборочные стандартные отклонения по seed 42--44. "
+                 "Сравнения ширины, агрегации и функции потерь опираются на общий однопереходный вариант. "
+                 "Четыре строки сравнения глубины при ширине 64 используют батч 128.",
                  "tab:arch-stage-b") + "\n"
 
 
@@ -461,34 +494,41 @@ def rendering_summary(values, paired):
     deltas = {split: statistics.mean(paired[seed, split] for seed in SEEDS) for split in REPORT_SPLITS}
     winner = max(sorted(models), key=test_means.get)
     holdout_means = " and ".join(decimal(deltas[split], 3) for split in REPORT_SPLITS[:2])
-    test_difference = decimal(deltas["test"], 3)
+    test_difference = decimal_ru(deltas["test"], 3)
+    holdout_means_ru = " и ".join(rf"\({decimal_ru(deltas[split], 3)}\)" for split in REPORT_SPLITS[:2])
     graph_wins = sum(deltas[split] > 0 for split in REPORT_SPLITS[:2])
     if graph_wins == 0:
-        holdout_claim = "The compact message model finished behind its matched root on both holdouts."
-        conclusion = "Selecting a compact temporal encoder on early validation did not lead to an average AP gain over its matched root on the two later windows."
+        holdout_claim = "В обоих отложенных окнах средняя AP модели с сообщениями была не выше AP согласованной корневой модели."
+        conclusion = "После выбора архитектуры на раннем окне средняя AP компактной временной модели оставалась на уровне согласованного корневого контроля или ниже в обоих последующих окнах."
     elif graph_wins == 1:
-        holdout_claim = "The sign of the message contribution changed across the two holdouts."
-        conclusion = "The mean AP contribution of the compact temporal encoder was positive on one holdout and unstable across windows."
+        holdout_claim = "Модель с сообщениями опередила согласованную корневую модель по средней AP в одном из двух отложенных окон."
+        conclusion = "Средний прирост AP от компактного временного энкодера наблюдался в одном из двух отложенных окон и зависел от периода оценки."
     else:
-        holdout_claim = "The compact message model finished ahead of its matched root on both holdouts."
-        conclusion = "The compact temporal encoder improved mean AP over its matched root on both holdouts under this protocol."
+        holdout_claim = "Модель с сообщениями опередила согласованную корневую модель по средней AP в обоих отложенных окнах."
+        conclusion = "В изученном протоколе компактный временной энкодер повысил среднюю AP относительно согласованного корневого контроля в обоих отложенных окнах."
     return {
         "FinalAbstract": (
+            rf"На отложенных окнах средняя AP модели с сообщениями изменилась на {holdout_means_ru} "
+            rf"относительно согласованной корневой модели. На разведочном тесте наибольшая средняя AP "
+            rf"у модели «{LABELS_RU[winner]}» и равна \({decimal_ru(test_means[winner], 3)}\). "
+            r"Согласованное сравнение выделяет вклад сообщений при фиксированных признаках целевой транзакции "
+            r"и настройках обучения."
+        ),
+        "FinalAbstractEN": (
             f"Relative to the matched root model, the tuned neighbor model changed mean average precision by "
             f"{holdout_means} on the holdouts. "
             f"{LABELS[winner]} led the exploratory test with mean average precision {decimal(test_means[winner], 3)}. "
             "The controlled comparison separates the message contribution from architecture selection."
         ),
         "FinalDiscussion": (
-            f"{holdout_claim} The corresponding exploratory-test change was {test_difference} AP. "
-            "Looking jointly at the paired intervals and subgroup distributions shows how changes in the event mix "
-            "can alter the value of the message channel. The reported intervals quantify temporal sampling "
-            "variation for individual model pairs on a fixed split."
+            rf"{holdout_claim} На разведочном тесте соответствующая разность AP равна \({test_difference}\). "
+            r"Парные интервалы учитывают временную вариативность для отдельных пар моделей на фиксированном разбиении. "
+            r"Срезы по составу транзакций показывают, как разность AP меняется в подгруппах."
         ),
         "FinalConclusion": (
-            f"{conclusion} Choosing a larger encoder requires a separately measured accuracy gain, "
-            "given the observed training and scoring costs. Future work can test whether stronger event "
-            "features or explicit adaptation to drift improve the matched contrast on independent data."
+            f"{conclusion} Выбор более сложного энкодера требует измерить выигрыш в качестве с учётом времени обучения "
+            "и оценки. На независимых данных можно проверить, меняется ли вклад сообщений при более информативных "
+            "признаках событий или адаптации модели к временному сдвигу."
         ),
     }
 
@@ -545,12 +585,17 @@ def main():
     mode.add_argument("--figure-mode", action="store_true", help="print the verified-stage option for the figure CLI")
     args = parser.parse_args()
     try:
-        if args.figure_mode:
-            if has_final_seeds(args.results):
-                print("--final")
-            return
-        if args.if_complete and not has_final_seeds(args.results):
-            return
+        if args.figure_mode or args.if_complete:
+            complete = has_final_seeds(args.results)
+            if not complete and (args.results / "paper_final_results.tex").is_file():
+                raise ValueError("the final TeX table is stale for these aggregates. "
+                                 "Restore the complete Stage C results or use a clean preview results directory.")
+            if args.figure_mode:
+                if complete:
+                    print("--final")
+                return
+            if not complete:
+                return
         if args.screening:
             output = args.out or args.results / "paper_screening.tex"
             write_atomic(output, screening_table(args.results))

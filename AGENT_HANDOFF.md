@@ -2,7 +2,7 @@
 
 ## Материалы курса ММП
 
-Основная статья *Temporal Graph Message Passing for Fraud Detection* собрана на кафедральном шаблоне. Руководитель В. В. Китов. Основной комплект поддерживается командами `make paper`, `make slides` и `make report`. Последняя проверяет сохранённые прогоны, обновляет агрегаты, таблицы и рисунки. Полный эксперимент запускается на T4 по инструкции. [Статья](paper/main.pdf) · [Доклады](slides/) · [Воспроизводимость](docs/reproducibility.md) · [Обзор литературы](linkreview.md) · [Требования курса](docs/course_materials.md) · [Рецензирование](reviews/review.md)
+Основная статья *Временные графовые сообщения для выявления мошеннических транзакций* собрана на кафедральном шаблоне. Руководитель В. В. Китов. Основной комплект поддерживается командами `make paper`, `make slides` и `make report`. Последняя проверяет сохранённые прогоны, обновляет агрегаты, таблицы и рисунки. Полный эксперимент запускается на T4 по инструкции. [Статья](paper/main.pdf) · [Доклады](slides/) · [Воспроизводимость](docs/reproducibility.md) · [Обзор литературы](linkreview.md) · [Требования курса](docs/course_materials.md) · [Рецензирование](reviews/review.md)
 
 Материалы прежних серий сохраняются в `paper/confirmatory_study.*`, `paper/temporal_message_passing.*`, `slides/confirmatory.*`, `results/confirmatory/` и `results/message_passing/`. Промежуточный текст A/B лежит в `paper/architecture_search.*`. [История проекта](docs/project_history_ru.md)
 

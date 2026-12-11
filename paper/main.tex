@@ -1,21 +1,32 @@
-% Based on the department's M1P template, revision 637f3c9c560d489dd1ee3b3b0d4395e1b12979d3.
-% The upstream template and its MIT license are linked in docs/course_materials.md.
+% Кафедральный шаблон ММП, версия 637f3c9c560d489dd1ee3b3b0d4395e1b12979d3.
+% Сведения об исходном шаблоне и его лицензии находятся в docs/course_materials.md.
 \documentclass{article}
 \PassOptionsToPackage{numbers,sort,compress}{natbib}
 \usepackage[main,final]{neurips_2025}
+\usepackage{etoolbox}
+\patchcmd{\abstract}{Abstract}{Аннотация}{}{%
+  \PackageError{course-paper}{Could not localize the template abstract heading}{}}
 \makeatletter
-\renewcommand{\@noticestring}{My First Scientific Paper, course manuscript, 2026.}
+\renewcommand{\@noticestring}{Моя первая научная статья, учебная рукопись, 2026.}
 \makeatother
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+\usepackage[english,russian]{babel}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
-\hypersetup{pdftitle={Temporal Graph Message Passing for Fraud Detection},
-            pdfauthor={GBDT--GNN Research Project}}
+\hypersetup{pdftitle={Временные графовые сообщения для выявления мошеннических транзакций},
+            pdfauthor={Исследовательский проект GBDT--GNN}}
 \usepackage{booktabs,microtype,graphicx,amsmath,amssymb,tabularx}
 \usepackage{float,algpseudocode}
 \floatstyle{ruled}
 \newfloat{algorithm}{tbp}{loa}
-\floatname{algorithm}{Algorithm}
+\floatname{algorithm}{Алгоритм}
+\algrenewcommand\algorithmicrequire{\textbf{Вход}}
+\algrenewcommand\algorithmicreturn{\textbf{Выход}}
+\algrenewcommand\algorithmicfor{\textbf{для}}
+\algrenewcommand\algorithmicdo{}
+\algrenewcommand\algorithmicend{\textbf{конец}}
 \graphicspath{{../figures/}{../results/architecture_search/}{../results/message_passing/}}
 \setlength{\emergencystretch}{1.2em}
 \newif\ifVerifiedFinal
@@ -24,77 +35,77 @@
   \IfFileExists{../results/architecture_search/paper_final_results.tex}{\VerifiedFinaltrue}{}%
 }{}
 
-\title{Temporal Graph Message Passing for Fraud Detection}
-\author{GBDT--GNN Research Project\\[0.4em]
-\normalfont Scientific supervisor: V. V. Kitov}
+\title{Временные графовые сообщения для выявления мошеннических транзакций}
+\author{Исследовательский проект GBDT--GNN\\[0.4em]
+\normalfont Научный руководитель В.\,В. Китов}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Fraud scoring can exploit similarities to prior transactions. We ask whether learned messages from those transactions improve ranking when the current inputs and the training labels are held fixed. On IEEE-CIS, we compare causal neighborhood encoders with root-only models, entity tables, and tabular boosting. We screen width, depth, fanout, aggregation and training objectives, then lock the finalists before evaluation on two later windows.
+Сходство с прошлыми операциями может помочь в ранжировании транзакций по риску мошенничества. Оцениваем вклад графовых сообщений от прошлых операций при одинаковых полях текущей транзакции и одинаковой обучающей разметке. На IEEE-CIS сравниваем временную графовую модель с согласованным контролем, моделями с эмбеддингами сущностей и табличным бустингом. Перебираем ширину, глубину, число соседей, агрегацию и функции потерь, затем фиксируем конфигурации для оценки на двух последующих окнах.
 \ifVerifiedFinal
 \FinalAbstract
 \else
-In refinement, a one-hop weighted mean achieved higher average precision than the tested attention and Transformer alternatives. A selected tabular neural network ranked higher on the same early window. The protocol isolates the message contribution from entity information and model selection.
+На этапе уточнения лучшая модель с сообщениями использовала один переход и среднее с временным затуханием. Табличный многослойный перцептрон показал более высокую среднюю точность на том же раннем окне. Протокол позволяет отделить вклад сообщений от вклада таблиц сущностей и выбора конфигурации.
 \fi
 \end{abstract}
 
-\textbf{Keywords.} Fraud detection, temporal graphs, message passing, tabular learning, temporal validation.
+\textbf{Ключевые слова.} Выявление мошенничества, временные графы, передача сообщений, табличное обучение, хронологическая валидация.
 
-\section{Introduction}\label{sec:intro}
+\section{Введение}\label{sec:intro}
 
-A payment investigator can review only a fraction of arriving transactions. A scoring system must use this budget effectively while fraud prevalence, entity usage and transaction behavior change over time. A transaction often shares a payment attribute or address with earlier transactions. These repetitions can help the model, but the history available when a decision is issued differs from the history available in a downloaded dataset.
+Платёжная система может направить на проверку лишь часть поступающих операций. Модели нужно ранжировать их по риску в условиях изменения доли мошенничества, состава сущностей и поведения клиентов. У текущей операции могут совпадать платёжные атрибуты или адрес с прошлыми транзакциями. История таких совпадений содержит дополнительную информацию, и её состав зависит от момента принятия решения.
 
-Gradient boosting can model interactions between transaction attributes and aggregate historical counts~\citep{lightgbm,catboost}. Graph models can also encode the feature vectors of individual past events. Temporal neighbor sampling and typed aggregation offer mechanisms for modeling recency and differences among shared entities~\citep{sage,tgat,bright,rghgnn}. A graph result can combine the effects of aggregate history, identity tables, network capacity, training policy and future information. Absolute performance of two differently constructed models cannot allocate a gain among those causes.
+Градиентный бустинг учитывает взаимодействия полей транзакции и агрегированных признаков её истории~\citep{lightgbm,catboost}. Графовая модель может передавать вектор признаков отдельного прошлого события. Временное сэмплирование и типизированная агрегация позволяют учитывать давность и разные виды общих сущностей~\citep{sage,tgat,bright,rghgnn}. Различие качества двух независимо построенных систем может объясняться доступом к истории, таблицами идентификаторов, ёмкостью сети, процедурой обучения или попаданием будущей информации.
 
-We test whether adding messages to the same current transaction representation improves average precision (AP). We compare a causal neighbor encoder against a matched root model and repeat the contrast with a shared bundle of entity embeddings and historical counts. We retain strong operational baselines with and without materialized history. A separate size-matched root control checks whether additional trainable coordinates might explain a graph effect.
+Мы измеряем изменение средней точности ранжирования (Average Precision, AP) при добавлении сообщений к одному и тому же представлению целевой транзакции. Повторяем этот контраст для моделей, которым одновременно доступны эмбеддинги сущностей и частоты из прошлого. В набор контролей входят табличные модели с агрегатами истории и на исходных полях. Дополнительный контроль близкой ёмкости позволяет проверить объяснение различий числом параметров.
 
-Our contribution is an architecture search and a controlled evaluation of what the learned message channel contributes on a common temporal benchmark. First, we measure width, depth, aggregation, fanout and training choices and carry paired controls into refinement. Second, we fix both the finalists and their evaluation windows, then compare them at a common label budget. Finally, we examine ranking, calibration, operating budget, history subgroups and cost. The evidence is limited to the sampled IEEE-CIS windows and graph schema. The same source dataset's conventional test period had appeared in earlier project analyses, so we treat it as exploratory.
+Вклад работы состоит в контролируемой проверке временных сообщений и расширенном поиске архитектуры на общем транзакционном наборе. Сначала исследуем ширину, глубину, число соседей, агрегацию и обучение с сохранением согласованных контролей. Затем фиксируем финалистов и оцениваем их при общем бюджете меток на двух временных окнах. Измеряем качество ранжирования, калибровку, результат при фиксированном числе алертов и вычислительную стоимость. Выводы относятся к IEEE-CIS и выбранному графу. Тестовый период использовался в прежних исследованиях проекта, поэтому его оценки считаем разведочными.
 
-\section{Related Work}\label{sec:rw}
+\section{Связанные работы}\label{sec:rw}
 
-\paragraph{Tabular learning and graph hybrids.}
-LightGBM bins feature values and grows trees by loss reduction, while CatBoost uses ordered mechanisms for handling categorical information~\citep{lightgbm,catboost}. Comparative work documents the importance of strong trees and tuned neural controls on heterogeneous tables~\citep{grinsztajn,rtdl}. BGNN alternates tree and graph updates~\citep{bgnn}. Its joint training is useful for testing complementary model classes. Our contrast isolates the addition of messages to a fixed input design. We include LightGBM with prefix counts and timing features so that a neural message gain cannot be inferred merely from comparison with an isolated row.
+\paragraph{Табличное обучение и графовые гибриды.}
+LightGBM строит деревья по гистограммам значений признаков, а CatBoost использует упорядоченные процедуры обработки категорий~\citep{lightgbm,catboost}. Сравнения на неоднородных таблицах показывают важность сильных деревьев и настроенных нейросетевых контролей~\citep{grinsztajn,rtdl}. В BGNN деревья и графовый энкодер обновляются попеременно~\citep{bgnn}. Совместное обучение позволяет изучить комплементарность классов моделей. Мы фиксируем входы согласованной пары и измеряем вклад добавленного канала. LightGBM с частотами, давностью и суммами по прошлому служит отдельным контролем качества при наличии агрегированной истории.
 
-\paragraph{Graph structure and temporal sampling.}
-GraphSAGE learns permutation-invariant aggregates over sampled neighborhoods, while relation-aware operators assign transformations by edge type~\citep{sage,rgcn}. Graph attention and temporal encoders condition aggregation on features or event times~\citep{gatv2,tgat,tgn}. GraphMixer and DyGFormer compare alternative mechanisms for dynamic representation learning, typically through future interaction prediction~\citep{graphmixer,dygformer}. Binary fraud scoring here has observed root features and a fixed operational action at each transaction. We use a typed transaction projection and test each hop under its receiver's time, which restricts the data compared with a static graph and differs from recurrent global event-memory methods.
+\paragraph{Графовые операторы и временное сэмплирование.}
+GraphSAGE обучает инвариантную к перестановке агрегацию по выборке соседей. Операторы с типами отношений могут применять разные преобразования к разным рёбрам~\citep{sage,rgcn}. Графовое внимание и временные энкодеры учитывают признаки и время событий~\citep{gatv2,tgat,tgn}. GraphMixer и DyGFormer изучают альтернативные механизмы построения динамических представлений на задачах предсказания будущих взаимодействий~\citep{graphmixer,dygformer}. В нашей задаче признаки целевой транзакции доступны в момент принятия решения. Используем типизированную проекцию графа транзакций и отсечку по времени каждого получателя.
 
-\paragraph{Fraud detection and evaluation.}
-BRIGHT uses temporal graph inference for transaction scoring and makes latency part of the design~\citep{bright}. Other fraud models use typed paths or transformers to select context~\citep{rghgnn,transfraud}. Broad anomaly benchmarks reveal sensitivity to the graph, model and evaluation protocol~\citep{gadbench}. These studies motivate the baselines and comparison axes. Different datasets, graph construction rules, target cohorts and label counts limit numerical comparison across papers. Our evaluation asks a narrower question about the marginal value of causal messages at fixed root information on IEEE-CIS.
+\paragraph{Выявление мошенничества и протокол оценки.}
+BRIGHT включает задержку скоринга в проектирование графовой системы~\citep{bright}. Другие подходы используют типизированные пути и механизмы внимания для выбора контекста~\citep{rghgnn,transfraud}. Сравнения на графовых наборах показывают чувствительность результатов к построению рёбер, моделям и протоколу~\citep{gadbench}. Различия наборов, графов, целевых когорт и бюджетов ограничивают прямое сравнение метрик этих работ. Здесь оцениваем добавочную ценность передачи сообщений при фиксированном корневом входе на IEEE-CIS.
 
-\section{Preliminaries and Problem Formulation}\label{sec:prelim}
+\section{Постановка задачи}\label{sec:prelim}
 
-For labeled transaction \(i\), let \(t_i\) be its observed timestamp, \(x_i\) the available transaction fields and \(y_i\in\{0,1\}\) the eventual fraud label. For relation type \(r\in\mathcal R\), \(k_r(i)\) is the observed value of an entity key, possibly a tuple of columns. A key with any missing component defines no edge. For a graph query at transaction \(i\), the admissible receive paths are generated by
+Пусть \(t_i\) обозначает время транзакции \(i\), \(x_i\) обозначает наблюдаемые поля, а \(y_i\in\{0,1\}\) является меткой мошенничества. Для типа связи \(r\in\mathcal R\) ключ \(k_r(i)\) задаётся одним или несколькими полями. Ребро определяется только для полного ключа. Для транзакции \(i\) множество доступных исторических соседей определим как
 \begin{equation}
- \mathcal N_r(i)=\{j:t_j<t_i,\ k_r(j)=k_r(i),\ k_r(i)\text{ is observed}\}.
+ \mathcal N_r(i)=\{j:t_j<t_i,\ k_r(j)=k_r(i),\ k_r(i)\text{ наблюдается}\}.
  \label{eq:history}
 \end{equation}
-Equation~\eqref{eq:history} excludes tied timestamps and allows a pair of rows to match under more than one relation. Feature preprocessing and dictionaries are fitted on the training prefix. The evaluation uses available features of earlier transactions, including earlier evaluation events, without reading their labels in the graph or in the tabular history. Only labeled roots selected within the training prefix enter the supervised loss. The data are an ordered event stream. We make no assumption that transactions are independent or identically distributed. Comparisons assume that the given fields and timestamps represent what would be available at scoring time, which the benchmark alone cannot validate in production.
+Условие~\eqref{eq:history} исключает совпадающие времена. Две транзакции могут быть связаны по нескольким типам. Преобразования и словари обучаются на обучающем префиксе. Для текущей оценки доступны признаки более ранних событий, включая события оценочного окна, но их метки не используются в графе или в исторических агрегатах. Размеченные корни для обучения выбираются только из обучающего префикса. Транзакции образуют упорядоченный поток с возможными зависимостями и дрейфом. Считаем, что поля, указанные в наборе, доступны в момент скоринга. По одному набору нельзя подтвердить выполнение этого предположения в реальной системе.
 
-Let \(f_{a,\theta}\) be a neural architecture \(a\) with trainable parameters \(\theta\), logit \(z_i=f_{a,\theta}(i)\) and nominal probability \(p_i=\sigma(z_i)\), where \(\sigma\) is the logistic sigmoid. Tree scores use the same timed feature constraints, with ranking metrics computed from native scores. A training cohort \(I_b\) has label budget \(b\). Write \(n_+\) and \(n_-\) for class counts in \(I_b\), and set \(w_+=(n_-/n_+)^\gamma\). The default neural loss family is weighted binary cross-entropy (BCE), with objective
+Обозначим нейросетевую архитектуру через \(a\), её параметры через \(\theta\in\Theta_a\), логит через \(z_i=f_{a,\theta}(i)\), номинальную вероятность через \(p_i=\sigma(z_i)\), где \(\sigma\)~--- логистическая функция. Деревья используют те же ограничения на доступность входов. Их метрики ранжирования вычисляются по исходным оценкам. Обучающая когорта \(I_b\) содержит \(b\) размеченных транзакций. Пусть \(n_+\) и \(n_-\) обозначают числа объектов двух классов, а \(w_+=(n_-/n_+)^\gamma\) задаёт вес положительного класса. Основная функция потерь для нейросетей~--- взвешенная бинарная кросс-энтропия (BCE). Задача обучения имеет вид
 \begin{equation}
  \min_{\theta\in\Theta_a}\ \mathcal L_b(\theta;a),\qquad
  \mathcal L_b(\theta;a)=\frac{1}{b}\sum_{i\in I_b}
  \left[w_+ y_i\log(1+e^{-z_i})+(1-y_i)\log(1+e^{z_i})\right].
  \label{eq:loss}
 \end{equation}
-The optimizer approximates Equation~\eqref{eq:loss} using mini-batches. The implementation uses stable logit operations. Let \(\theta^{(e)}\) denote the checkpoint at epoch \(e\). We retain the first checkpoint attaining the maximum early-validation AP within the completed epochs, subject to the run's patience and epoch limit. Stage B selects each architecture by the mean early-window AP across its three runs. Later evaluation windows enter neither Equation~\eqref{eq:loss} nor the checkpoint, architecture or calibration selection.
+Оптимизатор приближённо минимизирует~\eqref{eq:loss} на мини-батчах. Из реально пройденных эпох выбирается первая с максимальной AP на ранней валидации. На этапе B архитектура каждой роли выбирается по средней AP на этом окне по трём повторам. Поздние окна исключаются из обучения, выбора эпохи, отбора архитектуры и калибровки.
 
-\section{Method}\label{sec:method}
+\section{Метод}\label{sec:method}
 
-\paragraph{Hypotheses and controls.}
-The primary hypothesis is that individual history messages improve ranking beyond the root's own fields on later transactions. The secondary contrast adds the same message channel when both models already use entity embeddings and past counts. The architecture hypothesis is that more neighbors or more expressive aggregation can improve early AP, with cost as an external criterion. Figure~\ref{fig:design} shows the controlled intervention.
+\paragraph{Гипотезы и контроль.}
+Основная гипотеза состоит в том, что признаки отдельных прошлых событий улучшают ранжирование более поздних транзакций при фиксированном корневом входе. Во втором контрасте добавляем те же сообщения при общих таблицах сущностей и частотах. При поиске архитектуры проверяем, увеличивают ли качество большее число соседей и более сложная агрегация с учётом вычислительной стоимости. Схема сравнения показана на рис.~\ref{fig:design}.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{causal_method.pdf}
-\caption{The shared transaction encoder supplies a root representation. Past events enter the message branch only after matching an observed key and satisfying a strict time inequality. The matched no-message model uses the same root representation design.}
+\caption{Общий транзакционный энкодер даёт корневое представление. Прошлые события попадают в ветвь сообщений при совпадении наблюдаемого ключа и строгой временной отсечке. Согласованный корневой контроль использует те же исходные поля.}
 \label{fig:design}
 \end{figure}
 
-\paragraph{Neighborhood encoder.}
-A feature encoder \(E_a\) projects numeric fields and learned embeddings of input categorical fields to a vector \(h_i^{(0)}\). Entity tables are a separate optional root channel, with padding for unavailable IDs and optional \(\log(1+c_{ir})\) from the strictly prior match count \(c_{ir}\). Let \(S_r(i)\subseteq\mathcal N_r(i)\) be the sampled events under the per-relation fanout and sampler. A hop uses the relative age \(\delta_{ij}=t_i-t_j\) through a vector \(\phi(\delta_{ij})\). For the selected one-hop weighted mean with shared projection \(W\), relation output and mixing are
+\paragraph{Кодирование соседства.}
+Энкодер \(E_a\) переводит числовые поля и эмбеддинги исходных категориальных признаков в представление \(h_i^{(0)}\). При включении отдельного канала сущностей к корню добавляется представление таблиц идентификаторов. В нём можно учитывать \(\log(1+c_{ir})\), где \(c_{ir}\) обозначает число строго предшествующих совпадений. Пусть \(S_r(i)\subseteq\mathcal N_r(i)\) обозначает выборку исторических операций по типу связи с заданным пределом числа соседей. Возраст ребра \(\delta_{ij}=t_i-t_j\) кодируется вектором \(\phi(\delta_{ij})\). Для отобранного однопереходного взвешенного среднего с общей проекцией \(W\) имеем
 \begin{align}
  a_{ijr}&=\frac{\exp(-\delta_{ij}/\tau_r)}{\sum_{u\in S_r(i)}\exp(-\delta_{iu}/\tau_r)},\qquad
  m_{ir}=\sum_{j\in S_r(i)}a_{ijr}\,W\big(h_j^{(0)}+\phi(\delta_{ij})\big),\label{eq:message}\\
@@ -103,106 +114,131 @@ A feature encoder \(E_a\) projects numeric fields and learned embeddings of inpu
  \widetilde h_i&=\operatorname{ReLU}\!\left(\operatorname{LN}\left(Uh_i^{(0)}+Vm_i+h_i^{(0)}\right)\right),\qquad
  z_i=H(\operatorname{Dropout}(\widetilde h_i)).\label{eq:update}
 \end{align}
-Here \(\tau_r\) is a fixed or learned scale in the same units as age, \(U\) and \(V\) project the root and pooled history, \(\operatorname{LN}\) is layer normalization and \(H\) maps to a logit. The selected log encoding projects \(\log(1+\delta_{ij}/3600)\) with age in seconds. When \(\mathcal R_i\) is empty we set \(m_i=0\). Root-only omits \(Vm_i\). Active relations in Equation~\eqref{eq:relation} exclude empty histories. A one-hop transaction projection corresponds to passage through one shared entity in a bipartite graph. In deeper configurations, recursive samples satisfy Equation~\eqref{eq:history} for each intermediate receiver. Strictly decreasing timestamps along each backward path place every sampled event before the root. The encoder assembles messages from the furthest sampled hop back toward the root, with a choice of shared, partial or independent hop weights.
+Здесь \(\tau_r\) обозначает масштаб затухания в единицах возраста, \(U\) и \(V\) обозначают проекции корня и истории, \(\operatorname{LN}\)~--- нормализацию по признакам, \(H\) переводит скрытый вектор в логит. Выбранный энкодер возраста проецирует \(\log(1+\delta_{ij}/3600)\) при времени в секундах. Когда \(\mathcal R_i\) пусто, полагаем \(m_i=0\). В контроле Root-only член \(Vm_i\) опускается. Среднее в~\eqref{eq:relation} берётся только по непустым отношениям. Один переход в проекции транзакций проходит через общую сущность в двудольном графе. В многопереходных вариантах условие~\eqref{eq:history} применяется к каждому получателю. Вдоль любого пути от корня к источникам время строго убывает. Энкодер собирает сообщения от дальнего перехода к корню с общими, частично общими или независимыми весами.
 
-The alternatives in screening include uniform means, sums, query-key attention with optional time decay, a gated recurrent unit, and attention over padded history sequences with masking. Age options include no encoding, a log map, Fourier features and a learned map. Relation mixing can use a plain sum, learned weights, conditional attention or a common pool. Roots and messages may be summed, concatenated then projected, or combined by a learned gate. A strict prefix still bounds each of these choices. None requires labels in the sampled history.
+В скрининге проверяются среднее, сумма, внимание по запросам и ключам с затуханием или без него, рекуррентный блок и Transformer с маской по позиции. Варианты кодирования возраста включают логарифмическую, Fourier и обучаемую проекции и отключение возрастного вектора. Агрегаты отношений смешиваются суммой, обучаемыми весами, условным вниманием или объединением всех сообщений. Корневой и графовый вклады объединяются суммированием, конкатенацией с проекцией или обучаемым коэффициентом. Для всех вариантов сохраняется одинаковая отсечка по времени.
 
-\paragraph{Optimization and scoring.}
-Weighted BCE in Equation~\eqref{eq:loss} includes the unweighted case \(\gamma=0\). A focal variant multiplies each weighted BCE term by \((1-p_{t,i})^\eta\), where \(p_{t,i}=p_i\) for positives and \(1-p_i\) for negatives. A ranking alternative combines BCE and the mean of \(\log(1+\exp(z_j-z_i))\) over positive-negative pairs \((i,j)\) in a batch. It samples uniformly without replacement when the batch contains over 4,096 pairs and falls back to BCE when either class is absent. Algorithm~\ref{alg:train} summarizes the temporal boundary and optimization.
+\paragraph{Оптимизация и скоринг.}
+Взвешенная BCE~\eqref{eq:loss} становится невзвешенной при \(\gamma=0\). Вариант focal умножает взвешенные слагаемые на \((1-p_{t,i})^\eta\), где \(p_{t,i}=p_i\) при положительной метке и \(p_{t,i}=1-p_i\) иначе. Парная функция потерь смешивает BCE со средним \(\log(1+\exp(z_j-z_i))\) по парам положительных и отрицательных транзакций \((i,j)\) из батча. При числе пар свыше 4\,096 пары равновероятно выбираются без возвращения. Если в батче только один класс, используется BCE. Алгоритм~\ref{alg:train} описывает обучение и оценку.
 
 \begin{algorithm}[tb]
-\caption{Training and scoring a causal neighborhood candidate}\label{alg:train}
+\caption{Обучение и оценка временного графового кандидата}\label{alg:train}
 \begin{algorithmic}[1]
-\Require Timestamped fields, labeled train set \(I_b\), early validation \(V_0\), query window \(Q\), architecture and random seed
-\State Fit preprocessing on the train prefix and index ordered timestamps by valid relation key
-\For{each completed training epoch}
- \For{each batch of roots in \(I_b\)}
-  \State Sample each receiver's earlier history using Equation~\eqref{eq:history} and the fanout
-  \State Form messages towards the roots and update parameters using the chosen objective
+\Require Поля с временем, размеченные корни \(I_b\), ранняя валидация \(V_0\), окно оценки \(Q\), архитектура, начальное состояние генератора
+\State Обучить предобработку на префиксе и упорядочить историю по каждому ключу
+\For{каждой пройденной эпохи}
+ \For{каждого батча корней в \(I_b\)}
+  \State Выбрать прошлых соседей каждого получателя по~\eqref{eq:history} с заданными пределами
+  \State Собрать сообщения к корням и обновить параметры по выбранной функции потерь
  \EndFor
- \State Score \(V_0\) with its own prefixes and record AP
+ \State Вычислить AP на \(V_0\) по истории, доступной каждому её объекту
 \EndFor
-\State Restore the checkpoint selected on \(V_0\) and fit calibration on its scores
-\State \Return restored parameters and scores for \(Q\) computed with the same prefix rule
+\State Восстановить веса, выбранные по \(V_0\), и обучить калибратор на раннем окне
+\State \Return параметры и прогнозы для \(Q\), полученные с той же отсечкой
 \end{algorithmic}
 \end{algorithm}
 
-\section{Experiments}\label{sec:exp}
+\section{Вычислительный эксперимент}\label{sec:exp}
 
-\paragraph{Data and temporal protocol.}
-The public IEEE-CIS competition training table contains 590,540 labeled transactions and 20,663 positives. We left-join the identity table via \texttt{TransactionID}. The inputs include anonymous numeric fields, product and payment attributes, address and email categories, and identity attributes when the join succeeds~\citep{ieeecis}. Missing numeric values are represented using fitted preprocessing and missing categories have explicit codes. The graph omits incomplete relation keys. The chronological 60/20/20 split gives 354,324 train, 118,108 validation and 118,108 test transactions. Training labels are sampled across the prefix with equal quotas from its early and late halves, yielding the same IDs for all models within a stage. The first half of validation supplies model selection. Stage C reserves its last two quarters as consecutive holdouts. Boundaries preserve ties in timestamp. Figure~\ref{fig:windows} shows how the times and objectives align.
+\paragraph{Данные и хронология.}
+Обучающая таблица соревнования IEEE-CIS содержит 590\,540 размеченных операций, из которых 20\,663 относятся к мошенничеству. Подключаем таблицу идентификации левым соединением по \texttt{TransactionID}. Поля включают анонимизированные числовые признаки, товарные и платёжные атрибуты, адреса, домены почты и доступные идентификационные признаки~\citep{ieeecis}. Числовые пропуски заменяются медианами обучающего префикса. Пропущенным категориям соответствуют отдельные коды. Для графа используем одиннадцать отношений по картам, товарам, адресам и почтовым доменам. Хронологическая схема 60/20/20 даёт 354\,324 обучающих, 118\,108 валидационных и 118\,108 тестовых операций. Метки выбираются поровну из ранней и поздней половин обучающего префикса. Внутри этапа у моделей совпадают обучающие ID. Первая половина валидации используется при выборе модели. Две следующие четверти отложены для этапа C. При разбиении сохраняются группы с общим временем. Распределение окон показано на рис.~\ref{fig:windows}.
 
 \begin{figure}[tb]
 \centering
-\includegraphics[width=\linewidth]{time_protocol_en.pdf}
-\caption{The holdout windows are later than the early selection window. Test scores are exploratory because earlier studies reused the conventional IEEE-CIS test split.}
+\includegraphics[width=\linewidth]{time_protocol.pdf}
+\caption{Удержанные окна идут после ранней валидации. Оценка на общем тесте IEEE-CIS имеет разведочный статус из-за его использования в прошлых сериях.}
 \label{fig:windows}
 \end{figure}
 
-\paragraph{Architecture registry and hardware.}
-Stage A screens 113 configurations at 16,384 labels and seed 42, with an early AP cohort of 8,192 and at most five epochs. Widths range from 32 to 256, depth from one to four and first-hop fanout from one to 50. The registry also varies entity dimensions, time encoding, relation mixing, optimization and class weighting. Stage B trains 34 variants at 32,768 labels, three seeds (42--44), early AP on 12,288 rows and at most nine epochs. It includes width--depth and width--embedding interactions. Deeper trials used substantially more compute in A, so the repeated depth comparison concentrates on one and two hops. Stage C runs 13 locked models with 65,536 labels and seeds 42--46. Its early selection cohort has 8,192 rows and the epoch limit is 14. Ties in role selection use smaller width and then configuration name. The architecture lock and recorded hashes bind the models, cohorts, source data and software versions. Neural fits use a Tesla T4 on Colab. The environment manifests and effective YAML files specify exact software and options. The repository provides acquisition instructions for the official data and independent verification of the released tables.
+\paragraph{Поиск архитектуры и оборудование.}
+Этап A включает 113 конфигураций на 16\,384 метках с seed 42. Ранняя валидационная когорта содержит 8\,192 строки. Обучение ограничено пятью эпохами. Ширина изменяется от 32 до 256, глубина от одного до четырёх переходов, число соседей первого перехода от одного до 50 по отношению. Проверяются размерность таблиц, представление времени, смешивание отношений и оптимизация. На этапе B проведены 34 сравнения на 32\,768 метках при трёх seed (42--44), до девяти эпох и на ранней когорте из 12\,288 операций. Повторяются согласованные контроли и комбинации ширины с глубиной и размером таблиц. В A глубокие модели потребовали заметно больше времени, поэтому повторное сравнение сосредоточено на одном и двух переходах. Этап C включает 13 фиксированных моделей, 65\,536 меток, seed 42--46 и лимит 14 эпох. Ранний контроль эпохи использует 8\,192 строки. Равенство средней AP двух кандидатов разрешается по меньшей ширине, затем по имени. Зафиксированные конфигурации и хеши связывают выбор моделей, когорты, входные данные и код. Нейросети обучались на Tesla T4 в Colab. Версии программ, эффективные настройки и инструкции получения данных приведены в репозитории.
 
-\paragraph{Comparators and scores.}
-Matched Root-only and Neighbor-only use the same root fields and training settings. Matched Entity-only and Full GNN share both entity tables and past counts. Their paired contrast holds both fixed, while comparing with the no-entity pair would conflate tables and counts. We also evaluate separately tuned variants of the four roles, a size-matched root, a raw-field multilayer perceptron (MLP), Relational GraphConv, a previous TemporalRelationNet, CatBoost, and LightGBM with earlier count, time and amount features. These cover feature-only, graph-operator and aggregate-history alternatives.
+\paragraph{Сравниваемые модели.}
+Согласованные Root-only и Neighbor-only видят одинаковые корневые поля и обучаются с общими настройками. Согласованные Entity-only и Full GNN используют одни и те же таблицы сущностей и прошедшие частоты. Во второй паре добавление сообщений проверяется при обоих фиксированных каналах. Сравнение между парами меняет сразу эмбеддинги и частоты. Также оцениваем отдельно настроенные варианты четырёх ролей, корневой контроль близкой ёмкости, многослойный перцептрон (MLP) по исходным полям, Relational GraphConv, прежний TemporalRelationNet, CatBoost и LightGBM с историческими счётчиками, возрастом совпадений и статистиками суммы. Эти модели позволяют сопоставить признаки текущей строки, графовые операторы и явную историю.
 
-For distinct score thresholds sorted from high to low, let \(P_j\) and \(R_j\) denote precision and recall at threshold \(j\) and let \(R_0=0\). We use \(\operatorname{AP}=\sum_j P_j(R_j-R_{j-1})\) as the primary metric because positives are rare and rank determines which alerts are reviewed~\citep{saito}. PR-AUC integrates the precision--recall points by trapezoids. ROC-AUC measures the probability that a positive ranks above a negative, with half credit for ties. Precision@\(K\) divides true positives among the top \(K\) by \(K\), while recall@\(K\) divides by all positives. The Brier score averages \((\widehat p_i-y_i)^2\). Expected calibration error (ECE) averages the absolute difference of mean probability and prevalence in ten equal-width probability bins, weighted by bin populations. A logistic calibrator on early-validation scores supplies \(\widehat p_i\) for these probability metrics. Ranking uses the original scores. We compare paired AP with a bootstrap that resamples chronological day blocks for each seed separately~\citep{blockbootstrap}. Seeds approximate training variability and the blocks retain within-day dependence. The intervals are conditional on this dataset and on the chosen block lengths.
+\paragraph{Метрики.}
+Для различных порогов по убыванию оценки обозначим через \(P_j\) точность и через \(R_j\) полноту на пороге \(j\), положим \(R_0=0\). Основная метрика \(\operatorname{AP}=\sum_j P_j(R_j-R_{j-1})\) подходит для сравнения ранжирования при редком положительном классе~\citep{saito}. Трапецеидальная PR-AUC интегрирует ломаную между точками точности и полноты. ROC-AUC равна вероятности, что положительный объект выше отрицательного, с половинным учётом совпадений. Precision@\(K\) делит число найденных положительных объектов на \(K\), а Recall@\(K\) на число всех положительных объектов. Оценка Брайера усредняет \((\widehat p_i-y_i)^2\). Ожидаемая ошибка калибровки (ECE) усредняет модуль разности частоты класса и средней вероятности в десяти равных интервалах с весами по их наполнению. Вероятности \(\widehat p_i\) получаем из логистической калибровки на ранней валидации. Ранжирование вычисляем по исходным оценкам. Для каждого seed строим парный блочный бутстреп разности AP с 5\,000 повторных выборок~\citep{blockbootstrap}. Основная длина блока составляет сутки. Для проверки чувствительности используем половину суток, двое и семь суток. Разброс по seed характеризует обучение, а бутстреп учитывает зависимость внутри временных блоков и относится к данному набору.
 
-\subsection{Architecture Search and Refinement}
+\subsection{Поиск и уточнение архитектуры}
 \input{../results/architecture_search/paper_screening.tex}
 
-Table~\ref{tab:arch-stage-b} shows width 256 and attention close to the width-64 decay anchor on early validation. Transformer aggregation was considerably more expensive with a similar point estimate. For the matched depth comparison at width 64, two hops increased training cost and seed variability. The one-hop unweighted variant led the tested Neighbor-only configurations. The selected MLP had a higher average early-validation AP at this budget. Full GNN with causal frequency reached its strongest screened width at 96, with width 256 falling behind in the repeated control.
+В табл.~\ref{tab:arch-stage-b} ширина 256 и внимание дают AP, близкую к модели ширины 64 с затуханием. Transformer заметно увеличивает время при сходной точечной оценке качества. В согласованном сравнении глубины при ширине 64 два перехода требуют больше времени, при этом разброс AP по seed растёт. Однопереходная модель с невзвешенной потерей лидирует среди проверенных Neighbor-only. Выбранный многослойный перцептрон получил более высокую AP на раннем окне. Для Full GNN с частотой сущностей наибольшая скрининговая AP достигается при ширине 96, а увеличение ширины до 256 снизило AP в согласованном повторе.
 
-Figure~\ref{fig:sweeps} relates early AP to model complexity and sampling. The gain from increasing fanout varies across the tested values. The one-seed fanout screen cannot estimate training variability. The controls at fixed architecture in Table~\ref{tab:arch-stage-b} separate width and objective changes. The larger and deeper A trials remain in the public registry even where B concentrates on more efficient variants.
+На рис.~\ref{fig:sweeps} показана связь качества с числом обучаемых параметров и соседей. Изменение предела соседей даёт немонотонную кривую, а скрининг на одном seed не позволяет оценить устойчивость к инициализации. Контроли в табл.~\ref{tab:arch-stage-b} отделяют изменение ширины от изменения функции потерь. Все оценки более глубоких и широких конфигураций этапа A сохранены в реестре.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{parameter_count.pdf}\par\smallskip
 \includegraphics[width=0.78\linewidth]{fanout.pdf}
-\caption{Search error analysis. Top, early-validation AP versus trainable parameter count across recorded configurations. Bottom, the first-hop fanout sweep at fixed architecture in Stage A. Comparisons across budgets and architecture families are descriptive.}
+\caption{Сверху показана AP на ранней валидации в зависимости от числа обучаемых параметров, снизу~--- перебор предела соседей при фиксированной однопереходной архитектуре на этапе A. Сравнения между семействами и бюджетами имеют описательный характер.}
 \label{fig:sweeps}
 \end{figure}
 
 \ifVerifiedFinal
 \input{../results/architecture_search/paper_final_results.tex}
 \else
-\subsection{Evaluation on Held-Out Time Windows}
-Final estimates will be inserted when the full registered set of five repeats and its paired block analysis are available.
+\subsection{Оценка на удержанных временных окнах}
+Результаты финала подставляются после сверки пяти зафиксированных повторов и расчёта парных интервалов.
 \fi
 
-\subsection{Label Budget and Error Analysis}
+\subsection{Размер выборки и анализ ошибок}
 
-Figure~\ref{fig:labels} reports a separate, earlier experiment in which the same model families were trained on nested label budgets with fixed evaluation support and three common seeds. Its purpose here is to separate the effect of more labels from the architecture comparisons in A and B, which change both the label budget and the early validation sample. Variability and model order differ across budgets. The figure therefore supports local sensitivity analysis and is not pooled with the final architecture study. Epoch traces in the final evaluation show progress on the common checkpoint window. Their training losses depend on the objective and cannot be compared directly across objectives.
+На рис.~\ref{fig:labels} приведён отдельный ранний эксперимент с вложенными бюджетами, общими тремя seed и фиксированной оценочной когортой. В нём оцениваем влияние дополнительных меток отдельно от поиска архитектуры. Сопоставление A и B меняет и число обучающих меток, и валидационную когорту. Разброс и порядок моделей зависят от размера выборки. Поэтому кривые относятся к прежнему протоколу и интерпретируются отдельно от итогового сравнения. Кривые по эпохам финальной серии описывают сходимость на общем окне выбора состояния. Значения функции потерь сопоставимы внутри одной цели обучения.
+
+\ifVerifiedFinal
+\IfFileExists{../figures/stage_c_weekly.pdf}{%
+На рис.~\ref{fig:weekly} показано, как меняется разность AP по неделям разведочного теста. Во всех сравнениях одной недели совпадают оцениваемые операции. Число положительных меток позволяет оценить чувствительность недельной AP к отдельным событиям.
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{stage_c_weekly.pdf}
+\caption{Недельная разность AP между Neighbor-only и согласованной Root-only на ранее исследованном тесте. Разброс оценён по пяти seed на фиксированной когорте каждой недели.}
+\label{fig:weekly}
+\end{figure}
+}{}
+\fi
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.95\linewidth]{label_budget.pdf}
-\caption{Learning curves on nested label budgets from the earlier temporal message-passing study. Test AP and its variation are based on shared seeds 42--44. These configurations and the evaluation protocol belong to the earlier study.}
+\caption{Кривые по вложенным бюджетам меток из прежнего исследования временных сообщений. Тестовая AP и её разброс основаны на seed 42--44 при собственных конфигурациях этой серии.}
 \label{fig:labels}
 \end{figure}
 
-\section{Discussion}\label{sec:disc}
+\section{Обсуждение}\label{sec:disc}
 
 \ifVerifiedFinal
 \FinalDiscussion
 \else
-The first two search stages support choosing a compact message branch for held-out evaluation. Comparisons between independently tuned graph and tabular models reflect architecture and optimization jointly.
+Первые два этапа обосновывают выбор компактной ветви сообщений для удержанных окон. Сравнения независимо настроенных графовых и табличных моделей отражают совместный эффект архитектуры и обучения.
 \fi
-Each relation is a proxy for shared behavior. A match can link legitimate transactions with very different risk, and population changes can alter the strength of the relationship. Strict time filtering establishes information availability under the benchmark schema. It does not establish a causal effect of a customer's behavior on fraud. Observed differences between windows may involve class mix, degree, recency and representation drift. The subgroup analysis is descriptive and its cells overlap across factors. A transportability claim would need independent data and a fresh cutoff.
+Каждое отношение отражает один вид совпадения. Общий ключ может соединять легитимные операции с разными уровнями риска. При изменении состава потока информативность совпадения тоже может измениться. Временная отсечка обеспечивает заданную доступность истории. Для выводов о причинах мошенничества потребовалось бы отдельное исследование. Различия между окнами могут возникать из-за доли классов, плотности и давности истории или дрейфа признаков. Срезы по разным факторам пересекаются и интерпретируются описательно. Для переноса выводов нужны независимые данные и новый момент отсечки.
 
-\section{Conclusion}\label{sec:concl}
+\section{Заключение}\label{sec:concl}
 
 \ifVerifiedFinal
 \FinalConclusion
 \else
-The controlled search identifies a compact one-hop temporal encoder and makes its marginal contribution separately testable. Strong history-feature baselines and root-matched comparisons are necessary to interpret any gain.
+Контролируемый поиск выделяет компактный однопереходный энкодер. Согласованные корневые модели и бустинг с явной историей дают базу для интерпретации вклада сообщений.
 \fi
 
 \bibliographystyle{unsrtnat}
 {\raggedright\bibliography{references}}
 
 \appendix
-\section{Reproducibility and Limitations}\label{app}
+\section{Воспроизводимость}\label{app}
 
-The public repository contains the dataset acquisition and validation steps, the training runner, the frozen YAML configurations, aggregate metrics, provenance, analysis scripts and figure sources. The Kaggle competition terms govern access to the underlying data. Exact prediction arrays and checkpoints contain row-level artifacts kept with the private research archive. An independent researcher with access to the competition data can rebuild them using the public configuration and compare the reported cohort hashes. The \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/reproducibility.md}{reproducibility guide} and \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/experimental_report.md}{experimental report} document the commands and the historical studies.
+В открытом репозитории приведены команды получения данных, запуска эксперимента и сборки статьи. Опубликованы зафиксированные YAML, агрегаты, хеши и исходники рисунков. Доступ к данным регулируется условиями соревнования Kaggle. Прогнозы по отдельным строкам и состояния моделей хранятся в закрытом архиве проекта. Исследователь с доступом к исходным данным может восстановить эти артефакты и сравнить хеши когорт. Команды и описание предыдущих серий доступны в \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/reproducibility.md}{руководстве по воспроизводимости} и \href{https://github.com/kruglm/fraud-transactions-with-GNN/blob/main/docs/experimental_report.md}{экспериментальном отчёте}.
 
+\begin{otherlanguage}{english}
+\section{English Title and Abstract}
+\textbf{Temporal Graph Message Passing for Fraud Detection.}
+Fraud scoring can exploit similarities to prior transactions. We ask whether messages from those transactions improve ranking when current inputs and training labels are held fixed. On IEEE-CIS, we compare causal neighborhood encoders with matched root-only models, entity tables, and tabular boosting. We screen width, depth, fanout, aggregation and training objectives, then lock the finalists before evaluation on two later windows.
+\ifVerifiedFinal
+\ifdefined\FinalAbstractEN\FinalAbstractEN\fi
+\else
+In refinement, a one-hop weighted mean led the tested Neighbor-only models, while the selected tabular neural network ranked higher on the common early window.
+\fi
+
+\textbf{Keywords.} Fraud detection, temporal graphs, message passing, tabular learning, temporal validation.
+\end{otherlanguage}
 \end{document}
