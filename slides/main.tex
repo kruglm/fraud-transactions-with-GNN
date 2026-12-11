@@ -1,73 +1,93 @@
 \documentclass[aspectratio=169,11pt]{beamer}
-\usepackage{fontspec}
-\setsansfont{Liberation Sans}
-\usepackage[russian]{babel}
-\usepackage{amsmath,booktabs,graphicx}
-\graphicspath{{../results/confirmatory/}}
-\input{../results/confirmatory/article_results.tex}
-
-\definecolor{ink}{HTML}{182D3B}
-\definecolor{accent}{HTML}{00767C}
-\definecolor{muted}{HTML}{536574}
-\setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{frametitle}{fg=ink}
-\setbeamercolor{structure}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{\hfill\textcolor{muted}{IEEE-CIS \enspace | \enspace \insertframenumber}\hspace{0.65cm}\vspace{0.35cm}}
-\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+\input{course_style.tex}
+\title{\ProjectTitle}
 
 \begin{document}
-\begin{frame}{Есть ли сигнал в графовых сообщениях?}
-  \Large
-  Проверяем, улучшает ли граф ранжирование мошеннических транзакций при одинаковом объёме разметки.
-  \vfill
-  \normalsize\textcolor{muted}{IEEE-CIS · Градиентный бустинг и графовые нейросети · Colab T4}
+\CourseCover{typed_history.pdf}{Сравниваем ценность истории в графовом и табличном представлениях.}
+
+\begin{frame}{Хронология отделяет настройку от проверки переноса}
+  \CourseLead{Доля мошеннических транзакций 3,50\,\%. Качество ранжирования измеряем по Average Precision (AP).}
+  \CourseGraphic[.61\textheight]{time_protocol.pdf}
+  \CourseTakeaway{Обе поздние части validation отложены до фиксации моделей.}
 \end{frame}
 
-\begin{frame}{Что доступно модели в момент транзакции}
-  \begin{columns}[T]
-  \column{.51\textwidth}
-    \Large\textcolor{accent}{590\,540}\normalsize\ транзакций\\[0.35em]
-    \Large\textcolor{accent}{3,50\%}\normalsize\ мошеннических\\[0.8em]
-    Вершины графа представляют транзакции и значения атрибутов. Из окрестности берём только предыдущие транзакции.
-  \column{.47\textwidth}
-    \textbf{Одинаковые обучающие метки}\\[0.4em]
-    $A$ обучает энкодер. $B$ обучает бустинг на исходных полях и замороженном эмбеддинге.\\[0.55em]
-    LightGBM, MLP и бустинг с историей используют точное объединение выбранных $A$ и $B$.
-  \end{columns}
-  \vfill
-  \textcolor{muted}{Хронология 60/20/20. Полный тест содержит 118\,108 транзакций.}
+\begin{frame}{Разные модели получают один доступный граф истории}
+  \CourseIdea
 \end{frame}
 
-\begin{frame}{Результат при равном бюджете меток}
-  \centering\includegraphics[width=.90\textwidth,height=.64\textheight,keepaspectratio]{matched_repeats.pdf}
-  \vfill
-  \raggedright\small\SlideMatched
+\begin{frame}{У сообщений есть собственный контроль Root-only}
+  \CourseLead{\(\Delta t=t_v-t_u\) — возраст соседа \(u\) относительно текущей транзакции \(v\).}
+  \CourseGraphic[.60\textheight]{neighborhood_encoder.pdf}
+  \CourseTakeaway{Отключение сообщений оставляет путь от признаков корня к скору.}
 \end{frame}
 
-\begin{frame}{Где граф меняет ошибки}
-  \centering\includegraphics[width=.81\textwidth,height=.64\textheight,keepaspectratio]{relation_by_history.pdf}
-  \vfill
-  \raggedright\small\SlideErrors
+\begin{frame}{Усложнение агрегатора увеличивает стоимость обучения}
+  \CourseLead{Этап B. Ранняя validation из 12\,288 объектов, одинаковые 32\,768 меток и три seed.}
+  \CourseGraphic[.59\textheight]{stage_b_aggregation.pdf}
+  \CourseTakeaway{Transformer обучался в 7,3 раза дольше взвешенного среднего при близкой AP.}
 \end{frame}
 
-\begin{frame}{Что остаётся проверить}
-  \Large\SlideNext
-  \vfill
-  \normalsize\textcolor{muted}{Оценка учитывает пять seed, парные временные блоки и три walk-forward фолда.}
+\ifCourseFinal
+\begin{frame}{Финалисты проверены на общем тесте и пяти seed}
+  \CourseLead{Этап C. 65\,536 размеченных операций, общий разведочный тест из 118\,108 транзакций.}
+  \CourseGraphic[.59\textheight]{stage_c_ap.pdf}
+  \CourseTakeaway{\CourseFinalAP}
 \end{frame}
 
-\appendix
-\begin{frame}{Кривые сходимости}
-  \centering\includegraphics[width=.9\textwidth,height=.78\textheight,keepaspectratio]{convergence.pdf}
+\begin{frame}{Вклад сообщений сравниваем по плотности истории}
+  \CourseLead{Разность AP относительно согласованного Root-only. Точка означает seed, штрих — среднее.}
+  \CourseGraphic[.55\textheight]{stage_c_error.pdf}
+  \CourseTakeaway{\CourseFinalError}
 \end{frame}
-\begin{frame}{Проверка на трёх временных окнах}
-  \centering\includegraphics[width=.9\textwidth,height=.74\textheight,keepaspectratio]{walk_forward.pdf}
+
+\begin{frame}{У графового обхода есть измеримая цена}
+  \CourseLead{Этап C. AP и время скоринга после построения индекса. Контур отмечает границу Парето.}
+  \CourseGraphic[.57\textheight]{stage_c_cost.pdf}
+  \CourseTakeaway{\CourseFinalCosts}
 \end{frame}
-\begin{frame}{Парные интервалы для разности AP}
-  \centering\includegraphics[width=.95\textwidth,height=.67\textheight,keepaspectratio]{block_intervals.pdf}
+\else
+\begin{frame}{Ранняя validation служит для отбора финалистов}
+  \CourseLead{Этап B. Отобранные модели на одинаковых 32\,768 метках и трёх seed.}
+  \CourseGraphic[.60\textheight]{stage_b_comparison.pdf}
+  \CourseTakeaway{Neighbor-only получил 0,5039 AP, MLP — 0,5078.}
+\end{frame}
+
+\begin{frame}{При одном бюджете алертов модели находят разные операции}
+  \CourseLead{Прежняя серия временных сообщений. По 100 алертов на модель, разведочный тест, пять seed.}
+  \CourseGraphic[.55\textheight]{historical_alerts.pdf}
+  \CourseTakeaway{В среднем 31,4 случая fraud нашли обе модели.}
+  \CourseNote{Сравнение временной GNN ширины 32 и LightGBM с явной историей.}
+\end{frame}
+
+\begin{frame}{Ранний результат уже различает стоимость архитектур}
+  \CourseLead{Этап B. AP и время на одном окне из 12\,288 операций. Контур отмечает границу Парето.}
+  \CourseGraphic[.57\textheight]{stage_b_cost.pdf}
+  \CourseTakeaway{Сравнение времени переносим на общий тест только после фиксации финалистов.}
+\end{frame}
+\fi
+
+\begin{frame}{Вклад сообщений проверяет парное сравнение}
+  \CourseLead{Ширина, общие поля, схема обучения и транзакции оценки согласованы.}
+  \medskip
+  \centering\small
+  \begin{tabular}{lcc}
+    \toprule
+    Согласованный вариант & Таблицы и частоты сущностей & Сообщения \\
+    \midrule
+    Root-only & --- & --- \\
+    Entity-only & \(\checkmark\) & --- \\
+    Neighbor-only & --- & \(\checkmark\) \\
+    Full GNN & \(\checkmark\) & \(\checkmark\) \\
+    \bottomrule
+  \end{tabular}\par
   \vfill
-  \raggedright\small По 5\,000 повторений на размер блока для каждого seed.
+  \raggedright
+  \ifCourseFinal
+    \CourseTakeaway{\CourseFinalPaired}
+    \CourseNote{Порядок чисел: два отложенных окна и разведочный IEEE-CIS test.}
+  \else
+    \CourseTakeaway{Поздние окна показывают, сохраняется ли ранжирование после смены периода.}
+    \CourseNote{Текущая версия F-talk включает проверенные этапы A и B.}
+  \fi
 \end{frame}
 \end{document}

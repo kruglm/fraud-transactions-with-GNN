@@ -1,0 +1,73 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Liberation Sans}
+\usepackage[russian]{babel}
+\usepackage{amsmath,booktabs,graphicx}
+\graphicspath{{../results/confirmatory/}}
+\input{../results/confirmatory/article_results.tex}
+
+\definecolor{ink}{HTML}{182D3B}
+\definecolor{accent}{HTML}{00767C}
+\definecolor{muted}{HTML}{536574}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{IEEE-CIS \enspace | \enspace \insertframenumber}\hspace{0.65cm}\vspace{0.35cm}}
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+
+\begin{document}
+\begin{frame}{Есть ли сигнал в графовых сообщениях?}
+  \Large
+  Проверяем, улучшает ли граф ранжирование мошеннических транзакций при одинаковом объёме разметки.
+  \vfill
+  \normalsize\textcolor{muted}{IEEE-CIS · Градиентный бустинг и графовые нейросети · Colab T4}
+\end{frame}
+
+\begin{frame}{Что доступно модели в момент транзакции}
+  \begin{columns}[T]
+  \column{.51\textwidth}
+    \Large\textcolor{accent}{590\,540}\normalsize\ транзакций\\[0.35em]
+    \Large\textcolor{accent}{3,50\%}\normalsize\ мошеннических\\[0.8em]
+    Вершины графа представляют транзакции и значения атрибутов. Из окрестности берём только предыдущие транзакции.
+  \column{.47\textwidth}
+    \textbf{Одинаковые обучающие метки}\\[0.4em]
+    $A$ обучает энкодер. $B$ обучает бустинг на исходных полях и замороженном эмбеддинге.\\[0.55em]
+    LightGBM, MLP и бустинг с историей используют точное объединение выбранных $A$ и $B$.
+  \end{columns}
+  \vfill
+  \textcolor{muted}{Хронология 60/20/20. Полный тест содержит 118\,108 транзакций.}
+\end{frame}
+
+\begin{frame}{Результат при равном бюджете меток}
+  \centering\includegraphics[width=.90\textwidth,height=.64\textheight,keepaspectratio]{matched_repeats.pdf}
+  \vfill
+  \raggedright\small\SlideMatched
+\end{frame}
+
+\begin{frame}{Где граф меняет ошибки}
+  \centering\includegraphics[width=.81\textwidth,height=.64\textheight,keepaspectratio]{relation_by_history.pdf}
+  \vfill
+  \raggedright\small\SlideErrors
+\end{frame}
+
+\begin{frame}{Что остаётся проверить}
+  \Large\SlideNext
+  \vfill
+  \normalsize\textcolor{muted}{Оценка учитывает пять seed, парные временные блоки и три walk-forward фолда.}
+\end{frame}
+
+\appendix
+\begin{frame}{Кривые сходимости}
+  \centering\includegraphics[width=.9\textwidth,height=.78\textheight,keepaspectratio]{convergence.pdf}
+\end{frame}
+\begin{frame}{Проверка на трёх временных окнах}
+  \centering\includegraphics[width=.9\textwidth,height=.74\textheight,keepaspectratio]{walk_forward.pdf}
+\end{frame}
+\begin{frame}{Парные интервалы для разности AP}
+  \centering\includegraphics[width=.95\textwidth,height=.67\textheight,keepaspectratio]{block_intervals.pdf}
+  \vfill
+  \raggedright\small По 5\,000 повторений на размер блока для каждого seed.
+\end{frame}
+\end{document}

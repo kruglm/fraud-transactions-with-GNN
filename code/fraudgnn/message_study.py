@@ -45,12 +45,16 @@ def assign_budget(study, budget, main_budget, previous_selector=False):
     study.union_rows = np.concatenate((study.a_rows, study.b_rows))
 
 
-def history_views(dataset, graph):
-    (compact, extended, gate), compute_s = _timed(temporal_history, dataset, graph)
-    legacy, legacy_s = _timed(history_features, dataset, graph)
-    return {"raw": (None, 0.), "legacy": (legacy, legacy_s),
-            "compact": (compact, compute_s), "extended": (extended, compute_s),
-            "gate": (gate.reshape(len(dataset.ids), -1), compute_s)}, gate
+def history_views(dataset, graph, requested=None, collect_slices=True):
+    views = {"raw": (None, 0.)}
+    if requested is None or "legacy" in requested:
+        views["legacy"] = _timed(history_features, dataset, graph)
+    gate = None
+    if collect_slices or requested is None or requested & {"compact", "extended", "gate", "second_order"}:
+        (compact, extended, gate), compute_s = _timed(temporal_history, dataset, graph)
+        views.update({"compact": (compact, compute_s), "extended": (extended, compute_s),
+                      "gate": (gate.reshape(len(dataset.ids), -1), compute_s)})
+    return views, gate
 
 
 def variant_model(study, spec):
@@ -100,9 +104,13 @@ def run_models(study, names, views, gate):
             matrix = functools.partial(boost_input, table, history, model_name=kind)
             if kind == "catboost":
                 model_options = merge(config, {"model": model_cfg, "resolved_device": "cpu"})
+                validation_rows = None
+                if "validation_stop_fraction" in config["evaluation"]:
+                    from .training import checkpoint_validation_rows
+                    validation_rows = checkpoint_validation_rows(table, config)
                 with PeakMemory() as peak:
                     tree, _, profile = fit_booster(table, history, model_options, study.output/f"{name}.pkl",
-                                                   train_rows=study.union_rows)
+                                                   train_rows=study.union_rows, validation_rows=validation_rows)
                 cost = {**profile, "total_train_s": profile["training_s"] + profile["training_input_s"],
                         "peak_rss_bytes": peak.rss}
 
@@ -140,7 +148,7 @@ def run_models(study, names, views, gate):
             model, variant, cost = study.fit_neural(name, view, model_overrides=model_cfg, train_rows=study.union_rows,
                                                    train_overrides=spec.get("train"))
             predict = study.neural_predictor(model, variant, lambda view=view: view)
-            if model_cfg.get("decay") in {"fixed", "learned"}:
+            if variant["model"].get("architecture") == "temporal_relation" and model_cfg.get("decay") in {"fixed", "learned"}:
                 cost["tau_hours"] = model.block.time_scales().detach().tolist()
             experiment = config["experiment"]
             lock = experiment.get("selection_lock") or {}
@@ -155,6 +163,8 @@ def run_models(study, names, views, gate):
         json_write(study.output/f"{name}_variant.json", {"features": feature_set, "model": merge(config["model"], model_cfg),
                                                        "train": merge(config["train"], spec.get("train", {}))})
         study.register(name, group, predict, cost, training_cohort="union")
+        if config["experiment"].get("discard_screening_predictors") and not config["evaluation"]["test"]:
+            study.predictors.pop(name)
 
 
 def extend_views(views, graph, gate, name):

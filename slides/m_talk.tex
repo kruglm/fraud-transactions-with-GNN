@@ -1,0 +1,57 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{course_style.tex}
+\title{\ProjectTitle}
+
+\begin{document}
+\CourseCover{time_protocol.pdf}{Проверяем добавочную ценность графа для ранжирования платежей.}
+
+\begin{frame}{Одна история даёт два способа использовать прошлое}
+  \CourseIdea
+\end{frame}
+
+\begin{frame}{Литература задаёт три проверяемых механизма}
+  \CourseLead{Сопоставляем способ выбора соседей, временную отсечку и их веса.}
+  \CourseGraphic[.47\textheight]{literature_controls.pdf}
+  \CourseNote{William L. Hamilton (2017) · Emanuele Rossi (2020) · Shaked Brody (2022)}
+  \vfill
+  \CourseTakeaway{Для проверки attention фиксируем тот же набор доступных операций.}
+\end{frame}
+
+\begin{frame}{Тип и время определяют разрешённых соседей}
+  \CourseLead{\(N_r(v)=\{u:e_r(u)=e_r(v),\,t_u<t_v\}\), где \(e_r(v)\) — наблюдаемый ключ типа \(r\).}
+  \CourseGraphic[.60\textheight]{typed_history.pdf}
+  \CourseTakeaway{На втором переходе история ограничена временем промежуточного события.}
+\end{frame}
+
+\begin{frame}{Энкодер отдельно обрабатывает текущие поля и прошлое}
+  \CourseLead{\(\Delta t=t_v-t_u\) задаёт возраст сообщения соседа \(u\).}
+  \CourseGraphic[.60\textheight]{neighborhood_encoder.pdf}
+  \CourseTakeaway{Согласованный Root-only сохраняет путь от текущих полей к скору.}
+\end{frame}
+
+\begin{frame}{Сложные агрегаторы сравниваем со взвешенным средним}
+  \CourseLead{Этап B. Ранняя validation из 12\,288 объектов, одинаковые 32\,768 меток и три seed.}
+  \CourseGraphic[.60\textheight]{stage_b_aggregation.pdf}
+  \CourseTakeaway{Средние AP близки. Transformer обучался 97{,}5 с, взвешенное среднее — 13{,}3 с.}
+\end{frame}
+
+\begin{frame}{Оценки на ранней validation фиксируют финалистов}
+  \CourseLead{IEEE-CIS, 32\,768 меток, три seed. AP — Average Precision по логитам.}
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Модель & Средняя AP & Среднее время обучения, с \\
+    \midrule
+    MLP & 0,5078 & 5,5 \\
+    Entity-only & 0,5054 & 8,9 \\
+    Neighbor-only & 0,5039 & 14,1 \\
+    Root-only & 0,4997 & 5,9 \\
+    Full GNN & 0,4983 & 17,1 \\
+    \bottomrule
+  \end{tabular}\par
+  \vfill
+  \raggedright
+  \CourseTakeaway{Следующая проверка использует две поздние части validation и 65\,536 меток.}
+\end{frame}
+\end{document}

@@ -260,6 +260,9 @@ def build_neural(dataset, graph, config):
     if config.get("architecture") == "temporal_relation":
         from .temporal import TemporalRelationNet
         return TemporalRelationNet(dataset, graph, config)
+    if config.get("architecture") == "neighborhood":
+        from .architecture import NeighborhoodEncoder
+        return NeighborhoodEncoder(dataset, graph, config)
     return GraphNet(dataset, graph, config)
 
 
@@ -321,6 +324,9 @@ def tensor_batch(dataset, graph, config, rows, seed, device, feature_store=None,
     if config["model"].get("architecture") == "temporal_relation":
         from .temporal import temporal_batch
         return temporal_batch(dataset, graph, config["model"], rows, features, tensor, sampling_stats)
+    if config["model"].get("architecture") == "neighborhood":
+        from .neighborhood import neighborhood_batch
+        return neighborhood_batch(dataset, graph, config["model"], rows, seed, features, tensor, sampling_stats)
     import time
     start = time.perf_counter()
     batch = graph.sample(rows, config, seed)

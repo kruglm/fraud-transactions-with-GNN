@@ -1,0 +1,69 @@
+extends: ../message_passing/profile.yaml
+study: architecture_search
+train:
+  epochs: 14
+  early_stopping_min_epochs: 9
+  early_stopping_patience: 3
+  eval_batch_size: 256
+evaluation:
+  validation_stop_fraction: 0.5
+  validation_stop_max_targets: 8192
+  validation_calibration_fraction: 0.5
+  test: false
+experiment:
+  study_name: architecture_search
+  discard_screening_predictors: true
+architecture_search:
+  screening: {budget: 16384, targets: 8192, seeds: [42], epochs: 5}
+  refinement: {budget: 32768, targets: 12288, seeds: [42, 43, 44], epochs: 9}
+  final:
+    budget: 65536
+    seeds: [42, 43, 44, 45, 46]
+    validation_windows:
+      val_holdout_early: [0.5, 0.75]
+      val_holdout_late: [0.75, 1.0]
+  widths: [32, 64, 96, 128, 192, 256]
+  depths: [1, 2, 3, 4]
+  fanouts: [1, 3, 5, 10, 20, 50]
+  entity_dims: [16, 32, 64, 128]
+  relation_fanout: {card1: 10, card2: 8, ProductCD: 2, P_emaildomain: 8, R_emaildomain: 8}
+  neighborhood:
+    architecture: neighborhood
+    hidden: 64
+    embeddings: false
+    temporal_depth: 1
+    temporal_fanout: 5
+    temporal_deeper_fanout: 1
+    temporal_sampler: recent
+    depth_sharing: shared
+    neighbor_aggregation: mean
+    relation_mix: mean
+    relation_transform: shared
+    relation_types: true
+    decay: uniform
+    time_encoding: log
+    root_fusion: sum
+    normalization: layer
+    residual: true
+    entity_dim: 32
+    entity_merge: mean
+    heads: 4
+    dropout: 0.2
+  optimization:
+    base: {}
+    lr_0_0001: {train: {lr: 0.0001}}
+    lr_0_001: {train: {lr: 0.001}}
+    lr_0_003: {train: {lr: 0.003}}
+    wd_0_00001: {train: {weight_decay: 0.00001}}
+    wd_0_001: {train: {weight_decay: 0.001}}
+    dropout_0: {model: {dropout: 0.0}}
+    dropout_0_5: {model: {dropout: 0.5}}
+    batch_128: {train: {batch_size: 128}}
+    batch_512: {train: {batch_size: 512}}
+    weight_0: {train: {positive_weight_power: 0.0}}
+    weight_0_25: {train: {positive_weight_power: 0.25}}
+    weight_0_5: {train: {positive_weight_power: 0.5}}
+    weight_0_75: {train: {positive_weight_power: 0.75}}
+    adam: {train: {optimizer: adam}}
+    focal: {train: {loss: focal}}
+    pairwise: {train: {loss: pairwise}}

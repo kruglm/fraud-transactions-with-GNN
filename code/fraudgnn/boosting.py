@@ -40,14 +40,14 @@ def booster_scores(model, values, kind, threads):
     return model.predict(values, output_margin=True)
 
 
-def fit_booster(dataset, history, config, checkpoint, train_rows=None):
+def fit_booster(dataset, history, config, checkpoint, train_rows=None, validation_rows=None):
     kind = config["model"]["name"]
     params = config["model"]["params"]
     seed, threads = config["seed"], config["threads"]
     device = config["resolved_device"]
     train = dataset.rows("train", config["train"].get("max_targets")) if train_rows is None else train_rows
     y = dataset.labels[train]
-    validation = dataset.rows("val", config["evaluation"].get("max_targets"))
+    validation = dataset.rows("val", config["evaluation"].get("max_targets")) if validation_rows is None else validation_rows
     numeric = dataset.numeric.shape[1]
     categorical = dataset.category.shape[1]
     categorical_indices = list(range(numeric, numeric+categorical))
