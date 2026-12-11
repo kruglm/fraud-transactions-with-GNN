@@ -17,6 +17,7 @@ from .artifacts import PeakMemory, json_write
 from .boosting import boost_input, fit_booster
 from .config import merge
 from .data import prepare, prefix_boundary
+from .graph import _mix
 from .hybrids import _categorical_indices, _timed, combine_scores
 from .models import build_neural
 from .training import _infer_boost, checkpoint_validation_rows
@@ -153,14 +154,24 @@ def _fit_gate(inputs, labels, base, correction, penalty):
     }
 
 
-def _cascade_indices(ids, gate, budget, seed, random):
-    # Sort selected indices back into chronological order before graph batching.
-    count = min(len(ids), int(np.ceil(len(ids) * budget)))
-    if random:
-        order = np.random.default_rng(seed).permutation(len(ids))
-    else:
-        order = np.lexsort((ids, -gate))
-    return np.sort(order[:count])
+def _cascade_threshold(gate, budget):
+    count = int(np.ceil(len(gate) * budget))
+    pivot = len(gate) - count
+    score = np.partition(gate, pivot)[pivot]
+    above = np.count_nonzero(gate > score)
+    tied = np.count_nonzero(gate == score)
+    return float(score), (count - above) / tied
+
+
+def _cascade_indices(ids, gate, budget, seed, threshold=None):
+    """Decide per transaction using a development threshold or a fixed random rate."""
+    if budget == 1:
+        return np.arange(len(ids))
+    draws = (_mix(ids, seed) >> np.uint64(11)).astype(np.float64) / 2**53
+    if threshold is None:
+        return np.flatnonzero(draws < budget)
+    score, tie_probability = threshold
+    return np.flatnonzero((gate > score) | ((gate == score) & (draws < tie_probability)))
 
 
 class AdaptiveHybrids:
@@ -369,13 +380,22 @@ class AdaptiveHybrids:
         if not np.isfinite(penalty) or penalty < 0:
             raise ValueError("Gate penalty must be finite and nonnegative")
         (apply, gate), gate_s = _timed(_fit_gate, inputs, self.labels, b, g, penalty)
+        amplitudes = apply(b, self.dev, self.gate_features)
+        budgets = (.05, .10, .20, .40, 1.)
+        thresholds = {}
+        if self.settings.get("cascade"):
+            thresholds = {budget: _cascade_threshold(amplitudes, budget) for budget in budgets if budget < 1.}
         gate_cost = {**cost, "gate_fit_s": gate_s, "total_train_s": cost["total_train_s"] + gate_s,
                      "residual_coefficient": None, "correction_amplitude": "learned_gate"}
         self.audit["gate"] = {
             **gate, "graph": self.gate_variant, "feature_names": self.gate_names,
-            "development_amplitude_quantiles_10_50_90": np.quantile(
-                apply(b, self.dev, self.gate_features), [.1, .5, .9],
-            ).tolist(),
+            "development_amplitude_quantiles_10_50_90": np.quantile(amplitudes, [.1, .5, .9]).tolist(),
+            "cascade_thresholds": {
+                str(budget): {"amplitude": cut[0], "tie_probability": cut[1],
+                              "development_call_fraction": len(_cascade_indices(
+                                  self.dataset.ids[self.dev], amplitudes, budget, self.config['seed'], cut))/len(self.dev)}
+                for budget, cut in thresholds.items()
+            },
         }
         self._save_audit()
 
@@ -383,14 +403,17 @@ class AdaptiveHybrids:
             (p, p_profile), p_wall = _timed(baseline, rows)
             start = time.perf_counter()
             amplitude = apply(p, rows, self.gate_features)
+            threshold = None if random else thresholds.get(budget)
             selected = np.arange(len(rows)) if budget is None else _cascade_indices(
-                self.dataset.ids[rows], amplitude, budget, self.config["seed"], random,
+                self.dataset.ids[rows], amplitude, budget, self.config["seed"], threshold,
             )
             gate_wall = time.perf_counter() - start
             # A cascade deliberately bypasses the full-row graph cache and calls only selected IDs.
             predict_correction = shared_correction if budget is None else raw_correction
             query_rows = rows if budget is None else rows[selected]
-            (g, g_profile), g_wall = _timed(predict_correction, query_rows)
+            g, g_profile, g_wall = np.empty(0), {}, 0.
+            if len(query_rows):
+                (g, g_profile), g_wall = _timed(predict_correction, query_rows)
             start = time.perf_counter()
             scores = p.copy()
             scores[selected] += amplitude[selected] * g
@@ -398,14 +421,14 @@ class AdaptiveHybrids:
             return scores, {**timing, "graph_rows": len(selected), "graph_fraction": len(selected)/len(rows)}
 
         study.register("cat_correction_gate", "residual_gate", predict, gate_cost, training_cohort="union")
-        if self.settings.get("cascade"):
-            for percent in (5, 10, 20, 40, 100):
-                for random in ((False, True) if percent < 100 else (False,)):
+        if thresholds:
+            for budget in budgets:
+                for random in ((False, True) if budget < 1. else (False,)):
                     policy = "random" if random else "gate"
                     # The 100% policy is identical for both routes and is measured once.
-                    name = f"cat_cascade_{policy}_{percent:03d}"
-                    study.register(name, "cascade", lambda rows, k=percent, r=random: predict(rows, k/100, r),
-                                   {**gate_cost, "cascade_policy": policy, "cascade_budget": percent/100},
+                    name = f"cat_cascade_{policy}_{int(budget*100):03d}"
+                    study.register(name, "cascade", lambda rows, q=budget, r=random: predict(rows, q, r),
+                                   {**gate_cost, "cascade_policy": policy, "cascade_budget": budget},
                                    training_cohort="union")
 
     def _ensembles(self, catboost, catboost_cost):

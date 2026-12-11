@@ -114,6 +114,7 @@ def extract_trial(doc):
                    'model_peak_gpu_bytes': train.get('peak_gpu_allocated_bytes'),
                    'model_peak_ram_bytes': train.get('peak_rss_bytes'), 'reference_checkpoint': train.get('checkpoint_source'),
                    'residual_coefficient': train.get('residual_coefficient'), 'inference_top_k': train.get('inference_top_k'),
+                   'cascade_target_fraction': train.get('cascade_budget'),
                    **evaluation_fields(record)}
 
 

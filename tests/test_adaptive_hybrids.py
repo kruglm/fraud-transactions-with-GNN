@@ -12,7 +12,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"code"), str(ROOT/"scripts")]
 
-from fraudgnn.adaptive_hybrids import _cascade_indices, run_adaptive_hybrids
+from fraudgnn.adaptive_hybrids import _cascade_indices, _cascade_threshold, run_adaptive_hybrids
 from fraudgnn.config import load_config, merge
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
@@ -54,13 +54,17 @@ class AdaptiveHybridTests(unittest.TestCase):
         assign_labels(study, 10)
         self.assertEqual((len(study.a_rows), len(study.b_rows)), (5, 5))
 
-    def test_exact_cascade_budget_and_deterministic_ties(self):
+    def test_cascade_thresholds_and_random_routes_do_not_use_future_rows(self):
         ids = np.array([4, 1, 3, 2, 0])
         gate = np.array([.6, .6, .1, .6, .2])
-        np.testing.assert_array_equal(_cascade_indices(ids, gate, .4, 42, False), [1, 3])
-        indices = _cascade_indices(ids, gate, .4, 42, True)
-        self.assertEqual(len(indices), 2)
-        np.testing.assert_array_equal(indices, _cascade_indices(ids, gate, .4, 42, True))
+        cutoff = _cascade_threshold(gate, .4)
+        self.assertEqual(cutoff, (.6, 2/3))
+        for threshold in (cutoff, None):
+            indices = _cascade_indices(ids, gate, .4, 42, threshold)
+            changed = _cascade_indices(np.r_[ids, 5], np.r_[gate, 1.], .4, 42, threshold)
+            np.testing.assert_array_equal(indices, changed[changed < len(ids)])
+            np.testing.assert_array_equal(indices[indices < 3], _cascade_indices(ids[:3], gate[:3], .4, 42, threshold))
+        self.assertEqual(_cascade_indices(ids, gate, .4, 42, (1., 0.)).size, 0)
 
     def test_chronological_fit_offsets_cascade_and_ensembles(self):
         torch.set_num_threads(1)
@@ -117,8 +121,9 @@ class AdaptiveHybridTests(unittest.TestCase):
             np.testing.assert_allclose(full, gate, rtol=1e-6, atol=1e-7)
             selected, cost = predictors["cat_cascade_gate_005"](rows)
             base, _ = predictors["catboost_A"](rows)
-            self.assertEqual(cost["graph_rows"], 1)
-            self.assertLessEqual(np.count_nonzero(selected != base), 1)
+            self.assertLessEqual(np.count_nonzero(selected != base), cost["graph_rows"])
+            short, _ = predictors["cat_cascade_gate_005"](rows[:4])
+            np.testing.assert_allclose(short, selected[:4], rtol=1e-6, atol=1e-7)
 
     def test_trial_keeps_explicit_history_controls_for_outer_evaluation(self):
         with tempfile.TemporaryDirectory() as work:
