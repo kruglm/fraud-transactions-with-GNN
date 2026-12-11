@@ -49,7 +49,8 @@ def baseline_models(base):
 
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
     family = {'baseline': 'H1', 'scale': 'H1', 'matched_messages': 'H1/H7', 'selectors': 'H4',
-              'feature_confirm': 'H7', 'hybrids': 'H5/H6', 'crossfit': 'H5'}.get(phase, 'H2/H3/H7')
+              'feature_confirm': 'H7', 'hybrids': 'H5/H6', 'crossfit': 'H5',
+              'residual_ablation': 'H5'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if phase in ('scale', 'matched_messages'):
         config['label_sampling'] = 'proportional'
@@ -246,6 +247,11 @@ def jobs(base, phase, output):
                     depends=(f'hybrids/65536/catboost_union/seed_{seed}',))
         trial['configuration'].update(graph_winner=confirmation_lock(base, output)['graph_winner'],
                                       graphs=plan['graph_variants'], embedding_controls=False)
+        return [trial]
+    if phase == 'residual_ablation':
+        reference = f'hybrids/65536/catboost_union/seed_{seed}'
+        trial = job(phase, 'catboost_A', models['catboost_raw'], 65536, seed, priority='P1', depends=(reference,))
+        trial['configuration'].update(reference_trial=reference, graph_winner='G4', graphs=plan['graph_variants'])
         return [trial]
     raise ValueError(f'Unsupported phase: {phase}')
 
@@ -445,7 +451,7 @@ def worker(work):
 
     payload = yaml.safe_load((work / 'trial.yaml').read_text(encoding='utf-8'))
     base, spec = payload['base'], payload['trial']
-    if spec['phase'] in ('hybrids', 'crossfit'):
+    if spec['phase'] in ('hybrids', 'crossfit', 'residual_ablation'):
         from run_adaptive_hybrid_study import run_hybrid_trial
 
         run_hybrid_trial(work, base, spec)
@@ -529,7 +535,8 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--phase', choices=('baseline', 'scale', 'matched_messages', 'screen', 'similarity', 'ablation', 'controls',
-                                             'selectors', 'confirm', 'feature_confirm', 'hybrids', 'crossfit'),
+                                             'selectors', 'confirm', 'feature_confirm', 'hybrids', 'crossfit',
+                                             'residual_ablation'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)

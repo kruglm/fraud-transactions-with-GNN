@@ -21,7 +21,8 @@ from run_adaptive_graph_study import assign_labels, baseline_models, job
 from run_adaptive_hybrid_study import run_hybrid_trial
 
 
-def small_trial(path, phase):
+def small_trial(path, phase, reference=None):
+    path.mkdir(parents=True, exist_ok=True)
     base = merge(load_config(ROOT/"configs/adaptive_graph/profile.yaml"), {
         "device": "cpu", "threads": 1,
         "data": {"name": "synthetic", "path": str(path/"raw"), "cache": str(path/"cache")},
@@ -32,9 +33,12 @@ def small_trial(path, phase):
         models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
     for name in ("lightgbm_raw", "lightgbm_history"):
         models[name] = merge(models[name], {"params": {"n_estimators": 8}})
-    spec = job(phase, "catboost_union", models["catboost_raw"], 96, 42)
+    anchor = "catboost_A" if phase == "residual_ablation" else "catboost_union"
+    spec = job(phase, anchor, models["catboost_raw"], 96, 42)
     spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
                                  embedding_controls=False)
+    if reference is not None:
+        spec["configuration"].update(reference_trial=reference, graph_winner="G4")
     with patch("run_adaptive_hybrid_study.baseline_models", return_value=models):
         run_hybrid_trial(path, base, spec)
     return json.loads((path/"report.json").read_text())
@@ -154,6 +158,21 @@ class AdaptiveHybridTests(unittest.TestCase):
                 self.assertGreater(len(np.unique(saved["ids"])), 48)
             self.assertEqual(set(report["inference_replays"]),
                              {"cat_correction_crossfit_g6", "cat_correction_crossfit_mlp"})
+
+    def test_residual_ablation_reuses_the_same_earlier_catboost_and_cohorts(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            reference = "hybrids/96/catboost_union/seed_42"
+            original = small_trial(root/reference, "hybrids")
+            ablation = small_trial(root/"residual_ablation/96/catboost_A/seed_42", "residual_ablation", reference)
+            self.assertEqual(ablation["cohorts"], original["cohorts"])
+            self.assertEqual(ablation["model"]["training"]["checkpoint_source"], reference)
+            self.assertEqual(ablation["model"]["test"]["quality"],
+                             original["inference_replays"]["catboost_A"]["model"]["test"]["quality"])
+            variants = {name: result["model"]["training"] for name, result in ablation["inference_replays"].items()}
+            self.assertIsNone(variants["cat_correction_rare_no_clip"]["residual_clip"])
+            self.assertEqual(variants["cat_correction_rare_no_penalty"]["residual_penalty"], 0.)
+            self.assertFalse(variants["cat_correction_rare_standard_initialization"]["residual_zero_init"])
 
 
 if __name__ == "__main__":

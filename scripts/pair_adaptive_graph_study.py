@@ -19,7 +19,7 @@ from fraudgnn.metrics import paired_ap_effects, prediction_scores
 META = ['TransactionID', 'TransactionDT', 'isFraud']
 DEVELOPMENT = ('development_early', 'development_late')
 OUTER = ('outer_early', 'outer_middle', 'outer_late', 'test')
-HYBRID_PHASES = ('hybrids', 'crossfit')
+HYBRID_PHASES = ('hybrids', 'crossfit', 'residual_ablation')
 
 
 def load(path):
@@ -35,7 +35,8 @@ def available(runs, phase=None):
         plan = doc['experiment']
         comparison_source = phase and ((('ablation' in phase or 'similarity' in phase) and
                                         plan['phase'] in ('screen', 'similarity')) or
-                                       ('matched_messages' in phase and plan['phase'] in ('baseline', 'scale')))
+                                       ('matched_messages' in phase and plan['phase'] in ('baseline', 'scale')) or
+                                       ('residual_ablation' in phase and plan['phase'] == 'hybrids'))
         if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and not comparison_source):
             continue
         if path.parent.relative_to(runs).as_posix() != plan['id'] or doc['environment']['dirty']:
@@ -48,6 +49,11 @@ def available(runs, phase=None):
                 raise ValueError(f'Model {name} repeated within a comparison block')
             group[name] = (doc, path.parent)
     for (stage, budget, seed), group in grouped.items():
+        if stage == 'residual_ablation':
+            original = grouped.get(('hybrids', budget, seed), {})
+            for name in ('catboost_union', 'cat_correction_rare'):
+                if name in original:
+                    group[name] = original[name]
         if stage == 'matched_messages':
             source = 'baseline' if budget == 'full' else 'scale'
             reused = grouped.get((source, budget, seed), {})
@@ -109,6 +115,9 @@ def pair_models(phase, names):
     if phase == 'crossfit':
         return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_crossfit_')
                 for ref in ('catboost_union', 'cat_correction_crossfit_mlp') if ref in names and name != ref]
+    if phase == 'residual_ablation':
+        return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_rare_')
+                for ref in ('cat_correction_rare', 'catboost_union') if ref in names]
     return []
 
 

@@ -119,6 +119,8 @@ def extract_trial(doc):
                    'model_peak_gpu_bytes': train.get('peak_gpu_allocated_bytes'),
                    'model_peak_ram_bytes': train.get('peak_rss_bytes'), 'reference_checkpoint': train.get('checkpoint_source'),
                    'residual_coefficient': train.get('residual_coefficient'), 'inference_top_k': train.get('inference_top_k'),
+                   'residual_clip': train.get('residual_clip'), 'residual_penalty': train.get('residual_penalty'),
+                   'residual_zero_init': train.get('residual_zero_init'),
                    'cascade_target_fraction': train.get('cascade_budget'),
                    **evaluation_fields(record)}
 
@@ -157,7 +159,8 @@ def markdown(rows, statuses, relations):
               'ablation': 'Абляция правил построения графа',
               'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
               'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей',
-              'feature_confirm': 'Исторические признаки для MLP', 'crossfit': 'Временное cross-fitting'}
+              'feature_confirm': 'Исторические признаки для MLP', 'crossfit': 'Временное cross-fitting',
+              'residual_ablation': 'Абляция стабилизации графовой поправки'}
     for phase in dict.fromkeys(row['phase'] for row in primary_rows(rows)):
         groups = {}
         for row in primary_rows(rows):
@@ -493,7 +496,7 @@ def main():
             target = args.out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-    hybrid_locks = sorted(path for stage in ('hybrids', 'crossfit')
+    hybrid_locks = sorted(path for stage in ('hybrids', 'crossfit', 'residual_ablation')
                           for path in (args.runs/stage).glob('*/*/seed_*/hybrid_lock.json'))
     for source in hybrid_locks:
         if source.with_name('report.json').is_file():

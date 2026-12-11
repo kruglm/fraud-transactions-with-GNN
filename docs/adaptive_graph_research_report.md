@@ -140,7 +140,7 @@ python scripts/audit_adaptive_graph.py --out "$study_runs/audit/relations.json"
 python scripts/audit_adaptive_graph.py --variant-sample 32768 --out "$study_runs/audit/variants.json"
 python scripts/audit_adaptive_graph.py --cache-benchmark 32768 --chunk-size 256 \
   --out "$study_runs/audit/cache_benchmark.json"
-for stage in baseline screen controls selectors hybrids scale matched_messages confirm feature_confirm similarity ablation crossfit; do
+for stage in baseline screen controls selectors hybrids scale matched_messages confirm feature_confirm similarity ablation crossfit residual_ablation; do
   python scripts/run_adaptive_graph_study.py --phase "$stage" --output "$study_runs" --max-attempts 2
 done
 python scripts/pair_adaptive_graph_study.py --runs "$study_runs" \

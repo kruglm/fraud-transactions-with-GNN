@@ -12,7 +12,7 @@ from pandas import read_csv
 from threadpoolctl import threadpool_limits
 
 from fraudgnn.adaptive_graph import AdaptiveGraphIndex
-from fraudgnn.adaptive_hybrids import run_adaptive_hybrids
+from fraudgnn.adaptive_hybrids import AdaptiveHybrids, run_adaptive_hybrids
 from fraudgnn.artifacts import PeakMemory, sample_manifest
 from fraudgnn.config import merge
 from fraudgnn.data import FILES
@@ -73,6 +73,23 @@ def fit_crossfit(study, trial, models, development):
     role = graph_models(models, selection)['neighbor']['model']
     run_adaptive_hybrids(study, {kind.lower(): (graph, role)}, development_rows=development,
                          settings={'crossfit': True})
+
+
+def fit_ablation(study, trial, models, development, manifest):
+    reference = trial['reference_trial']
+    previous = study.output.parents[3] / reference
+    original = read_json(previous / 'report.json')
+    if original['experiment']['id'] != reference or original['cohorts'] != manifest:
+        raise ValueError('The residual ablation must use the exact available and scored labels of its reference')
+    if original['data_sha256'] != study.dataset.manifest['sha256']:
+        raise ValueError('The reference CatBoost was trained on different source data')
+    start = time.monotonic()
+    rare = AdaptiveGraphIndex(study.dataset, study.graph, trial['graphs']['G4'])
+    study.graph_s += time.monotonic() - start
+    model = graph_models(models, 'specificity')['neighbor']['model']
+    fit = AdaptiveHybrids(study, {'rare': (rare, model)}, None, development, None, None, {})
+    training = original['inference_replays']['catboost_A']['model']['training']
+    fit.run_stability_ablation(previous/'catboost_A.pkl', reference, training)
 
 
 def fit_sequential(study, trial, models, development):
@@ -142,6 +159,8 @@ def run_hybrid_trial(work, base, spec):
         structure = None
         if spec['phase'] == 'crossfit':
             fit_crossfit(study, trial, models, development)
+        elif spec['phase'] == 'residual_ablation':
+            fit_ablation(study, trial, models, development, manifest)
         else:
             structure = fit_sequential(study, trial, models, development)
         write_json(work / 'hybrid_lock.json', {'frozen_on': 'internal development only',

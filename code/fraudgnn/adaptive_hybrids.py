@@ -266,25 +266,27 @@ class AdaptiveHybrids:
         return offsets, seconds
 
     def _fit_residual(self, label, graph, overrides, baseline, baseline_cost, offsets, snapshot_s, power, history=None,
-                      *, correction_rows=None):
+                      *, correction_rows=None, stability=None):
         study = self.study
         name = f"cat_correction_{label}" + ("_w05" if power else "")
+        options = {'clip': self.clip, 'penalty': self.penalty, 'zero_init': True} | (stability or {})
         rows = study.b_rows if correction_rows is None else correction_rows
-        view = replace(study.b if correction_rows is None else self.dataset, logit_offset=offsets, residual_clip=self.clip)
+        view = replace(study.b if correction_rows is None else self.dataset, logit_offset=offsets, residual_clip=options['clip'])
         if history is not None:
             view, center, scale = _standardize_history(view, history, rows)
             np.savez_compressed(study.output/f"{name}_history_scale.npz", center=center, scale=scale)
         model_config = merge(self.config["model"], overrides)
         torch.manual_seed(self.config["seed"])
         model = build_neural(view, graph, model_config)
-        if not isinstance(model.head, torch.nn.Sequential) or not isinstance(model.head[-1], torch.nn.Linear):
-            raise ValueError("Residual models require a linear scalar logit head")
-        torch.nn.init.zeros_(model.head[-1].weight)
-        if model.head[-1].bias is not None:
-            torch.nn.init.zeros_(model.head[-1].bias)
+        if options['zero_init']:
+            if not isinstance(model.head, torch.nn.Sequential) or not isinstance(model.head[-1], torch.nn.Linear):
+                raise ValueError("Residual models require a linear scalar logit head")
+            torch.nn.init.zeros_(model.head[-1].weight)
+            if model.head[-1].bias is not None:
+                torch.nn.init.zeros_(model.head[-1].bias)
         model, config, runtime = study.fit_neural(
             name, view, model=model, model_overrides=overrides, graph=graph, train_rows=rows,
-            train_overrides={"loss": "bce", "positive_weight_power": power, "residual_penalty": self.penalty},
+            train_overrides={"loss": "bce", "positive_weight_power": power, "residual_penalty": options['penalty']},
         )
         infer_view = replace(view, logit_offset=None)
         correction = study.neural_predictor(model, config, lambda: infer_view, graph=graph)
@@ -296,7 +298,8 @@ class AdaptiveHybrids:
         cost = {
             **runtime, "upstream_train_s": baseline_cost["total_train_s"], "snapshot_s": snapshot_s,
             "total_train_s": runtime["total_train_s"] + baseline_cost["total_train_s"] + snapshot_s,
-            "residual_coefficient": scale, "residual_clip": self.clip, "residual_penalty": self.penalty,
+            "residual_coefficient": scale, "residual_clip": options['clip'], "residual_penalty": options['penalty'],
+            "residual_zero_init": options['zero_init'],
             "positive_weight_power": power, "training_labels": len(study.union_rows),
             "stage_a_training_labels": len(study.a_rows) if correction_rows is None else len(study.union_rows),
             "stage_b_training_labels": len(rows),
@@ -314,11 +317,27 @@ class AdaptiveHybrids:
         study.register(name, "residual", combined, cost, training_cohort="union")
         self.audit["variants"][name] = {
             "coefficient_grid": curve, "selected": selected, "model": model_config, "weight_power": power,
+            "stability": options,
             "development_correction_abs_quantiles_50_95_100": np.quantile(np.abs(g), [0.5, 0.95, 1.]).tolist(),
         }
         self._save_audit()
         if label == self.gate_variant and not power:
             self._gate_and_cascades(baseline, correction, shared, cost)
+
+    def run_stability_ablation(self, checkpoint, reference, training):
+        study = self.study
+        tree = joblib.load(checkpoint)
+        config = self._cat_config()
+        baseline = SharedScores(lambda rows: _infer_boost(tree, study.upstream, None, config, rows))
+        baseline_cost = {**training, 'checkpoint_source': reference}
+        study.register('catboost_A', 'upstream_control', baseline, baseline_cost, training_cohort='A')
+        self.audit.update(mode='residual_stability_ablation', reference_trial=reference)
+        offsets, snapshot_s = self._prepare_offsets(baseline)
+        graph, model = self.variants['rare']
+        cases = {'rare_no_clip': {'clip': None}, 'rare_no_penalty': {'penalty': 0.},
+                 'rare_standard_initialization': {'zero_init': False}}
+        for name, options in cases.items():
+            self._fit_residual(name, graph, model, baseline, baseline_cost, offsets, snapshot_s, 0., stability=options)
 
     def run_crossfit(self):
         study, dataset = self.study, self.dataset
