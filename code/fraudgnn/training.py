@@ -98,6 +98,39 @@ def _target_rows(dataset, split, config):
     return dataset.rows(split, limit)
 
 
+def validation_window_rows(dataset, lower=0.0, upper=1.0, limit=None):
+    """Split validation by row fraction without dividing tied timestamps."""
+    if not 0 <= lower < upper <= 1:
+        raise ValueError("Validation window fractions must increase within [0, 1]")
+    if limit is not None and (not isinstance(limit, int) or limit < 1):
+        raise ValueError("max_targets must be a positive integer")
+    start, stop = dataset.manifest["splits"]["val"]
+    width = stop - start
+
+    def boundary(fraction):
+        if fraction == 1:
+            return stop
+        time = dataset.times[start + int(width * fraction)]
+        return start + int(np.searchsorted(dataset.times[start:stop], time, side="left"))
+
+    first, last = boundary(lower), boundary(upper)
+    if first >= last:
+        raise ValueError("Validation window is empty after aligning timestamp ties")
+    if limit is None or limit >= last - first:
+        return np.arange(first, last, dtype=np.int64)
+    return np.linspace(first, last - 1, limit, dtype=np.int64)
+
+
+def checkpoint_validation_rows(dataset, config):
+    if config["train"].get("fixed_epochs", False):
+        return None
+    evaluation = config["evaluation"]
+    if {"validation_stop_fraction", "validation_stop_max_targets"} & evaluation.keys():
+        return validation_window_rows(dataset, upper=evaluation.get("validation_stop_fraction", 1.0),
+                                      limit=evaluation.get("validation_stop_max_targets", evaluation.get("max_targets")))
+    return _target_rows(dataset, "val", config)
+
+
 def _batches(rows, size):
     if size < 1:
         raise ValueError("Batch size must be positive")
@@ -196,6 +229,48 @@ def _infer_boost(model, dataset, history, config, rows):
     return scores, {"total_s": total, "forward_s": forward, "sampling_s": 0.0, "throughput_per_s": len(rows)/total, "batch_size": size}
 
 
+class _NeuralObjective:
+    def __init__(self, train):
+        self.name = train.get("loss", "bce")
+        self.gamma = train.get("focal_gamma", 2.0)
+        self.max_pairs = train.get("pairwise_max_pairs", 4096)
+        self.bce_weight = train.get("pairwise_bce_weight", 0.2)
+        if self.name not in {"bce", "focal", "pairwise"}:
+            raise ValueError(f"Unknown neural loss: {self.name}")
+        if self.name == "focal" and not (np.isfinite(self.gamma) and self.gamma >= 0):
+            raise ValueError("Focal gamma must be finite and nonnegative")
+        if self.name == "pairwise":
+            if not isinstance(self.max_pairs, int) or not 1 <= self.max_pairs <= 65536:
+                raise ValueError("Pairwise max pairs must be an integer in [1, 65536]")
+            if not 0 <= self.bce_weight <= 1:
+                raise ValueError("Pairwise BCE weight must be in [0, 1]")
+
+    def pairs(self, labels, rng):
+        if self.name != "pairwise":
+            return None
+        positives, negatives = np.flatnonzero(labels == 1), np.flatnonzero(labels == 0)
+        count = len(positives) * len(negatives)
+        if not count:
+            return None
+        indices = (np.arange(count) if count <= self.max_pairs
+                   else rng.choice(count, size=self.max_pairs, replace=False, shuffle=False))
+        return np.stack((positives[indices // len(negatives)], negatives[indices % len(negatives)]))
+
+    def __call__(self, logits, labels, weight, pairs=None):
+        scores = logits.float()
+        if self.name == "focal":
+            bce = F.binary_cross_entropy_with_logits(scores, labels, pos_weight=weight, reduction="none")
+            signed_scores = scores * (2 * labels - 1)
+            modulator = (-self.gamma * F.softplus(signed_scores)).exp()
+            return (modulator * bce).mean()
+        bce = F.binary_cross_entropy_with_logits(scores, labels, pos_weight=weight)
+        if pairs is None:
+            return bce
+        positive, negative = torch.as_tensor(pairs, device=scores.device)
+        rank_loss = F.softplus(scores[negative] - scores[positive]).mean()
+        return (1 - self.bce_weight) * rank_loss + self.bce_weight * bce
+
+
 def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, train_rows=None):
     model_config = config["model"]
     if model is None:
@@ -208,15 +283,21 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
         lo, hi = dataset.manifest["splits"]["train"]
         if len(train_rows) == 0 or np.any((train_rows < lo) | (train_rows >= hi)) or len(np.unique(train_rows)) != len(train_rows):
             raise ValueError("Explicit training rows must be unique and inside the training split")
-    val_rows = None if train.get("fixed_epochs", False) else _target_rows(dataset, "val", config)
+    val_rows = checkpoint_validation_rows(dataset, config)
     positives = int(dataset.labels[train_rows].sum())
     if not 0 < positives < len(train_rows):
-        raise ValueError("Weighted BCE requires both classes in the training split")
+        raise ValueError("Neural training requires both classes in the training cohort")
     power = train.get("positive_weight_power", 1.0)
     if not 0 <= power <= 1:
         raise ValueError("Positive-class weight power must be in [0, 1]")
-    weight = torch.tensor(((len(train_rows)-positives)/positives)**power, device=device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=train["lr"], weight_decay=train["weight_decay"])
+    positive_weight = ((len(train_rows)-positives)/positives)**power
+    weight = torch.tensor(positive_weight, device=device)
+    objective = _NeuralObjective(train)
+    optimizer_name = train.get("optimizer", "adamw")
+    optimizers = {"adamw": torch.optim.AdamW, "adam": torch.optim.Adam}
+    if optimizer_name not in optimizers:
+        raise ValueError(f"Unknown neural optimizer: {optimizer_name}")
+    optimizer = optimizers[optimizer_name](model.parameters(), lr=train["lr"], weight_decay=train["weight_decay"])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode="max", factor=train["scheduler_factor"],
         patience=train["scheduler_patience"], min_lr=train["min_lr"],
@@ -224,6 +305,12 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
     amp = train.get("precision") == "fp16"
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     rng = np.random.default_rng(seed)
+    pair_rng = np.random.default_rng(seed)
+    if val_rows is not None:
+        val_labels = dataset.labels[val_rows]
+        validation_labels = torch.as_tensor(val_labels, dtype=torch.float32)
+        validation_weight = torch.tensor(positive_weight)
+        validation_pairs = objective.pairs(val_labels, np.random.default_rng(seed))
     history, best, best_epoch, sampling, elapsed = [], -np.inf, None, 0.0, 0.0
     patience = train.get("early_stopping_patience")
     min_epochs = train.get("early_stopping_min_epochs", 1)
@@ -234,6 +321,10 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
     if patience is not None and val_rows is not None and (not isinstance(min_epochs, int) or not 1 <= min_epochs <= train["epochs"]):
         raise ValueError("Minimum early stopping epochs must be inside the training budget")
     fit_start = time.perf_counter()
+    activity, active_parameters = None, None
+    if train.get("track_active_parameters", False):
+        # A nonzero data gradient counts once across the first pass through all training roots.
+        activity = [(p, torch.zeros_like(p, dtype=torch.bool)) for p in model.parameters() if p.requires_grad]
     for epoch in range(1, train["epochs"]+1):
         model.train()
         order = rng.permutation(train_rows)
@@ -243,26 +334,44 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
         for rows in _batches(order, train["batch_size"]):
             batch, took = tensor_batch(dataset, graph, config, rows, seed + epoch * 100003, device, feature_store)
             sampling += took
-            labels = torch.as_tensor(dataset.labels[rows], dtype=torch.float32, device=device)
+            raw_labels = dataset.labels[rows]
+            labels = torch.as_tensor(raw_labels, dtype=torch.float32, device=device)
+            pairs = objective.pairs(raw_labels, pair_rng)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device, dtype=torch.float16, enabled=amp):
                 logits = add_logit_offset(model(*batch), dataset, rows)
-                loss = F.binary_cross_entropy_with_logits(logits.float(), labels, pos_weight=weight)
+                loss = objective(logits, labels, weight, pairs)
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), train["gradient_clip"], error_if_nonfinite=not amp)
+            if activity is not None:
+                # GradScaler skips an update if its gradients overflow.
+                finite = torch.isfinite(norm) if amp else None
+                for parameter, observed in activity:
+                    if parameter.grad is not None:
+                        has_gradient = parameter.grad != 0
+                        if finite is not None:
+                            has_gradient.logical_and_(finite)
+                        observed.logical_or_(has_gradient)
             scaler.step(optimizer)
             scaler.update()
             loss_sum += loss.detach() * len(rows)
             gradient += norm.detach()
             steps += 1
+        if activity is not None:
+            active_parameters = int(torch.stack([observed.sum() for _, observed in activity]).sum())
+            activity = None
         _sync(device)
         train_s = time.perf_counter() - start
         elapsed += train_s
         validation_timing, scores_by_metric, selection = None, None, None
+        validation_loss, validation_log_loss = None, None
         if val_rows is not None:
             scores, validation_timing = _infer_torch(model, dataset, graph, config, val_rows, feature_store, output_logits=True)
-            scores_by_metric = ranking(dataset.labels[val_rows], scores)
+            validation_scores = torch.from_numpy(scores)
+            validation_loss = float(objective(validation_scores, validation_labels, validation_weight, validation_pairs))
+            validation_log_loss = float(F.binary_cross_entropy_with_logits(validation_scores, validation_labels))
+            scores_by_metric = ranking(val_labels, scores)
             selection = scores_by_metric[train["selection_metric"]]
             if selection is None:
                 raise ValueError("Checkpoint selection metric is undefined on validation")
@@ -270,6 +379,7 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
         history.append({
             "epoch": epoch, "loss": loss, "lr": optimizer.param_groups[0]["lr"],
             "gradient_norm_mean": float(gradient)/steps if torch.isfinite(gradient) else None, "training_s": train_s,
+            "validation_loss": validation_loss, "validation_log_loss": validation_log_loss,
             "validation": scores_by_metric, "validation_inference": validation_timing,
         })
         if selection is None or selection > best:
@@ -285,9 +395,10 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
             break
     best_state = torch.load(checkpoint, map_location=device, weights_only=True)
     model.load_state_dict(best_state["state_dict"])
-    return model, history, best_epoch, {
+    profile = {
         "training_s": elapsed, "fit_wall_s": time.perf_counter()-fit_start,
         "training_sampling_s": sampling, "positive_weight": float(weight),
+        "optimizer": optimizer_name, "objective": objective.name,
         "epochs_completed": len(history), "early_stopped": len(history) < train["epochs"],
         "parameters": sum(p.numel() for p in model.parameters()),
         "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -295,6 +406,9 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
                                       if isinstance(layer, torch.nn.Embedding) and layer.padding_idx is not None
                                       and layer.weight.requires_grad),
     }
+    if active_parameters is not None:
+        profile.update(active_parameters=active_parameters, active_parameter_epochs=1)
+    return model, history, best_epoch, profile
 
 
 def _write_predictions(path, dataset, rows, scores, probabilities):
@@ -338,6 +452,10 @@ def run_one(config, dataset, graph, preparation, output):
     write_run_metadata(output, options, environment)
     evaluation_splits = ("val", "test") if options["evaluation"]["test"] else ("val",)
     cohorts = {split: _target_rows(dataset, split, options) for split in ("train", *evaluation_splits)}
+    if kind in NEURAL and {"validation_stop_fraction", "validation_stop_max_targets"} & options["evaluation"].keys():
+        checkpoint_val = checkpoint_validation_rows(dataset, options)
+        if checkpoint_val is not None:
+            cohorts["checkpoint_val"] = checkpoint_val
     cohort_metadata = sample_manifest(output, dataset, **cohorts)
     start = time.perf_counter()
     memory = PeakMemory(gpu=device == "cuda")

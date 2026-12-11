@@ -17,7 +17,7 @@ from .config import merge
 from .data import prepare
 from .graph import TransactionGraph, history_features
 from .metrics import calibrated_probabilities, calibration_errors, evaluate, evaluate_operating_points, fit_calibration, paired_block_bootstrap, precision_operating_points, ranking, validation_threshold
-from .training import _batches, _fit_torch, _infer_torch, _target_rows, _write_predictions, stage_features
+from .training import _batches, _fit_torch, _infer_torch, _target_rows, _write_predictions, stage_features, validation_window_rows
 
 
 def logits(probability):
@@ -236,9 +236,16 @@ class HybridStudy:
         y = self.dataset.labels[rows]
         targets = self.config["evaluation"]["target_precision"]
         if reference is None:
-            threshold = validation_threshold(y, scores)
-            points = precision_operating_points(y, scores, targets)
-            calibration = fit_calibration(y, scores)
+            fraction = self.config["evaluation"].get("validation_calibration_fraction")
+            stop = len(rows)
+            if fraction is not None:
+                calibration_rows = validation_window_rows(self.dataset, upper=fraction)
+                stop = np.searchsorted(rows, calibration_rows[-1], side="right")
+                if not stop:
+                    raise ValueError("The scored validation set has no observations for calibration")
+            threshold = validation_threshold(y[:stop], scores[:stop])
+            points = precision_operating_points(y[:stop], scores[:stop], targets)
+            calibration = fit_calibration(y[:stop], scores[:stop])
         else:
             threshold, points = reference["threshold"], reference["operating_thresholds"]
             calibration = reference["calibration"]

@@ -19,7 +19,8 @@ from fraudgnn.data import FILES
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.message_study import assign_budget, extend_views, history_views, run_models
 from fraudgnn.synthetic import generate
-from fraudgnn.training import _target_rows, run_environment, time_bounds, write_run_metadata
+from fraudgnn.training import (_target_rows, checkpoint_validation_rows, run_environment, time_bounds,
+                               validation_window_rows, write_run_metadata)
 from run import assignments
 
 
@@ -84,7 +85,7 @@ def main():
     budget = main_budget if args.budget is None else args.budget
     if len(set(args.seeds)) != len(args.seeds):
         raise ValueError("Seeds must be distinct")
-    base["study"] = "temporal_message_passing"
+    base["study"] = base["experiment"].get("study_name", "temporal_message_passing")
     base["experiment"].update({"phase": args.phase, "budget": budget, "selected_models": names,
                                "selection_lock": lock})
     device = base["resolved_device"] = base["device"]
@@ -108,29 +109,45 @@ def main():
         start = time.perf_counter()
         with PeakMemory(gpu=device == "cuda") as peak, threadpool_limits(limits=cfg["threads"]):
             study = HybridStudy(dataset, cfg, out, upstream)
+            scoring_fraction = cfg["evaluation"].get("validation_score_fraction")
+            if scoring_fraction is not None:
+                study.val = validation_window_rows(dataset, upper=scoring_fraction,
+                                                   limit=cfg["evaluation"].get("max_targets"))
+                study.labels = dataset.labels[study.val]
             assign_budget(study, budget, main_budget, cfg["experiment"].get("previous_label_selector", False))
             cohorts = {"A": study.a_rows, "B": study.b_rows, "union": study.union_rows, "val": study.val}
+            if "validation_stop_fraction" in cfg["evaluation"]:
+                cohorts["checkpoint_val"] = checkpoint_validation_rows(dataset, cfg)
+            for name, bounds in cfg["evaluation"].get("validation_windows", {}).items():
+                cohorts[name] = validation_window_rows(dataset, *bounds)
             test = _target_rows(dataset, "test", cfg)
             if cfg["evaluation"]["test"]:
                 cohorts["test"] = test
             metadata = sample_manifest(out, dataset, **cohorts)
+            collect_slices = cfg["experiment"].get("collect_history_slices", True)
             if views is None:
-                views, gate = history_views(dataset, study.graph)
-                pair_novel, pair_available = combination_novelty(dataset, study.graph)
-                if any(cfg["experiment"]["models"][name].get("features") == "second_order" for name in names):
+                specs = [cfg["experiment"]["models"][name] for name in names]
+                requested = {spec.get("features", "raw") for spec in specs}
+                if any(spec.get("model", {}).get("temporal_gate") for spec in specs):
+                    requested.add("gate")
+                views, gate = history_views(dataset, study.graph, None if collect_slices else requested, collect_slices)
+                if collect_slices:
+                    pair_novel, pair_available = combination_novelty(dataset, study.graph)
+                if "second_order" in requested:
                     extend_views(views, study.graph, gate, "second_order")
-            slices = {split: {"ids": dataset.ids[indices],
-                              "history": np.rint(np.expm1(gate[indices, :, 0])).astype(np.int32),
-                              "age_hours": np.where(gate[indices, :, -1] > 0, np.expm1(gate[indices, :, 1]), np.inf),
-                              "novel": gate[indices, :, 3].astype(bool),
-                              "available": gate[indices, :, 4] == 0}
-                      for split, indices in cohorts.items() if split in {"val", "test"}}
-            if pair_novel is not None:
-                for split, items in slices.items():
-                    items["pair_novel"] = pair_novel[cohorts[split]]
-                    items["pair_available"] = pair_available[cohorts[split]]
-            np.savez_compressed(out/"history_slices.npz",
-                                **{f"{split}_{key}": values for split, items in slices.items() for key, values in items.items()})
+            if collect_slices:
+                slices = {split: {"ids": dataset.ids[indices],
+                                  "history": np.rint(np.expm1(gate[indices, :, 0])).astype(np.int32),
+                                  "age_hours": np.where(gate[indices, :, -1] > 0, np.expm1(gate[indices, :, 1]), np.inf),
+                                  "novel": gate[indices, :, 3].astype(bool),
+                                  "available": gate[indices, :, 4] == 0}
+                          for split, indices in cohorts.items() if split in {"val", "test"}}
+                if pair_novel is not None:
+                    for split, items in slices.items():
+                        items["pair_novel"] = pair_novel[cohorts[split]]
+                        items["pair_available"] = pair_available[cohorts[split]]
+                np.savez_compressed(out/"history_slices.npz", **{f"{split}_{key}": values
+                                    for split, items in slices.items() for key, values in items.items()})
             run_models(study, names, views, gate)
             if cfg["evaluation"]["test"]:
                 cfg["evaluation"]["fixed_finalists"] = names
