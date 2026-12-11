@@ -1,22 +1,24 @@
-# Adaptive temporal graph study
+# Адаптивные временные графы
 
-Selection uses internal chronological development windows. The previously used IEEE-CIS periods are exploratory.
+Для выбора моделей используются внутренние хронологические окна. Ранее использованные периоды IEEE-CIS имеют разведочный статус.
 
-[Queue](experiment_queue.json)
+[Очередь](experiment_queue.json)
 
-[All metrics](metrics.csv) · [Effective configurations](configs/)
+[Все метрики](metrics.csv) · [Конфигурации](configs/) · [Таблицы по этапам](tables/)
 
 
-[Training-period relation statistics](relation_statistics.csv)
+[Статистики отношений на обучающем периоде](relation_statistics.csv)
 
-## baseline
+## Обучение на всех метках
 
-| Model | Available labels | Period | Repeats | Mean AP | SD | Score (s) |
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| catboost_raw | 354,324 | test | 1 | 0.4884 | — | 2.04 |
+| catboost_raw | 354 324 | test | 1 | 0.4884 | — | 2.04 |
+| lightgbm_history | 354 324 | test | 1 | 0.4812 | — | 2.77 |
+| lightgbm_raw | 354 324 | test | 1 | 0.4734 | — | 2.41 |
 
-## Queue state
+## Состояние очереди
 
-- completed: 1
-- pending: 9
-- running: 1
+- `completed` — 3
+- `pending` — 7
+- `running` — 1

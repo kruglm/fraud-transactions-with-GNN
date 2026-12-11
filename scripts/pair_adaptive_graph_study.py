@@ -32,7 +32,9 @@ def available(runs, phase=None):
             continue
         doc = load(path)
         plan = doc['experiment']
-        if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase):
+        comparison_source = phase and ('ablation' in phase or 'similarity' in phase)
+        if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and
+                                        not (comparison_source and plan['phase'] in ('screen', 'similarity'))):
             continue
         if path.parent.relative_to(runs).as_posix() != plan['id'] or doc['environment']['dirty']:
             raise ValueError(f'Unexpected trial provenance: {path}')
@@ -43,26 +45,59 @@ def available(runs, phase=None):
             if name in group:
                 raise ValueError(f'Model {name} repeated within a comparison block')
             group[name] = (doc, path.parent)
+    for (stage, budget, seed), group in grouped.items():
+        if stage not in ('ablation', 'similarity'):
+            continue
+        for name in list(group):
+            reference = name.split('__', 1)[0] if stage == 'ablation' else name.replace('G5_', 'G0_', 1)
+            original_phase = 'similarity' if stage == 'ablation' and reference.startswith('G5_') else 'screen'
+            original = grouped.get((original_phase, budget, seed), {})
+            if reference in original:
+                group[reference] = original[reference]
+    if phase:
+        return {key: group for key, group in grouped.items() if key[0] in phase}
     return grouped
 
 
 def pair_models(phase, names):
     if phase in ('baseline', 'scale'):
-        return [(name, ref) for ref in ('catboost_raw', 'root_only') for name in sorted(names)
-                if ref in names and name != ref and (ref == 'catboost_raw' or name in ('neighbor_only', 'full_gnn'))]
-    if phase in ('screen', 'controls', 'confirm'):
+        baseline = [(name, ref) for ref in ('catboost_raw', 'root_only') for name in sorted(names)
+                    if ref in names and name != ref and (ref == 'catboost_raw' or name in ('neighbor_only', 'full_gnn'))]
+        history = [(f'{family}_history', f'{family}_raw') for family in ('catboost', 'lightgbm')
+                   if {f'{family}_history', f'{family}_raw'} <= names]
+        return baseline + history
+    if phase in ('screen', 'controls', 'confirm', 'similarity'):
         return [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
                 if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]
     if phase == 'selectors':
         reference = next((name for name in sorted(names) if name.endswith('_recent')), None)
         return [(name, reference) for name in sorted(names) if reference and name != reference]
+    if phase == 'ablation':
+        return [(name, ref) for name in sorted(names) if '__' in name and
+                (ref := name.split('__', 1)[0]) in names]
     if phase == 'hybrids':
         main = [(name, 'catboost_union') for name in sorted(names) if name != 'catboost_union' and 'catboost_union' in names]
         correction = [(name, ref) for name in sorted(names) if name.startswith('cat_correction_')
-                      for ref in ('catboost_A', 'cat_correction_mlp', 'cat_correction_history')
+                      for ref in ('catboost_A', 'catboost_rare_history', 'cat_correction_mlp', 'cat_correction_history')
                       if ref in names and name != ref]
         return main + correction
     return []
+
+
+def graph_interactions(phase, names):
+    """Estimate whether topology has a different effect for neural and explicit history."""
+    if phase not in ('screen', 'controls', 'confirm', 'similarity'):
+        return {}
+    graphs = sorted({name.split('_', 1)[0] for name in names} - {'G0'})
+    effects = {}
+    for kind in graphs:
+        for role in ('neighbor', 'full'):
+            for tree in ('lgb', 'cat'):
+                new_gnn, old_gnn, new_tree, old_tree = f'{kind}_{role}', f'G0_{role}', f'{kind}_{tree}', f'G0_{tree}'
+                if {new_gnn, old_gnn, new_tree, old_tree} <= names:
+                    effects[(f'{new_gnn} − {old_gnn}', f'{new_tree} − {old_tree}')] = (
+                        (new_gnn, 1), (old_gnn, -1), (new_tree, -1), (old_tree, 1))
+    return effects
 
 
 def score_window(group, names, window):
@@ -110,13 +145,15 @@ def block(group, key, repeats, widths):
     comparators = pair_models(phase, set(group))
     if not comparators:
         return []
-    names = {name for pair in comparators for name in pair}
-    requested = [window for window in (DEVELOPMENT if phase in ('screen', 'controls', 'selectors') else OUTER)
+    contrasts = {pair: ((pair[0], 1), (pair[1], -1)) for pair in comparators}
+    contrasts.update(graph_interactions(phase, set(group)))
+    names = {name for terms in contrasts.values() for name, _ in terms}
+    development = phase in ('screen', 'controls', 'selectors', 'ablation', 'similarity')
+    requested = [window for window in (DEVELOPMENT if development else OUTER)
                  if all(window in group[name][0]['cohorts'] for name in names)]
     rows = []
     for window in requested:
         meta, scores, hash_ids = score_window(group, names, window)
-        contrasts = {pair: ((pair[0], 1), (pair[1], -1)) for pair in comparators}
         for days in widths:
             results = paired_ap_effects(meta.isFraud.to_numpy(), scores, contrasts, meta.TransactionDT.to_numpy(),
                                         days * 86400, repeats, seed)
@@ -124,6 +161,7 @@ def block(group, key, repeats, widths):
                 rows.append({'phase': phase, 'budget': budget, 'seed': seed, 'window': window,
                              'status': 'exploratory' if window in OUTER else 'development',
                              'model': name, 'reference': ref, 'targets': len(meta),
+                             'terms': contrasts[name, ref],
                              'positive': int(meta.isFraud.sum()), 'eval_ids_sha256': hash_ids,
                              'block_days': days, **values})
     return rows

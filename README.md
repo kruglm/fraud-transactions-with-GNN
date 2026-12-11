@@ -68,6 +68,8 @@ The earlier capacity comparison used 65,536 training labels, three seeds, and al
 | LightGBM with history | 0.4114 ± 0.0047 | 3 | 15.09 | 2.73 |
 | Neighbor-only, width 64 | 0.3816 ± 0.0078 | 3 | 118.48 | 9.07 |
 
+The adaptive graph study extends this comparison to all 354,324 training labels and tests compound keys, rarity-based links, learned neighbor weighting, and residual correction of CatBoost. It pairs each graph with explicit history features computed over its selected edges. [Research report in Russian](docs/adaptive_graph_research_report.md) · [Metrics, configurations, and figures](results/adaptive_graph/report.md)
+
 ## Repository structure
 
 | Path | Contents |

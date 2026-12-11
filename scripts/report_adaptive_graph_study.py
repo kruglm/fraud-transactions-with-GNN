@@ -115,30 +115,36 @@ def primary_rows(rows):
 
 
 def markdown(rows, statuses, relations):
-    lines = ['# Adaptive temporal graph study', '',
-             'Selection uses internal chronological development windows. The previously used IEEE-CIS periods are exploratory.',
-             '', '[Queue](experiment_queue.json)', '']
+    lines = ['# Адаптивные временные графы', '',
+             'Для выбора моделей используются внутренние хронологические окна. Ранее использованные периоды IEEE-CIS имеют разведочный статус.',
+             '', '[Очередь](experiment_queue.json)', '']
     if rows:
-        lines.extend(['[All metrics](metrics.csv) · [Effective configurations](configs/)', ''])
+        lines.extend(['[Все метрики](metrics.csv) · [Конфигурации](configs/) · [Таблицы по этапам](tables/)', ''])
     else:
-        lines.append('No completed IEEE-CIS measurements were available at this checkpoint.')
+        lines.append('На момент сохранения сводки измерения IEEE-CIS ещё выполнялись.')
     if relations:
-        lines.extend(['', '[Training-period relation statistics](relation_statistics.csv)', ''])
+        lines.extend(['', '[Статистики отношений на обучающем периоде](relation_statistics.csv)', ''])
+    titles = {'baseline': 'Обучение на всех метках', 'scale': 'Масштабирование по числу меток',
+              'screen': 'Скрининг графов', 'similarity': 'Поиск по сходству транзакций',
+              'ablation': 'Абляция правил построения графа',
+              'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
+              'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей'}
     for phase in dict.fromkeys(row['phase'] for row in primary_rows(rows)):
         groups = {}
         for row in primary_rows(rows):
             if row['phase'] == phase:
                 groups.setdefault((row['available_labels'], row['model'], row['split']), []).append(row)
-        lines.extend([f'## {phase}', '', '| Model | Available labels | Period | Repeats | Mean AP | SD | Score (s) |',
+        lines.extend([f'## {titles[phase]}', '', '| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |',
                       '| --- | ---: | --- | ---: | ---: | ---: | ---: |'])
         for (budget, name, split), group in sorted(groups.items(), key=lambda item: (item[0][0], -statistics.mean(r[AP] for r in item[1]))):
             scores = [row[AP] for row in group]
             score_time = [row['inference_s'] for row in group if row['inference_s'] is not None]
             sd = f'{statistics.stdev(scores):.4f}' if len(scores) >= 2 else '—'
             seconds = f'{statistics.mean(score_time):.2f}' if score_time else '—'
-            lines.append(f'| {name} | {budget:,} | {split} | {len(scores)} | {statistics.mean(scores):.4f} | {sd} | {seconds} |')
+            labels = f'{budget:,}'.replace(',', '\u202f')
+            lines.append(f'| {name} | {labels} | {split} | {len(scores)} | {statistics.mean(scores):.4f} | {sd} | {seconds} |')
         lines.append('')
-    lines.extend(['## Queue state', '', *[f'- {name}: {count}' for name, count in sorted(statuses.items())]])
+    lines.extend(['## Состояние очереди', '', *[f'- `{name}` — {count}' for name, count in sorted(statuses.items())]])
     return '\n'.join(lines) + '\n'
 
 
@@ -146,6 +152,8 @@ def plots(rows, relations, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+    from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullFormatter
 
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.spines.right': False,
                          'axes.spines.top': False, 'axes.axisbelow': True})
@@ -156,6 +164,37 @@ def plots(rows, relations, out):
         fig.savefig(out / f'{name}.pdf', metadata={'CreationDate': None, 'ModDate': None})
         fig.savefig(out / f'{name}.png', dpi=185)
         plt.close(fig)
+
+    def diagram(name, columns, subtitles):
+        fig, ax = plt.subplots(figsize=(9.2, 3.25))
+        ax.set(xlim=(0, 1), ylim=(0, 1))
+        ax.axis('off')
+        for i, (head, detail) in enumerate(columns):
+            x = .02 + i*.247
+            box = FancyBboxPatch((x, .36), .218, .38, boxstyle='round,pad=.012',
+                                 fc=('#e5f2f2', '#edf2f7', '#f7ede5', '#eaf2e8')[i], ec='none')
+            ax.add_patch(box)
+            ax.text(x + .109, .64, head, ha='center', va='center', weight='bold', color='#203744', fontsize=10)
+            ax.text(x + .109, .49, detail, ha='center', va='center', color='#354b54', fontsize=9, linespacing=1.35)
+            if i:
+                ax.annotate('', xy=(x-.010, .54), xytext=(x-.032, .54),
+                            arrowprops={'arrowstyle': '->', 'color': '#527275', 'lw': 1.35})
+        ax.text(.5, .89, subtitles[0], ha='center', va='center', color='#203744', weight='bold', fontsize=13)
+        ax.text(.5, .17, subtitles[1], ha='center', va='center', color='#354b54', fontsize=9)
+        save(fig, name)
+
+    diagram('graph_construction', [
+        ('Текущая операция', 'Время $t_v$\nнаблюдаемые поля'),
+        ('Кандидаты из прошлого', 'Одиночные и составные\nключи, давность, сходство'),
+        ('Общая окрестность', 'Объединение повторов\nредкость по префиксу'),
+        ('Два способа оценки', 'Сообщения ГНС\nили явные агрегаты'),
+    ], ('Построение временной окрестности', 'Каждый кандидат удовлетворяет условию $t_u < t_v$ относительно получателя сообщения.'))
+    diagram('hybrid_protocol', [
+        ('Блок A', 'CatBoost обучается\nна ранних метках'),
+        ('Блок B', 'Фиксированный логит\nи обучаемая поправка'),
+        ('Внутреннее окно', 'Коэффициент поправки\nи выбор маршрута'),
+        ('Поздние периоды', 'Оценка на тех же ID\nчто и у контролей'),
+    ], ('Хронологическая графовая коррекция', 'Контроли включают CatBoost A, CatBoost A+B и табличную остаточную модель.'))
 
     if relations:
         names = [entry['relation'] for entry in relations]
@@ -183,7 +222,7 @@ def plots(rows, relations, out):
     if full:
         fig, ax = plt.subplots(figsize=(7.1, max(3, len(full)*.36)))
         ax.barh([row['model'] for row in full], [row[AP] for row in full], color=colors[0])
-        ax.set(xlabel='Средняя точность AP', title='Полный train, разведочный тест IEEE-CIS')
+        ax.set(xlabel='Средняя точность AP', title='Полное обучение, разведочный тест IEEE-CIS')
         ax.grid(axis='x', alpha=.3)
         save(fig, 'full_training')
     if any(row['phase'] == 'scale' for row in test):
@@ -223,7 +262,16 @@ def plots(rows, relations, out):
             ax.plot([row['inference_s'] for row in front], [row[AP] for row in front], c=colors[2])
             for row in front:
                 ax.annotate(row['model'], (row['inference_s'], row[AP]), xytext=(5, 5), textcoords='offset points')
-            ax.set(xscale='log', xlabel='Скоринг тестового окна, с', ylabel='AP', title='Качество и время при полном train')
+            ratio = points[-1]['inference_s']/points[0]['inference_s']
+            if ratio >= 5:
+                ax.set_xscale('log')
+                ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5), numticks=8))
+                ax.xaxis.set_minor_formatter(NullFormatter())
+            else:
+                ax.xaxis.set_major_locator(MaxNLocator(6))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}'))
+            ax.set(xlabel='Скоринг тестового окна, с', ylabel='AP', title='Качество и время при полном обучении')
+            ax.margins(x=.12, y=.15)
             ax.grid(alpha=.27)
             save(fig, 'pareto')
 
@@ -260,13 +308,26 @@ def main():
                                                       'time_bounds', 'configuration_sha256', 'ended_at')})
     relations = relation_rows(args.runs)
     write_csv(args.out / 'metrics.csv', rows)
+    if rows:
+        tables = args.out / 'tables'
+        tables.mkdir(exist_ok=True)
+        for phase in sorted({row['phase'] for row in rows}):
+            write_csv(tables / f'{phase}.csv', [row for row in primary_rows(rows) if row['phase'] == phase])
+        write_csv(tables / 'temporal_windows.csv', [row for row in rows if row['split'] in WINDOWS])
     write_csv(args.out / 'relation_statistics.csv', relations)
     (args.out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    paired = [str(path.relative_to(args.runs)) for path in sorted((args.runs / 'paired').glob('*.json'))]
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json',
-                'paired/comparisons.json')
+                *paired)
     for name in exported:
         if (source := args.runs / name).is_file():
             target = args.out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+    hybrid_locks = sorted(args.runs.glob('hybrids/*/*/seed_*/hybrid_lock.json'))
+    for source in hybrid_locks:
+        if source.with_name('report.json').is_file():
+            target = args.out / 'locks' / source.relative_to(args.runs)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
     statuses = {}

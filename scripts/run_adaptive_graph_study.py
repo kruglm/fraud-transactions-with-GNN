@@ -78,6 +78,31 @@ def graph_job(base, phase, kind, role, budget, seed, models, selector=None, prio
                graph=graph, selector=selection)
 
 
+def ablation_jobs(plan, models, seed):
+    from fraudgnn.adaptive_graph import DEFAULT_COMPOSITES
+
+    variants = (
+        ('G1', 'degree_64', {'max_degree': 64}, 'recent'),
+        ('G1', 'degree_2048', {'max_degree': 2048}, 'recent'),
+        ('G1', 'min_degree_2', {'min_degree': 2}, 'recent'),
+        ('G2', 'card_address', {'composites': [list(key) for key in DEFAULT_COMPOSITES if 'P_emaildomain' not in key]}, 'recent'),
+        ('G2', 'device', {'composites': [list(key) for key in DEFAULT_COMPOSITES] + [['card1', 'DeviceInfo']]}, 'recent'),
+        ('G3', 'matches_3', {'min_matches': 3}, 'matches'),
+        ('G3', 'matches_4', {'min_matches': 4}, 'matches'),
+        ('G4', 'matches', {}, 'matches'),
+        ('G4', 'decay_72h', {'specificity_decay_hours': 72}, 'specificity'),
+        ('G4', 'normalized', {'specificity_normalized': True}, 'specificity'),
+        ('G5', 'distance_l2', {'similarity_metric': 'l2'}, 'similarity'),
+        ('G6', 'no_similarity', {'similarity_cap': 0}, 'specificity'),
+    )
+    budget = plan['screen_budget']
+    return [job('ablation', f'{kind}_lgb__{label}', graph_models(models, selector)['lgb'], budget, seed,
+                graph=merge(plan['graph_variants'][kind], overrides), selector=selector,
+                priority='P2' if kind == 'G5' else 'P1',
+                depends=(f'{"similarity" if kind == "G5" else "screen"}/{budget}/{kind}_lgb/seed_{seed}',))
+            for kind, label, overrides, selector in variants]
+
+
 def arm_scores(output, phase, required, seed):
     values = {}
     for kind, role, budget in required:
@@ -152,6 +177,8 @@ def jobs(base, phase, output):
         return [graph_job(base, phase, kind, role, plan['screen_budget'], seed, models,
                           priority='P2' if kind == 'G5' else ('P1' if kind == 'G6' else 'P0'))
                 for kind in kinds for role in ('lgb', 'neighbor', 'full')]
+    if phase == 'ablation':
+        return ablation_jobs(plan, models, seed)
     if phase == 'controls':
         return [graph_job(base, phase, kind, role, 65536, seed, models)
                 for kind in screen_lock(base, output)['controls']
@@ -434,8 +461,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'configs/adaptive_graph/profile.yaml')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'controls', 'selectors', 'confirm',
-                                             'hybrids'),
+    parser.add_argument('--phase', choices=('baseline', 'scale', 'screen', 'similarity', 'ablation', 'controls',
+                                             'selectors', 'confirm', 'hybrids'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)
