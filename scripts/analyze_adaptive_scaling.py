@@ -9,6 +9,7 @@ from sklearn.metrics import average_precision_score
 from threadpoolctl import threadpool_limits
 
 from pair_adaptive_graph_study import available, score_window
+from fraudgnn.metrics import ranked_indices
 
 
 MODEL_NAMES = {'catboost_raw', 'lightgbm_history', 'neighbor_only', 'full_gnn'}
@@ -27,16 +28,23 @@ def summarize(runs):
         times = meta.TransactionDT.to_numpy()
         weeks = (times-times.min()) // (7 * 86400)
         labels = meta.isFraud.to_numpy()
+        ids = meta.TransactionID.to_numpy()
         for week in np.unique(weeks):
             included = weeks == week
             y = labels[included]
             for name, logits in scores.items():
                 values = logits[included]
+                fraud, legitimate = values[y == 1], values[y == 0]
+                ranked = y[ranked_indices(values, ids[included])]
                 output.append({'phase': phase, 'budget': budget, 'seed': seed, 'model': name,
                                'week': int(week)+1, 'targets': len(y), 'positives': int(y.sum()),
                                'average_precision': float(average_precision_score(y, values)) if y.any() else None,
-                               'fraud_logit_median': float(np.median(values[y == 1])) if y.any() else None,
-                               'legitimate_logit_median': float(np.median(values[y == 0])) if (y == 0).any() else None,
+                               'precision_at_100': float(ranked[:100].mean()),
+                               'precision_at_500': float(ranked[:500].mean()),
+                               'fraud_logit_median': float(np.median(fraud)) if len(fraud) else None,
+                               'fraud_logit_p90': float(np.quantile(fraud, .90)) if len(fraud) else None,
+                               'legitimate_logit_median': float(np.median(legitimate)) if len(legitimate) else None,
+                               'legitimate_logit_p99': float(np.quantile(legitimate, .99)) if len(legitimate) else None,
                                'eval_ids_sha256': digest, 'status': 'exploratory'})
     return output
 
