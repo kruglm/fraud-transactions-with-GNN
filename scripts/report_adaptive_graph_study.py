@@ -469,7 +469,7 @@ def plots(rows, relations, variants, curves, paired, out):
     cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
     if cascade:
-        fig, ax = plt.subplots(figsize=(7.1, 4.1))
+        fig, (quality, timing) = plt.subplots(2, 1, sharex=True, figsize=(7.1, 5.6), height_ratios=(1.25, 1))
         full_gate = [row for row in cascade if row['model'] == 'cat_cascade_gate_100']
         for i, (policy, label) in enumerate((('gate', 'По оценке маршрутизатора'), ('random', 'Случайный вызов'))):
             route = sorted((row for row in cascade if row['model'].startswith(f'cat_cascade_{policy}_')),
@@ -477,17 +477,22 @@ def plots(rows, relations, variants, curves, paired, out):
             if policy == 'random':
                 route += full_gate
             if route:
-                ax.plot([row['graph_fraction']*100 for row in route], [row[AP] for row in route], marker='o',
-                        color=colors[i], label=label)
+                fractions = [row['graph_fraction']*100 for row in route]
+                quality.plot(fractions, [row[AP] for row in route], marker='o', color=colors[i], label=label)
+                timing.plot(fractions, [row['inference_s'] for row in route], marker='o', color=colors[i])
         for i, (name, label) in enumerate((('catboost_A', 'CatBoost A'), ('catboost_union', 'CatBoost A+B')), 2):
             anchor = next((row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                            and row['model'] == name), None)
             if anchor is not None:
-                ax.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=label)
-        ax.set(xlabel='Фактические вызовы графовой модели, %', ylabel='AP на разведочном тесте',
-               title='Бюджет каскада при 65 536 доступных метках')
-        ax.legend(frameon=False, fontsize=9, loc='center right', bbox_to_anchor=(.995, .67))
-        ax.grid(alpha=.3)
+                quality.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=label)
+                if anchor['inference_s'] is not None:
+                    timing.axhline(anchor['inference_s'], color=colors[i], ls='--', lw=1.)
+        quality.set(ylabel='AP на разведочном тесте', title='Каскад на 65 536 метках, seed 42')
+        timing.set(xlabel='Фактические вызовы графовой модели, %', ylabel='Оценка скоринга, с',
+                   xlim=(0, 104), xticks=range(0, 101, 20))
+        quality.legend(frameon=False, fontsize=8, loc='center right', bbox_to_anchor=(.995, .67))
+        for ax in (quality, timing):
+            ax.grid(alpha=.3)
         save(fig, 'cascade_budget')
     if len(full) > 1:
         points = sorted((row for row in full if row['inference_s']), key=lambda row: row['inference_s'])
