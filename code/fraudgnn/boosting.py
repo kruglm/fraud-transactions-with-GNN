@@ -17,8 +17,11 @@ def boost_input(dataset, history, rows, model_name):
         for column in range(parts.shape[1]):
             lookup = np.array([str(i).encode("ascii") for i in range(parts[:, column].max(initial=0)+1)], dtype=object)
             encoded[:, column] = lookup[parts[:, column]]
+        numeric = dataset.numeric[rows]
+        if history is not None:
+            numeric = np.concatenate((numeric, history[rows]), axis=1)
         return FeaturesData(
-            num_feature_data=np.ascontiguousarray(dataset.numeric[rows]),
+            num_feature_data=np.ascontiguousarray(numeric, dtype=np.float32),
             cat_feature_data=encoded if parts.shape[1] else None,
         )
     n_num = dataset.numeric.shape[1]

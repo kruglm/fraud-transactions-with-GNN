@@ -1,0 +1,686 @@
+[
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_full",
+    "reference": "G0_full",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 1.0,
+    "ap_delta": -0.005378835974821694,
+    "interval_95": [
+      -0.012131775846838444,
+      0.002985684063348315
+    ],
+    "blocks": 6,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.2659468106378724
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_lgb",
+    "reference": "G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_lgb",
+        1
+      ],
+      [
+        "G0_lgb",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 1.0,
+    "ap_delta": -0.00016759838633589874,
+    "interval_95": [
+      -0.025125907018462845,
+      0.0230173591390207
+    ],
+    "blocks": 6,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.9830033993201359
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_neighbor",
+    "reference": "G0_neighbor",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 1.0,
+    "ap_delta": -0.009181167039413352,
+    "interval_95": [
+      -0.023465403448864164,
+      0.00834453164421789
+    ],
+    "blocks": 6,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.23955208958208357
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_neighbor \u2212 G0_neighbor",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 1.0,
+    "ap_delta": -0.009013568653077453,
+    "interval_95": [
+      -0.03197460815845676,
+      0.012346749582918981
+    ],
+    "blocks": 6,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.4667066586682663
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_full \u2212 G0_full",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 1.0,
+    "ap_delta": -0.005211237588485795,
+    "interval_95": [
+      -0.027943837235443636,
+      0.020571116102953924
+    ],
+    "blocks": 6,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.6722655468906219
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_full",
+    "reference": "G0_full",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 7.0,
+    "ap_delta": -0.005378835974821694,
+    "interval_95": null,
+    "blocks": 1,
+    "block_seconds": 604800.0,
+    "replicates": 5000
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_lgb",
+    "reference": "G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_lgb",
+        1
+      ],
+      [
+        "G0_lgb",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 7.0,
+    "ap_delta": -0.00016759838633589874,
+    "interval_95": null,
+    "blocks": 1,
+    "block_seconds": 604800.0,
+    "replicates": 5000
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_neighbor",
+    "reference": "G0_neighbor",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 7.0,
+    "ap_delta": -0.009181167039413352,
+    "interval_95": null,
+    "blocks": 1,
+    "block_seconds": 604800.0,
+    "replicates": 5000
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_neighbor \u2212 G0_neighbor",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 7.0,
+    "ap_delta": -0.009013568653077453,
+    "interval_95": null,
+    "blocks": 1,
+    "block_seconds": 604800.0,
+    "replicates": 5000
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_early",
+    "status": "development",
+    "model": "G5_full \u2212 G0_full",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 641,
+    "eval_ids_sha256": "2d15e185263b91ac09a7a3ba0b74fcf916e4904c95c40a56fcb42ace7d90f155",
+    "block_days": 7.0,
+    "ap_delta": -0.005211237588485795,
+    "interval_95": null,
+    "blocks": 1,
+    "block_seconds": 604800.0,
+    "replicates": 5000
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_full",
+    "reference": "G0_full",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 1.0,
+    "ap_delta": 0.004798717476310166,
+    "interval_95": [
+      -0.00021269789324438726,
+      0.008843535475257694
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.0611877624475105
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_lgb",
+    "reference": "G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_lgb",
+        1
+      ],
+      [
+        "G0_lgb",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 1.0,
+    "ap_delta": 0.011318537002319051,
+    "interval_95": [
+      -0.004045942898015409,
+      0.02361428137124411
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.16476704659068186
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_neighbor",
+    "reference": "G0_neighbor",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 1.0,
+    "ap_delta": -0.007968001641377509,
+    "interval_95": [
+      -0.022573596153939734,
+      0.0045659259880344305
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.21955608878224356
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_neighbor \u2212 G0_neighbor",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 1.0,
+    "ap_delta": -0.01928653864369656,
+    "interval_95": [
+      -0.03778280004511533,
+      -0.0014581288911140755
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.03159368126374725
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_full \u2212 G0_full",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 1.0,
+    "ap_delta": -0.006519819526008885,
+    "interval_95": [
+      -0.021284827159797872,
+      0.011734250923779818
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.5402919416116777
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_full",
+    "reference": "G0_full",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 7.0,
+    "ap_delta": 0.004798717476310166,
+    "interval_95": [
+      0.003941576021422366,
+      0.008013943625396563
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_lgb",
+    "reference": "G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_lgb",
+        1
+      ],
+      [
+        "G0_lgb",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 7.0,
+    "ap_delta": 0.011318537002319051,
+    "interval_95": [
+      0.010886190891497727,
+      0.012168259603154707
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_neighbor",
+    "reference": "G0_neighbor",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 7.0,
+    "ap_delta": -0.007968001641377509,
+    "interval_95": [
+      -0.013379646324457262,
+      0.003411061816470551
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.49350129974005197
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_neighbor \u2212 G0_neighbor",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_neighbor",
+        1
+      ],
+      [
+        "G0_neighbor",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 7.0,
+    "ap_delta": -0.01928653864369656,
+    "interval_95": [
+      -0.02554790592761197,
+      -0.007475129075027176
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "similarity",
+    "budget": 16384,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "model": "G5_full \u2212 G0_full",
+    "reference": "G5_lgb \u2212 G0_lgb",
+    "targets": 16384,
+    "terms": [
+      [
+        "G5_full",
+        1
+      ],
+      [
+        "G0_full",
+        -1
+      ],
+      [
+        "G5_lgb",
+        -1
+      ],
+      [
+        "G0_lgb",
+        1
+      ]
+    ],
+    "positive": 496,
+    "eval_ids_sha256": "242af4b3b055ee515c769875696d14aafefe6ecbca40623722ee5467affcdd45",
+    "block_days": 7.0,
+    "ap_delta": -0.006519819526008885,
+    "interval_95": [
+      -0.008226683581732341,
+      -0.002872247266101191
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  }
+]

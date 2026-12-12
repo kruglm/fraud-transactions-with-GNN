@@ -1,0 +1,74 @@
+{
+  "split": "train",
+  "label_use": "none",
+  "train_targets": 354324,
+  "sample_size": 32768,
+  "batch_size": 256,
+  "repeats": 3,
+  "graphs": {
+    "G0": {
+      "selector": "recent",
+      "fanout": 10,
+      "candidate_edges": 327666,
+      "uncached_s": [
+        5.394281893999505,
+        3.2391158560003532,
+        3.202107452000746
+      ],
+      "cached_s": [
+        3.434127723999154,
+        0.06130801899962535,
+        0.06309268400036672
+      ],
+      "index_bytes": 24212140,
+      "identical_selected_edges": true
+    },
+    "G4": {
+      "selector": "specificity",
+      "fanout": 10,
+      "candidate_edges": 327666,
+      "uncached_s": [
+        5.897266697999839,
+        3.773075964999407,
+        3.9976486679997834
+      ],
+      "cached_s": [
+        3.4025301499996203,
+        0.07063269399986893,
+        0.15154136799992557
+      ],
+      "index_bytes": 24212140,
+      "identical_selected_edges": true
+    },
+    "G6": {
+      "selector": "specificity",
+      "fanout": 10,
+      "candidate_edges": 327669,
+      "uncached_s": [
+        9.146436985000037,
+        8.676916000000347,
+        7.403685971999948
+      ],
+      "cached_s": [
+        6.9858289290004905,
+        0.06318252399978519,
+        0.26402879400029633
+      ],
+      "index_bytes": 24212140,
+      "identical_selected_edges": true
+    }
+  },
+  "dataset": "ieee-cis",
+  "data_sha256": {
+    "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+    "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+  },
+  "commit": "f6d90b1cf675f61fd0f42baa59ab6efa97be0f55",
+  "preparation": {
+    "cache_key": "814e5d0a33beba24a9db",
+    "cache_hit": true,
+    "preprocessing_s": 3.393747209999674
+  },
+  "elapsed_s": 84.39504624200072,
+  "peak_rss_bytes": 942755840
+}

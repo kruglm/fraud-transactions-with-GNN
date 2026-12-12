@@ -273,6 +273,7 @@ class SamplingStats:
         self.historical = np.zeros(len(relations), dtype=np.int64)
         self.incident = np.zeros(len(relations), dtype=np.int64)
         self.deeper = 0
+        self.adaptive = None
 
     def update(self, roots, nodes, historical, deeper, incident, edges=None):
         self.roots += roots
@@ -286,6 +287,13 @@ class SamplingStats:
         self.edges += edges
         self.max_edges = max(self.max_edges, edges)
 
+    def record_adaptive(self, encoded_edges, message_edges):
+        if self.adaptive is None:
+            self.adaptive = {"encoded_candidate_edges": 0, "message_edges": 0, "max_batch_message_edges": 0}
+        self.adaptive["encoded_candidate_edges"] += encoded_edges
+        self.adaptive["message_edges"] += message_edges
+        self.adaptive["max_batch_message_edges"] = max(self.adaptive["max_batch_message_edges"], message_edges)
+
     def summary(self):
         return {
             "roots": self.roots, "batches": self.batches, "sampled_nodes": self.nodes,
@@ -293,6 +301,7 @@ class SamplingStats:
             "historical_edges_by_relation": dict(zip(self.relations, self.historical.tolist())),
             "selected_relations": dict(zip(self.relations, self.incident.tolist())),
             "deeper_edges": self.deeper,
+            **(self.adaptive or {}),
         }
 
 

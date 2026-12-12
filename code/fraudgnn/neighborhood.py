@@ -1,9 +1,11 @@
 """Layered transaction neighborhoods with a strict cutoff at every destination."""
 
 import time
+from weakref import ref
 
 import numpy as np
 
+from .adaptive_edges import AdaptiveHop, edge_options
 from .graph import _sample_offsets
 from .history import HOUR
 
@@ -91,6 +93,57 @@ def _hop(graph, times, source, cache, band_cache, fanout, method, seed, ignored,
                        np.concatenate(steps), sequence_width), relation_counts, incident_counts
 
 
+def _fixed_message_rows(graph, roots, method, fanout):
+    # Keep only deterministic neighbor indices. Evaluation still measures the
+    # full candidate path, including attribution and edge statistics.
+    stored = graph.__dict__.get('_fixed_message_rows')
+    if stored is None or stored[0]() is not graph:
+        stored = graph.__dict__['_fixed_message_rows'] = (ref(graph), {})
+    cache = stored[1]
+    key = method, fanout
+    if key not in cache:
+        width = min(fanout, graph.candidate_cap)
+        cache[key] = (np.full((graph.n, width), -1, dtype=np.int32), np.zeros(graph.n, dtype=bool))
+    indexed, ready = cache[key]
+    missing = np.unique(roots[~ready[roots]])
+    if len(missing):
+        candidates = graph.candidate_edges(missing, select=method, fanout=fanout)
+        slots = np.arange(len(candidates.child)) - candidates.indptr[candidates.parent]
+        indexed[missing[candidates.parent], slots] = candidates.child
+        ready[missing] = True
+    selected = indexed[roots]
+    parent, slot = np.nonzero(selected >= 0)
+    child = selected[parent, slot]
+    ages = (graph.times[roots[parent]] - graph.times[child]).astype(np.float32)
+    return parent, child, ages
+
+
+def _adaptive_hop(graph, source, options, seed, tensor, use_cache=False):
+    method = options.get("method", "soft")
+    learned = method == "soft"
+    fanout = options.get("fanout", 10)
+    if use_cache and method in ('recent', 'matches', 'specificity', 'similarity') and not options.get('fixed_weights'):
+        parent, child, ages = _fixed_message_rows(graph, source, method, fanout)
+        following, child_indices = np.unique(child, return_inverse=True)
+        return following, AdaptiveHop(tensor(parent), tensor(child_indices), tensor(ages), None, None), None
+    candidates = graph.candidate_edges(source, seed=seed, select=None if learned else method,
+                                       fanout=None if learned else fanout)
+    following, child_indices = np.unique(candidates.child, return_inverse=True)
+    ages = candidates.age_seconds.astype(np.float32, copy=False)
+    fixed_logits = None
+    if options.get("fixed_weights", False):
+        if method == "recent":
+            fixed_logits = -ages / (options.get("fixed_tau_hours", 24.) * HOUR)
+        else:
+            fixed_logits = getattr(candidates, method).astype(np.float32, copy=False)
+            if method in {"matches", "specificity"}:
+                fixed_logits = np.log1p(fixed_logits)
+    hop = AdaptiveHop(tensor(candidates.parent.astype(np.int64, copy=False)), tensor(child_indices),
+                      tensor(ages), tensor(candidates.features) if learned else None,
+                      tensor(fixed_logits) if fixed_logits is not None else None)
+    return following, hop, candidates
+
+
 def neighborhood_batch(dataset, graph, model, rows, seed, features, tensor, stats=None):
     start = time.perf_counter()
     depth = model.get("temporal_depth", 1)
@@ -100,6 +153,7 @@ def neighborhood_batch(dataset, graph, model, rows, seed, features, tensor, stat
     horizon = model.get("horizon_hours")
     relation_limits = model.get("temporal_relation_fanout", {})
     ignored = set(model.get("masked_message_relations", ()))
+    adaptive = edge_options(model)
     names = {name for name, _, _ in graph.relations}
     if method not in SAMPLERS or type(depth) is not int or not 0 <= depth <= 4:
         raise ValueError("Unsupported temporal sampler or neighborhood depth outside 0–4")
@@ -109,13 +163,37 @@ def neighborhood_batch(dataset, graph, model, rows, seed, features, tensor, stat
         raise ValueError("Per-relation fanout requires known relations and nonnegative integers")
     if horizon is not None and (not np.isfinite(horizon) or horizon <= 0):
         raise ValueError("Temporal horizon must be positive and finite")
+    if adaptive is not None and (not depth or ignored or not hasattr(graph, "candidate_edges")):
+        raise ValueError("Adaptive sampling requires positive depth and relation filtering in its candidate index")
     # Seed is shared by all batches in an epoch. Sampling depends on the event,
     # relation and hop, so grouping the same roots into different batches is safe.
     nodes, hops = [rows], []
     first_counts = np.zeros(len(graph.relations), dtype=np.int64)
     incident = np.zeros_like(first_counts)
-    deeper_edges = 0
-    if depth:
+    deeper_edges = encoded_edges = message_edges = 0
+    if adaptive is not None:
+        use_cache = stats is None and adaptive.get('cache_training_candidates', False)
+        for layer in range(depth):
+            current = nodes[-1]
+            following, hop, candidates = _adaptive_hop(graph, current, adaptive, seed+104729*layer, tensor, use_cache)
+            nodes.append(following)
+            hops.append(hop)
+            if stats is not None:
+                edges = len(candidates.parent)
+                k = adaptive.get("eval_top_k")
+                messages = edges if k is None else int(np.minimum(np.bincount(candidates.parent), k).sum())
+                encoded_edges += edges
+                message_edges += messages
+                if layer == 0:
+                    base_types = {name: index for index, name in enumerate(graph.relationship_names)}
+                    for i, (name, _, _) in enumerate(graph.relations):
+                        if name in base_types:
+                            matched = candidates.matched[:, base_types[name]]
+                            first_counts[i] = matched.sum()
+                            incident[i] = len(np.unique(candidates.parent[matched]))
+                else:
+                    deeper_edges += edges
+    elif depth:
         bounds = _bounds(graph, dataset.times, horizon)
         bands = [_bounds(graph, dataset.times, limit) for limit in (1, 24)] if method == "stratified" else []
         for layer in range(depth):
@@ -140,5 +218,8 @@ def neighborhood_batch(dataset, graph, model, rows, seed, features, tensor, stat
     if stats is not None:
         if model["embeddings"]:
             incident = (graph.nodes[rows] >= 0).sum(axis=0)
-        stats.update(len(rows), len(pool), first_counts, deeper_edges, incident)
+        stats.update(len(rows), len(pool), first_counts, deeper_edges, incident,
+                     edges=encoded_edges if adaptive is not None else None)
+        if adaptive is not None:
+            stats.record_adaptive(encoded_edges, message_edges)
     return (*features(pool), maps, tuple(hops), entity, frequency), time.perf_counter()-start

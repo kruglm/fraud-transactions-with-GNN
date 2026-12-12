@@ -1,0 +1,542 @@
+{
+  "split": "train",
+  "label_use": "retrospective audit only",
+  "train_targets": 354324,
+  "sample_size": 32768,
+  "sample_positive": 1117,
+  "sample_rule": "even positions across the sorted training prefix",
+  "graphs": {
+    "G0": {
+      "settings": {
+        "kind": "G0",
+        "source_cap": 10,
+        "candidate_cap": 20
+      },
+      "selector": "recent",
+      "fanout": 10,
+      "index_s": 0.16851491900024484,
+      "candidate_and_selection_s": 5.387612900000022,
+      "pool_unique_edges": 655317,
+      "selected_edges": 327666,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 20.0,
+        "p50": 20.0,
+        "p75": 20.0,
+        "p90": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 3.0517578125e-05,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.011944444850087166,
+        "p50": 0.026944443583488464,
+        "p75": 0.056111112236976624,
+        "p90": 0.1180555522441864,
+        "p95": 0.19861111044883728,
+        "p99": 0.6263889074325562,
+        "p100": 19.732778549194336
+      },
+      "edges_by_origin": {
+        "card1": 5487,
+        "card2": 24147,
+        "card3": 220952,
+        "card4": 181058,
+        "card5": 112565,
+        "card6": 193054,
+        "ProductCD": 178117,
+        "addr1": 26484,
+        "addr2": 212137,
+        "P_emaildomain": 85634,
+        "R_emaildomain": 13964
+      },
+      "multi_source_edge_fraction": 0.8572937076169026,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1117,
+        "historical_edges": 11170,
+        "fraud_historical_edges": 950,
+        "edge_weighted_fraud_rate": 0.08504923903312445,
+        "root_weighted_fraud_rate": 0.08504923903312445
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 31650,
+        "historical_edges": 316496,
+        "fraud_historical_edges": 10277,
+        "edge_weighted_fraud_rate": 0.03247118446994591,
+        "root_weighted_fraud_rate": 0.03247077409162717
+      }
+    },
+    "G1": {
+      "settings": {
+        "kind": "G1",
+        "source_cap": 10,
+        "candidate_cap": 20,
+        "excluded_relations": [
+          "card3",
+          "card4",
+          "card6",
+          "ProductCD"
+        ],
+        "max_past_fraction": 0.05
+      },
+      "selector": "recent",
+      "fanout": 10,
+      "index_s": 0.14243712200004666,
+      "candidate_and_selection_s": 1.1281222050001816,
+      "pool_unique_edges": 259629,
+      "selected_edges": 208722,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 0.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 19.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 0.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 0.3271484375,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 3.4388887882232666,
+        "p50": 21.533333778381348,
+        "p75": 78.88117790222168,
+        "p90": 270.56858215332016,
+        "p95": 526.7253356933593,
+        "p99": 1262.4784851074232,
+        "p100": 2359.375244140625
+      },
+      "edges_by_origin": {
+        "card1": 144703,
+        "card2": 66082,
+        "card5": 8529,
+        "addr1": 17322,
+        "addr2": 873,
+        "P_emaildomain": 7970,
+        "R_emaildomain": 5766
+      },
+      "multi_source_edge_fraction": 0.19709470012744223,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 714,
+        "historical_edges": 6886,
+        "fraud_historical_edges": 1559,
+        "edge_weighted_fraud_rate": 0.22640139413302351,
+        "root_weighted_fraud_rate": 0.23789626961895868
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 21334,
+        "historical_edges": 201836,
+        "fraud_historical_edges": 5435,
+        "edge_weighted_fraud_rate": 0.026927802770566202,
+        "root_weighted_fraud_rate": 0.025959828636307497
+      }
+    },
+    "G2": {
+      "settings": {
+        "kind": "G2",
+        "source_cap": 10,
+        "candidate_cap": 20
+      },
+      "selector": "recent",
+      "fanout": 10,
+      "index_s": 10.784272869000233,
+      "candidate_and_selection_s": 3.2181051509996905,
+      "pool_unique_edges": 484332,
+      "selected_edges": 292608,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 11.0,
+        "p50": 17.0,
+        "p75": 20.0,
+        "p90": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 0.0335693359375,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 2.496666669845581,
+        "p50": 15.391944408416748,
+        "p75": 65.27770614624023,
+        "p90": 254.6780838012688,
+        "p95": 506.51189575195207,
+        "p99": 1251.9233471679681,
+        "p100": 2359.375244140625
+      },
+      "edges_by_origin": {
+        "card1+card2": 276029,
+        "card1+card2+card3": 276008,
+        "card1+addr1": 104224,
+        "card1+P_emaildomain": 83641,
+        "card1+card2+addr1": 100956,
+        "card1+addr1+addr2": 104210
+      },
+      "multi_source_edge_fraction": 0.9686543088363955,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1094,
+        "historical_edges": 10232,
+        "fraud_historical_edges": 2271,
+        "edge_weighted_fraud_rate": 0.22195074276778734,
+        "root_weighted_fraud_rate": 0.2400492585821654
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 30574,
+        "historical_edges": 282376,
+        "fraud_historical_edges": 7932,
+        "edge_weighted_fraud_rate": 0.028090205966512734,
+        "root_weighted_fraud_rate": 0.026763519890850303
+      }
+    },
+    "G3": {
+      "settings": {
+        "kind": "G3",
+        "source_cap": 10,
+        "candidate_cap": 20,
+        "min_matches": 2
+      },
+      "selector": "matches",
+      "fanout": 10,
+      "index_s": 0.1620327189998534,
+      "candidate_and_selection_s": 7.648634100000436,
+      "pool_unique_edges": 655299,
+      "selected_edges": 327662,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 20.0,
+        "p50": 20.0,
+        "p75": 20.0,
+        "p90": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 3.0517578125e-05,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.9375,
+        "p50": 6.260000228881836,
+        "p75": 40.57701301574707,
+        "p90": 185.01899871826177,
+        "p95": 402.43269348144554,
+        "p99": 1130.0324389648458,
+        "p100": 2359.375244140625
+      },
+      "edges_by_origin": {
+        "card1": 248871,
+        "card2": 127551,
+        "card3": 16934,
+        "card4": 19960,
+        "card5": 43324,
+        "card6": 15532,
+        "ProductCD": 20967,
+        "addr1": 30804,
+        "addr2": 10353,
+        "P_emaildomain": 21463,
+        "R_emaildomain": 13030
+      },
+      "multi_source_edge_fraction": 0.3827419719100781,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1117,
+        "historical_edges": 11170,
+        "fraud_historical_edges": 2520,
+        "edge_weighted_fraud_rate": 0.22560429722470904,
+        "root_weighted_fraud_rate": 0.22560429722470904
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 31650,
+        "historical_edges": 316492,
+        "fraud_historical_edges": 8344,
+        "edge_weighted_fraud_rate": 0.02636401552013953,
+        "root_weighted_fraud_rate": 0.026363349131121643
+      }
+    },
+    "G4": {
+      "settings": {
+        "kind": "G4",
+        "source_cap": 10,
+        "candidate_cap": 20
+      },
+      "selector": "specificity",
+      "fanout": 10,
+      "index_s": 0.16631462199984526,
+      "candidate_and_selection_s": 5.6175202290000925,
+      "pool_unique_edges": 655317,
+      "selected_edges": 327666,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 20.0,
+        "p50": 20.0,
+        "p75": 20.0,
+        "p90": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 3.0517578125e-05,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 2.00944447517395,
+        "p50": 12.65708303451538,
+        "p75": 52.77847194671631,
+        "p90": 223.9199981689453,
+        "p95": 462.2330551147461,
+        "p99": 1200.2757080078109,
+        "p100": 2359.375244140625
+      },
+      "edges_by_origin": {
+        "card1": 285463,
+        "card2": 114285,
+        "card3": 10351,
+        "card4": 10543,
+        "card5": 28609,
+        "card6": 7025,
+        "ProductCD": 9730,
+        "addr1": 23730,
+        "addr2": 4702,
+        "P_emaildomain": 11818,
+        "R_emaildomain": 9006
+      },
+      "multi_source_edge_fraction": 0.34078909621382747,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1117,
+        "historical_edges": 11170,
+        "fraud_historical_edges": 2375,
+        "edge_weighted_fraud_rate": 0.2126230975828111,
+        "root_weighted_fraud_rate": 0.2126230975828111
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 31650,
+        "historical_edges": 316496,
+        "fraud_historical_edges": 8632,
+        "edge_weighted_fraud_rate": 0.02727364642839088,
+        "root_weighted_fraud_rate": 0.027273301737756717
+      }
+    },
+    "G5": {
+      "settings": {
+        "kind": "G5",
+        "source_cap": 10,
+        "candidate_cap": 20,
+        "similarity_cap": 10
+      },
+      "selector": "similarity",
+      "fanout": 10,
+      "index_s": 0.15365741799996613,
+      "candidate_and_selection_s": 2.1499966680003126,
+      "pool_unique_edges": 327670,
+      "selected_edges": 327670,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 3.0517578125e-05,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.03361111134290695,
+        "p50": 0.07000000029802322,
+        "p75": 0.11749999970197678,
+        "p90": 0.1827777773141861,
+        "p95": 0.26750001311302185,
+        "p99": 0.6420305728912347,
+        "p100": 3.0022222995758057
+      },
+      "edges_by_origin": {
+        "blocked_similarity": 327670
+      },
+      "multi_source_edge_fraction": 0.0,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1117,
+        "historical_edges": 11170,
+        "fraud_historical_edges": 1034,
+        "edge_weighted_fraud_rate": 0.09256938227394808,
+        "root_weighted_fraud_rate": 0.09256938227394808
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 31650,
+        "historical_edges": 316500,
+        "fraud_historical_edges": 9405,
+        "edge_weighted_fraud_rate": 0.02971563981042654,
+        "root_weighted_fraud_rate": 0.029715639810426544
+      }
+    },
+    "G6": {
+      "settings": {
+        "kind": "G6",
+        "source_cap": 10,
+        "candidate_cap": 20,
+        "time_cap": 3,
+        "similarity_cap": 5
+      },
+      "selector": "specificity",
+      "fanout": 10,
+      "index_s": 10.646744068999851,
+      "candidate_and_selection_s": 14.727225290000206,
+      "pool_unique_edges": 655326,
+      "selected_edges": 327669,
+      "pool_degree": {
+        "p0": 0.0,
+        "p25": 20.0,
+        "p50": 20.0,
+        "p75": 20.0,
+        "p90": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "p100": 20.0
+      },
+      "selected_degree": {
+        "p0": 0.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 10.0,
+        "p90": 10.0,
+        "p95": 10.0,
+        "p99": 10.0,
+        "p100": 10.0
+      },
+      "empty_fraction": 3.0517578125e-05,
+      "selected_age_hours": {
+        "p0": 0.00027777778450399637,
+        "p25": 0.15222221612930298,
+        "p50": 0.8433333039283752,
+        "p75": 12.289999961853027,
+        "p90": 83.89094390869145,
+        "p95": 221.04866638183566,
+        "p99": 822.0763256835944,
+        "p100": 2364.602783203125
+      },
+      "edges_by_origin": {
+        "card1": 120565,
+        "card2": 114062,
+        "card3": 44782,
+        "card4": 46865,
+        "card5": 66307,
+        "card6": 40540,
+        "ProductCD": 50710,
+        "addr1": 73801,
+        "addr2": 29872,
+        "P_emaildomain": 44790,
+        "R_emaildomain": 21934,
+        "card1+card2": 117779,
+        "card1+card2+card3": 117773,
+        "card1+addr1": 73308,
+        "card1+P_emaildomain": 64169,
+        "card1+card2+addr1": 71451,
+        "card1+addr1+addr2": 73302,
+        "rare_history": 319948,
+        "recent_time": 9450,
+        "blocked_similarity": 18412
+      },
+      "multi_source_edge_fraction": 0.9977111048039332,
+      "fraud_targets": {
+        "target_transactions": 1117,
+        "targets_with_history": 1117,
+        "historical_edges": 11170,
+        "fraud_historical_edges": 2127,
+        "edge_weighted_fraud_rate": 0.19042076991942702,
+        "root_weighted_fraud_rate": 0.19042076991942702
+      },
+      "legitimate_targets": {
+        "target_transactions": 31651,
+        "targets_with_history": 31650,
+        "historical_edges": 316499,
+        "fraud_historical_edges": 8466,
+        "edge_weighted_fraud_rate": 0.02674889968056771,
+        "root_weighted_fraud_rate": 0.026748815165876773
+      }
+    }
+  },
+  "dataset": "ieee-cis",
+  "data_sha256": {
+    "train_transaction.csv": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+    "train_identity.csv": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+  },
+  "commit": "f00a394e27a6baef4273f2fbde552bba45b6c74b",
+  "preparation": {
+    "cache_key": "814e5d0a33beba24a9db",
+    "cache_hit": true,
+    "preprocessing_s": 5.01576934600007
+  },
+  "elapsed_s": 67.92604504600013,
+  "peak_rss_bytes": 428892160
+}

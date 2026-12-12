@@ -1,0 +1,144 @@
+{
+  "frozen_on": "internal development only",
+  "outer_first_timestamp": 8745798.0,
+  "models": [
+    "cat_ensemble_root",
+    "cat_stack_root_logistic",
+    "catboost_union"
+  ],
+  "graph_winner": "G2",
+  "selection": {
+    "mode": "matched_root_ensemble",
+    "development_targets": 17716,
+    "development_ids_sha256": "cdbedd14c8df135036272500d77af3bfb56ebe2fd3ecc4db5f36108b716d3349",
+    "checkpoint_ids_sha256": "f040a56ce34e659c8b116304829814293dd337133a3ac48131d97eaacf726b93",
+    "variants": {},
+    "development_time_bounds": [
+      7431082.0,
+      7933634.0
+    ],
+    "checkpoint_time_bounds": [
+      6918138.0,
+      7431079.0
+    ],
+    "development_reuses_checkpoint": false,
+    "selection": "max development AP, then smallest correction coefficient or largest CatBoost blend weight",
+    "reference": {
+      "trial": "hybrids/65536/catboost_union/seed_43",
+      "report_sha256": "c8e0f847675e4d5019fa9478e132de0b5fbb43691b8fe1d794832513e150e9ff",
+      "configuration_sha256": "c87b62b76813b1546cf0b4b37f4509f1ee952c64f5e19e5d2da764a53aff90a9",
+      "lock_sha256": "3bf5039f607fcc6e84e31b63302c20bfa5a2deab50805951f68612c69d8d2ac4",
+      "catboost_checkpoint_sha256": "0214d101363238c7a5276934ada08f1c0fdde8c39a1e58be0c7e6b486d15c484",
+      "neural_checkpoint_sha256": "cca32fc06de30772750fc4841957b6bfa9bba9a9469ab28b5a4a1a7e32aaeb6a",
+      "catboost_validation_predictions_sha256": "eed7ee8fb2880c2f8b6e3abaf32d0eebaa1e5dd75880fa1af3a50223ff28d68c",
+      "train_ids_sha256": "59ab1eb5f837c5cd2280412e040f84135c721f3beff4d7585735551d47fd9c70",
+      "development_ids_sha256": "cdbedd14c8df135036272500d77af3bfb56ebe2fd3ecc4db5f36108b716d3349"
+    },
+    "graph_model": {
+      "name": "gnn",
+      "mode": "relational",
+      "operator": "sage",
+      "aggregation": "auto",
+      "layers": 2,
+      "hidden": 64,
+      "dropout": 0.2,
+      "heads": 4,
+      "embeddings": false,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "available",
+      "sampling": {
+        "fanout": [
+          -1,
+          3
+        ],
+        "method": "recent",
+        "subgraph": "directional"
+      },
+      "params": {},
+      "architecture": "neighborhood",
+      "temporal_depth": 1,
+      "temporal_fanout": 5,
+      "temporal_deeper_fanout": 1,
+      "temporal_sampler": "recent",
+      "depth_sharing": "shared",
+      "neighbor_aggregation": "mean",
+      "relation_mix": "mean",
+      "relation_transform": "shared",
+      "relation_types": true,
+      "decay": "fixed",
+      "time_encoding": "log",
+      "root_fusion": "sum",
+      "normalization": "layer",
+      "residual": true,
+      "entity_dim": 32,
+      "entity_merge": "mean",
+      "adaptive_edges": {
+        "method": "soft",
+        "fanout": 10,
+        "hidden": 32
+      }
+    },
+    "root_model": {
+      "name": "gnn",
+      "mode": "relational",
+      "operator": "sage",
+      "aggregation": "auto",
+      "layers": 2,
+      "hidden": 64,
+      "dropout": 0.2,
+      "heads": 4,
+      "embeddings": false,
+      "embedding_dim": 16,
+      "node_init": "normal",
+      "relation_aggregation": "available",
+      "sampling": {
+        "fanout": [
+          -1,
+          3
+        ],
+        "method": "recent",
+        "subgraph": "directional"
+      },
+      "params": {},
+      "architecture": "neighborhood",
+      "temporal_depth": 0,
+      "temporal_fanout": 5,
+      "temporal_deeper_fanout": 1,
+      "temporal_sampler": "recent",
+      "depth_sharing": "shared",
+      "neighbor_aggregation": "mean",
+      "relation_mix": "mean",
+      "relation_transform": "shared",
+      "relation_types": true,
+      "decay": "fixed",
+      "time_encoding": "log",
+      "root_fusion": "sum",
+      "normalization": "layer",
+      "residual": true,
+      "entity_dim": 32,
+      "entity_merge": "mean",
+      "adaptive_edges": null
+    },
+    "ensembles": {
+      "boost": "catboost_union",
+      "graph": "cat_ensemble_root",
+      "logistic": {
+        "coefficients": [
+          1.0337737856987932,
+          0.4052437028974968
+        ],
+        "intercept": -4.138808703974631,
+        "center": [
+          -4.874533938355352,
+          -4.761595444377789
+        ],
+        "scale": [
+          1.3797599920447567,
+          2.7408856290534716
+        ],
+        "development_labels": 17716
+      }
+    }
+  }
+}

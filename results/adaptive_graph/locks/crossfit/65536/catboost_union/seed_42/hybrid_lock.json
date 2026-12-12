@@ -1,0 +1,241 @@
+{
+  "frozen_on": "internal development only",
+  "outer_first_timestamp": 8745798.0,
+  "models": [
+    "cat_correction_crossfit_g4",
+    "cat_correction_crossfit_mlp",
+    "catboost_union"
+  ],
+  "graph_winner": "G4",
+  "selection": {
+    "mode": "temporal_crossfit",
+    "development_targets": 17716,
+    "development_ids_sha256": "cdbedd14c8df135036272500d77af3bfb56ebe2fd3ecc4db5f36108b716d3349",
+    "checkpoint_ids_sha256": "f040a56ce34e659c8b116304829814293dd337133a3ac48131d97eaacf726b93",
+    "variants": {
+      "cat_correction_crossfit_mlp": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.4514235564472101
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.454877554182827
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.45799460763258387
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.46386185817913667
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4684524783773346
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.47165064711438515
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.4760264953170257
+          }
+        ],
+        "selected": {
+          "coefficient": 1.5,
+          "average_precision": 0.4760264953170257
+        },
+        "model": {
+          "name": "mlp",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 32,
+          "dropout": 0.2,
+          "heads": 2,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "temporal_relation",
+          "temporal_depth": 1,
+          "temporal_fanout": 3
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.08218459412455559,
+          0.36661962419748306,
+          3.588531494140625
+        ]
+      },
+      "cat_correction_crossfit_g4": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.4514235564472101
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.45437060430718557
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.45701155830912277
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.4621768234324588
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.46673070996808547
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.47052362577088985
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.4760134174453653
+          }
+        ],
+        "selected": {
+          "coefficient": 1.5,
+          "average_precision": 0.4760134174453653
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean",
+          "adaptive_edges": {
+            "method": "specificity",
+            "fanout": 10,
+            "hidden": 32
+          }
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.09707430005073547,
+          0.5646046102046967,
+          1.48496675491333
+        ]
+      }
+    },
+    "development_time_bounds": [
+      7431082.0,
+      7933634.0
+    ],
+    "checkpoint_time_bounds": [
+      6918138.0,
+      7431079.0
+    ],
+    "development_reuses_checkpoint": false,
+    "selection": "max development AP, then smallest correction coefficient or largest CatBoost blend weight",
+    "offsets": {
+      "training_folds": [
+        {
+          "name": "catboost_crossfit_fold_1",
+          "training_labels": 16259,
+          "scored_labels": 16509,
+          "training_ids_sha256": "b3e96ede2c7d1e05daa1a671b8ad532d6e7244223e475fa5538be1888860dba0",
+          "scored_ids_sha256": "eadc4a143f70017ee8c581ebb15df5c8b53ae1478c3bd2a84871b72d52e530ea",
+          "latest_train_timestamp": 1804470,
+          "first_scored_timestamp": 1804545,
+          "fit_end": 85037,
+          "preprocessing": {
+            "cache_key": "fe30510509839b51c410",
+            "cache_hit": false,
+            "preprocessing_s": 76.80671466700005
+          },
+          "fit_s": 49.036792159997276,
+          "score_s": 0.4590264250000473
+        },
+        {
+          "name": "catboost_crossfit_fold_2",
+          "training_labels": 32768,
+          "scored_labels": 16401,
+          "training_ids_sha256": "b1a4765e932f416b1b47937012bac7eaaf88d7b178ef9af02d46b88b94289106",
+          "scored_ids_sha256": "d28f7e47d993d7c10e2f97094baf8542b6422b993a235562e6b93ed321bd81b4",
+          "latest_train_timestamp": 3676062,
+          "first_scored_timestamp": 3677166,
+          "fit_end": 170075,
+          "preprocessing": {
+            "cache_key": "f14defba73c790dbffde",
+            "cache_hit": true,
+            "preprocessing_s": 4.311900741999125
+          },
+          "fit_s": 85.34255059399584,
+          "score_s": 0.8200628310005413
+        },
+        {
+          "name": "catboost_crossfit_fold_3",
+          "training_labels": 49169,
+          "scored_labels": 16367,
+          "training_ids_sha256": "077a3fe2f6d43ff102e7667e4d3948a9a9c5f4cd4d79ff8ffe32ee0b88190e84",
+          "scored_ids_sha256": "f816431ee647c3dbd341c1280ccefb6966b6abbfbc61d9c8a320c4ce798bdf34",
+          "latest_train_timestamp": 5355441,
+          "first_scored_timestamp": 5355473,
+          "fit_end": 226767,
+          "preprocessing": {
+            "cache_key": "5de3876307bbd6b1b901",
+            "cache_hit": false,
+            "preprocessing_s": 82.6323113239996
+          },
+          "fit_s": 120.07783493100214,
+          "score_s": 0.47664370199709083
+        }
+      ],
+      "inference_generator": "catboost_union",
+      "training_ids_sha256": "977a983156f224a3f3248a9a770f62161554b352c2dff31d47a2fea17b862386",
+      "targets": 49277
+    }
+  }
+}

@@ -7,6 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 
+from .adaptive_edges import LearnableEdgeScorer, edge_options, strict_top_k
 from .history import HOUR
 from .models import TransactionEncoder, classification_head
 
@@ -174,6 +175,45 @@ class HistoricalAggregator(nn.Module):
         return (_sum(values.float(), group, size) / counts[:, None]).to(values.dtype)
 
 
+class AdaptiveAggregator(nn.Module):
+    """Pool unique historical candidates by destination, with their origin flags in edge context."""
+
+    def __init__(self, config, options, relation_features):
+        super().__init__()
+        width = config["hidden"]
+        time_mode = _option(config, "time_encoding", "none", ("none", "log", "fourier", "learned"))
+        self.time = TimeEncoding(time_mode, width) if time_mode != "none" else None
+        self.value = nn.Linear(width, width, bias=False)
+        self.scorer = (
+            LearnableEdgeScorer(width, relation_features, options.get("hidden", 32))
+            if options.get("method", "soft") == "soft" else None
+        )
+
+    def forward(self, root, source, edges, top_k):
+        parent, child, ages, context, scores = edges
+        destinations = len(root)
+        if not len(parent):
+            return torch.zeros_like(root), parent, ages
+        if self.scorer is not None:
+            scores = self.scorer(root, source, parent, child, context)
+        if top_k is not None:
+            if self.training or self.scorer is None:
+                raise ValueError("Strict adaptive top-K requires evaluation of a soft-trained model")
+            selected = strict_top_k(parent, scores, destinations, top_k)
+            parent, child, ages, scores = parent[selected], child[selected], ages[selected], scores[selected]
+        raw = source[child]
+        if self.time is not None:
+            raw = raw + self.time(ages).to(raw.dtype)
+        values = self.value(raw)
+        if scores is None:
+            counts = _sum(torch.ones_like(parent), parent, destinations).clamp_min(1)
+            result = _sum(values.float(), parent, destinations) / counts[:, None]
+        else:
+            weights = _softmax(scores, parent, destinations)
+            result = _sum(values.float() * weights[:, None], parent, destinations)
+        return result.to(values.dtype), parent, ages
+
+
 class RelationMixer(nn.Module):
     def __init__(self, config, relations):
         super().__init__()
@@ -324,40 +364,52 @@ class NeighborhoodEncoder(nn.Module):
             raise ValueError("Message passing and entity embeddings require graph relations")
         self.encoder = TransactionEncoder(dataset, width)
         self.relations = relations
+        self.adaptive = edge_options(config)
+        if self.adaptive is not None and (not self.depth or not hasattr(graph, "candidate_feature_dim")):
+            raise ValueError("Adaptive messages require positive temporal_depth and an adaptive candidate index")
         self.entities = EntityMerge(config, graph.embedding_sizes) if config.get("embeddings", False) else None
         if self.depth:
             n_aggregators = self.depth if self.sharing == "independent" else 1
             n_merges = 1 if self.sharing == "shared" else self.depth
-            self.aggregators = nn.ModuleList(HistoricalAggregator(config, relations) for _ in range(n_aggregators))
-            self.mixers = nn.ModuleList(RelationMixer(config, relations) for _ in range(n_merges))
-            if not self.mixers[0].typed:
-                aggregator = self.aggregators[0]
-                if aggregator.sequence_mode:
-                    raise ValueError("Chronological sequences require separate relation groups")
-                if aggregator.decay != "uniform" and aggregator.scales_hours().numel() > 1:
-                    raise ValueError("Untyped aggregation cannot use relation-specific time scales")
+            if self.adaptive is not None:
+                self.aggregators = nn.ModuleList(
+                    AdaptiveAggregator(config, self.adaptive, graph.candidate_feature_dim) for _ in range(n_aggregators)
+                )
+            else:
+                self.aggregators = nn.ModuleList(HistoricalAggregator(config, relations) for _ in range(n_aggregators))
+                self.mixers = nn.ModuleList(RelationMixer(config, relations) for _ in range(n_merges))
+                if not self.mixers[0].typed:
+                    aggregator = self.aggregators[0]
+                    if aggregator.sequence_mode:
+                        raise ValueError("Chronological sequences require separate relation groups")
+                    if aggregator.decay != "uniform" and aggregator.scales_hours().numel() > 1:
+                        raise ValueError("Untyped aggregation cannot use relation-specific time scales")
         else:
             n_merges = 1
         self.merges = nn.ModuleList(RootMerge(config, has_messages=bool(self.depth)) for _ in range(n_merges))
         self.head = classification_head(width, config)
 
-    def _update(self, root, source, edges, hop):
+    def _update(self, root, source, edges, hop, edge_top_k):
         aggregator = self.aggregators[hop if self.sharing == "independent" else 0]
         block = 0 if self.sharing == "shared" else hop
-        mixer, merge = self.mixers[block], self.merges[block]
-        parent, _, relation, ages, _, _ = edges
+        merge = self.merges[block]
         degree = latest = None
-        if len(parent):
-            group_ids = parent * self.relations + relation if mixer.typed else parent
-            groups, group, counts = torch.unique(group_ids, sorted=True, return_inverse=True, return_counts=True)
-            if mixer.typed:
-                group_parent, group_relation = groups // self.relations, groups % self.relations
-            else:
-                group_parent, group_relation = groups, groups.new_zeros(groups.shape)
-            values = aggregator(root, source, edges, group, group_parent, counts)
-            aggregate = mixer(root, values, group_parent, group_relation)
+        if self.adaptive is not None:
+            aggregate, parent, ages = aggregator(root, source, edges, edge_top_k)
         else:
-            aggregate = torch.zeros_like(root)
+            mixer = self.mixers[block]
+            parent, _, relation, ages, _, _ = edges
+            if len(parent):
+                group_ids = parent * self.relations + relation if mixer.typed else parent
+                groups, group, counts = torch.unique(group_ids, sorted=True, return_inverse=True, return_counts=True)
+                if mixer.typed:
+                    group_parent, group_relation = groups // self.relations, groups % self.relations
+                else:
+                    group_parent, group_relation = groups, groups.new_zeros(groups.shape)
+                values = aggregator(root, source, edges, group, group_parent, counts)
+                aggregate = mixer(root, values, group_parent, group_relation)
+            else:
+                aggregate = torch.zeros_like(root)
         if merge.mode == "gate":
             degree = _sum(torch.ones_like(parent), parent, len(root))
             latest = root.new_full((len(root),), float("inf"), dtype=torch.float32)
@@ -365,7 +417,7 @@ class NeighborhoodEncoder(nn.Module):
             latest = latest.masked_fill(degree == 0, 0)
         return merge(root, aggregate, degree, latest)
 
-    def forward(self, numeric, category, indices, hops, entity=None, frequency=None, representation=None):
+    def forward(self, numeric, category, indices, hops, entity=None, frequency=None, representation=None, edge_top_k=None):
         features = self.encoder(numeric, category)
         root = features[indices[0]]
         if self.entities is not None:
@@ -378,6 +430,6 @@ class NeighborhoodEncoder(nn.Module):
             hidden = features[indices[-1]]
             for hop in reversed(range(self.depth)):
                 own = root if hop == 0 else features[indices[hop]]
-                hidden = self._update(own, hidden, hops[hop], hop)
+                hidden = self._update(own, hidden, hops[hop], hop, edge_top_k)
         logits = self.head(hidden).squeeze(-1)
         return logits if representation is None else (logits, root if representation == 0 else hidden)

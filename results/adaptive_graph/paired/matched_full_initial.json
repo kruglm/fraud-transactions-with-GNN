@@ -1,0 +1,514 @@
+[
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1412,
+    "eval_ids_sha256": "4d19eaa2c8b28f3d47664e1549d40fce93ed56a16b829084ee2c388e0b2f927a",
+    "block_days": 1.0,
+    "ap_delta": 0.02387557821285724,
+    "interval_95": [
+      0.006075402286885931,
+      0.040726693534266174
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.004399120175964807
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1412,
+    "eval_ids_sha256": "4d19eaa2c8b28f3d47664e1549d40fce93ed56a16b829084ee2c388e0b2f927a",
+    "block_days": 1.0,
+    "ap_delta": 0.02652180282783012,
+    "interval_95": [
+      -0.00032903278494298945,
+      0.05433555569311859
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.05318936212757448
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1412,
+    "eval_ids_sha256": "4d19eaa2c8b28f3d47664e1549d40fce93ed56a16b829084ee2c388e0b2f927a",
+    "block_days": 7.0,
+    "ap_delta": 0.02387557821285724,
+    "interval_95": [
+      0.01135738091147176,
+      0.04431365587759495
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1412,
+    "eval_ids_sha256": "4d19eaa2c8b28f3d47664e1549d40fce93ed56a16b829084ee2c388e0b2f927a",
+    "block_days": 7.0,
+    "ap_delta": 0.02652180282783012,
+    "interval_95": [
+      0.019912825038302162,
+      0.038327464713033665
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "block_days": 1.0,
+    "ap_delta": 0.008778332356526253,
+    "interval_95": [
+      -0.0045786833986817405,
+      0.021302489260387292
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.19356128774245152
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "block_days": 1.0,
+    "ap_delta": -0.0077192878760854455,
+    "interval_95": [
+      -0.0378450664393863,
+      0.020568397409322817
+    ],
+    "blocks": 10,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.5646870625874825
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "block_days": 7.0,
+    "ap_delta": 0.008778332356526253,
+    "interval_95": [
+      0.005238714350041196,
+      0.0095224798908502
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "block_days": 7.0,
+    "ap_delta": -0.0077192878760854455,
+    "interval_95": [
+      -0.028133192709301924,
+      -0.004750682466325595
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "block_days": 1.0,
+    "ap_delta": 0.03454366560779226,
+    "interval_95": [
+      0.0037434173304770773,
+      0.06407832410149653
+    ],
+    "blocks": 11,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.023595280943811237
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "block_days": 1.0,
+    "ap_delta": -0.005600313560918169,
+    "interval_95": [
+      -0.02995909318041648,
+      0.02230698203431056
+    ],
+    "blocks": 11,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.7834433113377325
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "block_days": 7.0,
+    "ap_delta": 0.03454366560779226,
+    "interval_95": [
+      0.027711806501869274,
+      0.04216310550394914
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.0003999200159968006
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 29527,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "block_days": 7.0,
+    "ap_delta": -0.005600313560918169,
+    "interval_95": [
+      -0.018995380483520397,
+      0.0284807774991227
+    ],
+    "blocks": 2,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.49350129974005197
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 118108,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "block_days": 1.0,
+    "ap_delta": 0.024074856610199646,
+    "interval_95": [
+      0.0021577912057371518,
+      0.0511969953627557
+    ],
+    "blocks": 42,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.01999600079984003
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 118108,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "block_days": 1.0,
+    "ap_delta": 0.0091459551902493,
+    "interval_95": [
+      -0.0045643534023393235,
+      0.022649407576874947
+    ],
+    "blocks": 42,
+    "block_seconds": 86400.0,
+    "replicates": 5000,
+    "p_value_block": 0.1923615276944611
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "model": "neighbor_only",
+    "reference": "neighbor_root_matched",
+    "targets": 118108,
+    "terms": [
+      [
+        "neighbor_only",
+        1
+      ],
+      [
+        "neighbor_root_matched",
+        -1
+      ]
+    ],
+    "positive": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "block_days": 7.0,
+    "ap_delta": 0.024074856610199646,
+    "interval_95": [
+      -0.0009201880428692522,
+      0.052768768444237835
+    ],
+    "blocks": 6,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.07958408318336332
+  },
+  {
+    "phase": "matched_messages",
+    "budget": "full",
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "model": "full_gnn",
+    "reference": "full_entity_matched",
+    "targets": 118108,
+    "terms": [
+      [
+        "full_gnn",
+        1
+      ],
+      [
+        "full_entity_matched",
+        -1
+      ]
+    ],
+    "positive": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "block_days": 7.0,
+    "ap_delta": 0.0091459551902493,
+    "interval_95": [
+      0.0007533522961924444,
+      0.017834114077314073
+    ],
+    "blocks": 6,
+    "block_seconds": 604800.0,
+    "replicates": 5000,
+    "p_value_block": 0.02519496100779844
+  }
+]

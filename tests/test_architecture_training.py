@@ -102,6 +102,30 @@ class ArchitectureTrainingTests(unittest.TestCase):
             self.assertAlmostEqual(epoch["validation_loss"], float(focal_loss))
             self.assertAlmostEqual(epoch["validation_log_loss"], float(F.binary_cross_entropy_with_logits(logits, labels)))
 
+    def test_residual_penalty_applies_to_the_clipped_correction(self):
+        dataset = small_data()
+        dataset.logit_offset = np.full(len(dataset.labels), 0.7, dtype=np.float32)
+        dataset.residual_clip = 0.3
+        config = merge(load_config(ROOT / "configs/smoke.yaml"), {
+            "resolved_device": "cpu", "model": {"name": "mlp"},
+            "train": {"batch_size": 4, "lr": 0.0, "fixed_epochs": True,
+                      "positive_weight_power": 0.0, "residual_penalty": 2.0},
+        })
+        model = LinearScore(2, 1)
+        with torch.no_grad():
+            model.weight.zero_()
+            model.bias.fill_(2.)
+        with tempfile.TemporaryDirectory() as work:
+            checkpoint = Path(work) / "model.pt"
+            _, history, _, profile = _fit_torch(dataset, None, config, checkpoint, None, model=model)
+            dataset.logit_offset = None
+            with self.assertRaisesRegex(ValueError, "existing logit offset"):
+                _fit_torch(dataset, None, config, checkpoint, None, model=model)
+        labels = torch.tensor(dataset.labels[:8], dtype=torch.float32)
+        expected = F.binary_cross_entropy_with_logits(torch.ones(8), labels) + 2.0 * 0.3**2
+        self.assertAlmostEqual(history[0]["loss"], float(expected), places=6)
+        self.assertEqual(profile["residual_penalty"], 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()

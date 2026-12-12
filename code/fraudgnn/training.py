@@ -173,11 +173,16 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
     seed = config["seed"]
     amp = config["train"].get("precision") == "fp16"
     result, representations, sampling, forward = [], [], 0.0, 0.0
+    inference_options = {}
+    if config["model"]["name"] == "gnn" and config["model"].get("architecture") == "neighborhood":
+        top_k = (config["model"].get("adaptive_edges") or {}).get("eval_top_k")
+        if top_k is not None:
+            inference_options["edge_top_k"] = top_k
     stats = SamplingStats(graph.relations) if graph is not None and config["model"]["name"] == "gnn" and warmup else None
     with torch.inference_mode(), torch.autocast(device, dtype=torch.float16, enabled=amp):
         if warmup:
             batch, _ = tensor_batch(dataset, graph, config, rows[:size], seed, device, feature_store)
-            model(*batch)
+            model(*batch, **inference_options)
             del batch
         _sync(device)
         start = time.perf_counter()
@@ -187,9 +192,9 @@ def _infer_torch(model, dataset, graph, config, rows, feature_store, warmup=Fals
             _sync(device)
             tick = time.perf_counter()
             if representation is None:
-                score = model(*batch)
+                score = model(*batch, **inference_options)
             else:
-                score, hidden = model(*batch, representation=representation)
+                score, hidden = model(*batch, representation=representation, **inference_options)
             score = add_logit_offset(score, dataset, ids)
             _sync(device)
             forward += time.perf_counter() - tick
@@ -276,6 +281,11 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
     if model is None:
         model = build_neural(dataset, graph, model_config)
     device, train, seed = config["resolved_device"], config["train"], config["seed"]
+    residual_penalty = train.get("residual_penalty", 0.0)
+    if not np.isfinite(residual_penalty) or residual_penalty < 0:
+        raise ValueError("The residual penalty must be finite and nonnegative")
+    if residual_penalty and dataset.logit_offset is None:
+        raise ValueError("The residual penalty needs an existing logit offset")
     model.to(device)
     if train_rows is None:
         train_rows = _target_rows(dataset, "train", config)
@@ -339,8 +349,14 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
             pairs = objective.pairs(raw_labels, pair_rng)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device, dtype=torch.float16, enabled=amp):
-                logits = add_logit_offset(model(*batch), dataset, rows)
+                correction = model(*batch)
+                logits = add_logit_offset(correction, dataset, rows)
                 loss = objective(logits, labels, weight, pairs)
+                if residual_penalty:
+                    correction = correction.float()
+                    if dataset.residual_clip is not None:
+                        correction = correction.clamp(-dataset.residual_clip, dataset.residual_clip)
+                    loss = loss + residual_penalty * correction.square().mean()
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), train["gradient_clip"], error_if_nonfinite=not amp)
@@ -408,6 +424,8 @@ def _fit_torch(dataset, graph, config, checkpoint, feature_store, model=None, tr
     }
     if active_parameters is not None:
         profile.update(active_parameters=active_parameters, active_parameter_epochs=1)
+    if residual_penalty:
+        profile["residual_penalty"] = residual_penalty
     return model, history, best_epoch, profile
 
 

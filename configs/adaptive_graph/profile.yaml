@@ -1,0 +1,32 @@
+extends: ../architecture_search/profile.yaml
+study: adaptive_graph
+train:
+  epochs: 18
+  early_stopping_min_epochs: 8
+  early_stopping_patience: 4
+  eval_batch_size: 512
+  max_targets: null
+evaluation:
+  max_targets: null
+  test_max_targets: null
+  validation_stop_fraction: 0.25
+  validation_stop_max_targets: 12288
+  validation_calibration_fraction: 0.25
+  bootstrap_repeats: 0
+adaptive_study:
+  baseline_lock: results/architecture_search/architecture_lock.json
+  seeds: [42, 43, 44]
+  label_budgets: [16384, 32768, 65536, 131072, 262144]
+  scale_models: [catboost_raw, lightgbm_history, neighbor_only, full_gnn]
+  screen_budget: 16384
+  screen_epochs: 6
+  development_boundaries: [0.48, 0.60, 0.80]
+  development_targets: 16384
+  graph_variants:
+    G0: {kind: G0, source_cap: 10, candidate_cap: 20}
+    G1: {kind: G1, source_cap: 10, candidate_cap: 20, excluded_relations: [card3, card4, card6, ProductCD], max_past_fraction: 0.05}
+    G2: {kind: G2, source_cap: 10, candidate_cap: 20}
+    G3: {kind: G3, source_cap: 10, candidate_cap: 20, min_matches: 2}
+    G4: {kind: G4, source_cap: 10, candidate_cap: 20}
+    G5: {kind: G5, source_cap: 10, candidate_cap: 20, similarity_cap: 10}
+    G6: {kind: G6, source_cap: 10, candidate_cap: 20, time_cap: 3, similarity_cap: 5}
