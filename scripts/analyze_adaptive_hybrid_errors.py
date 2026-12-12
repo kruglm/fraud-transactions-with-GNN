@@ -25,6 +25,11 @@ COMPARISONS = (
     ('cat_blend_logit', 'catboost_union'),
     ('catboost_rare_history', 'catboost_union'),
 )
+ROOT_COMPARISONS = (
+    ('cat_stack_logistic', 'cat_stack_root_logistic'),
+    ('cat_ensemble_gnn', 'cat_ensemble_root'),
+    ('cat_stack_root_logistic', 'catboost_union'),
+)
 
 
 def alert_overlap(labels, left, right, cap):
@@ -63,12 +68,15 @@ def coefficient_sensitivity(labels, base, correction, selection):
     return result
 
 
-def summarize(group, budget, seed):
-    comparisons = [(model, reference) for model, reference in COMPARISONS if {model, reference} <= group.keys()]
+def summarize(group, phase, budget, seed):
+    requested = ROOT_COMPARISONS if phase == 'ensemble_control' else COMPARISONS
+    comparisons = [(model, reference) for model, reference in requested if {model, reference} <= group.keys()]
     if not comparisons:
         return []
-    lock = group['catboost_union'][1] / 'hybrid_lock.json'
-    variants = json.loads(lock.read_text(encoding='utf-8'))['selection']['variants']
+    variants = {}
+    if phase == 'hybrids':
+        lock = group['catboost_union'][1] / 'hybrid_lock.json'
+        variants = json.loads(lock.read_text(encoding='utf-8'))['selection']['variants']
     names = {name for pair in comparisons for name in pair}
     output = []
     for window in ('development_late', *OUTER):
@@ -78,7 +86,7 @@ def summarize(group, budget, seed):
         labels = meta.isFraud.to_numpy()
         ordered = {name: ranked_indices(values, meta.TransactionID.to_numpy()) for name, values in scores.items()}
         for model, reference in comparisons:
-            row = {'model': model, 'reference': reference, 'budget': budget, 'seed': seed,
+            row = {'phase': phase, 'model': model, 'reference': reference, 'budget': budget, 'seed': seed,
                    'window': window, 'status': 'exploratory' if window in OUTER else 'development',
                    'targets': len(meta), 'fraud': int(labels.sum()), 'eval_ids_sha256': cohort_hash,
                    'top_k': {str(k): alert_overlap(labels, ordered[model], ordered[reference], k)
@@ -95,12 +103,13 @@ def summarize(group, budget, seed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--phase', choices=('hybrids', 'ensemble_control'), default='hybrids')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     rows = []
     with threadpool_limits(limits=1):
-        for (_, budget, seed), group in available(args.runs, ('hybrids',)).items():
-            rows.extend(summarize(group, budget, seed))
+        for (phase, budget, seed), group in available(args.runs, (args.phase,)).items():
+            rows.extend(summarize(group, phase, budget, seed))
     if not rows:
         parser.error('No completed paired hybrid predictions are available')
     args.out.parent.mkdir(parents=True, exist_ok=True)
