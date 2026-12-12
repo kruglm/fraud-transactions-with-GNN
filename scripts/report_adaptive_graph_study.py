@@ -198,6 +198,40 @@ def plots(rows, relations, variants, curves, paired, out):
         fig.savefig(out / f'{name}.png', dpi=185)
         plt.close(fig)
 
+    def window_effects(name, comparisons, labels, title=None):
+        groups = [[row for row in paired if (row['phase'], row['budget'], row['model'], row['reference']) == choice[:4]
+                   and row['block_days'] == 1] for choice in comparisons]
+        if not all(groups):
+            return
+        periods = dict(zip(('outer_early', 'outer_middle', 'outer_late', 'test'), range(4)))
+        seeds = sorted({row['seed'] for group in groups for row in group})
+        panel_rows = len(comparisons)//2
+        fig, grid = plt.subplots(panel_rows, 2, sharex=True, sharey=True, squeeze=False,
+                                 figsize=(9., 4.1 + (panel_rows-1)*3.0))
+        for ax, effects, choice in zip(grid.flat, groups, comparisons):
+            for i, seed in enumerate(seeds):
+                subset = sorted((row for row in effects if row['seed'] == seed and row['window'] in periods),
+                                key=lambda row: periods[row['window']])
+                if not subset:
+                    continue
+                positions = [periods[row['window']] + (i-(len(seeds)-1)/2)*.22 for row in subset]
+                color = colors[i % len(colors)]
+                for position, row in zip(positions, subset):
+                    if row['interval_95'] is not None:
+                        ax.hlines(position, *row['interval_95'], color=color, lw=1.4)
+                ax.scatter([row['ap_delta'] for row in subset], positions, c=color,
+                           marker=('o', 's', 'D')[i % 3], label=f'Seed {seed}', zorder=3)
+            ax.axvline(0, color='#696969', lw=1., ls='--')
+            ax.set(yticks=range(4), yticklabels=labels, title=choice[4])
+            ax.grid(axis='x', alpha=.25)
+        grid[0, 0].invert_yaxis()
+        for ax in grid[-1]:
+            ax.set_xlabel('Разность AP и дневной 95% интервал')
+        grid[-1, -1].legend(frameon=False, loc='best', fontsize=8)
+        if title:
+            fig.suptitle(title)
+        save(fig, name)
+
     def diagram(name, columns, subtitles):
         fig, ax = plt.subplots(figsize=(9.2, 3.25))
         ax.set(xlim=(0, 1), ylim=(0, 1))
@@ -421,32 +455,15 @@ def plots(rows, relations, variants, curves, paired, out):
         ('hybrids', 65536, 'cat_stack_logistic', 'catboost_union',
          'Стекинг против CatBoost A+B\n65 536 меток'),
     )
-    comparisons = [[row for row in paired if (row['phase'], row['budget'], row['model'], row['reference']) == choice[:4]
-                    and row['block_days'] == 1] for choice in findings]
-    if all(comparisons):
-        period_names = {'outer_early': 'Ранний', 'outer_middle': 'Средний', 'outer_late': 'Поздний', 'test': 'Тест'}
-        seeds = sorted({row['seed'] for group in comparisons for row in group})
-        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(9., 4.1))
-        for ax, effects, choice in zip(axes, comparisons, findings):
-            for i, seed in enumerate(seeds):
-                subset = sorted((row for row in effects if row['seed'] == seed and row['window'] in period_names),
-                                key=lambda row: list(period_names).index(row['window']))
-                if not subset:
-                    continue
-                positions = [list(period_names).index(row['window']) + (i-(len(seeds)-1)/2)*.22 for row in subset]
-                color = colors[i % len(colors)]
-                for position, row in zip(positions, subset):
-                    if row['interval_95'] is not None:
-                        ax.hlines(position, *row['interval_95'], color=color, lw=1.4)
-                ax.scatter([row['ap_delta'] for row in subset], positions, c=color,
-                           marker=('o', 's', 'D')[i % 3], label=f'Seed {seed}', zorder=3)
-            ax.axvline(0, color='#696969', lw=1., ls='--')
-            ax.set(yticks=range(len(period_names)), yticklabels=list(period_names.values()),
-                   xlabel='Разность AP и дневной 95% интервал', title=choice[4])
-            ax.grid(axis='x', alpha=.25)
-        axes[0].invert_yaxis()
-        axes[1].legend(frameon=False, loc='best', fontsize=8)
-        save(fig, 'main_findings')
+    window_effects('main_findings', findings, ('Ранний', 'Средний', 'Поздний', 'Тест'))
+    confirmations = (
+        ('confirm', 65536, 'G4_neighbor', 'G0_neighbor', 'Neighbor-only, G4 против G0'),
+        ('confirm', 65536, 'G4_full', 'G0_full', 'Full GNN, G4 против G0'),
+        ('confirm', 65536, 'G2_lgb', 'G0_lgb', 'LightGBM, G2 против G0'),
+        ('confirm', 65536, 'G2_cat', 'G0_cat', 'CatBoost, G2 против G0'),
+    )
+    window_effects('confirmed_graphs', confirmations, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
+                   'Сравнение выбранных графов на 65 536 метках')
     cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
     if cascade:
