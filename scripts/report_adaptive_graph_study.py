@@ -183,7 +183,7 @@ def markdown(rows, statuses, relations):
     return '\n'.join(lines) + '\n'
 
 
-def plots(rows, relations, variants, curves, paired, out):
+def plots(rows, relations, variants, curves, paired, rank_diagnostics, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -470,6 +470,36 @@ def plots(rows, relations, variants, curves, paired, out):
     )
     window_effects('stacking_controls', stack_controls, ('60–70%', '70–75%', '75–80%', '80–100% (тест)'),
                    'Сравнения стекинга на 65 536 метках')
+    rank_pairs = (
+        ('cat_stack_root_logistic', 'catboost_union', 'Корневой стекинг и CatBoost A+B'),
+        ('cat_stack_logistic', 'cat_stack_root_logistic', 'Графовый и корневой стекинг'),
+    )
+    rank_groups = [sorted((row for row in rank_diagnostics if row['window'] == 'test' and row['budget'] == 65536
+                           and (row['model'], row['reference']) == choice[:2]), key=lambda row: row['seed'])
+                   for choice in rank_pairs]
+    if all(rank_groups):
+        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(9., 4.1))
+        for ax, group, choice in zip(axes, rank_groups, rank_pairs):
+            ranges = group[0]['ap_by_rank_range']
+            positions = range(len(ranges))
+            means = [statistics.mean(row['ap_delta'] for row in band)
+                     for band in zip(*(row['ap_by_rank_range'] for row in group))]
+            ax.barh(positions, means, height=.42, color='#a8bdce', label='Среднее')
+            for i, row in enumerate(group):
+                offset = (i-(len(group)-1)/2)*.12
+                ax.scatter([band['ap_delta'] for band in row['ap_by_rank_range']],
+                           [position+offset for position in positions], s=22, color=colors[i],
+                           label=f"Seed {row['seed']}", zorder=3)
+            ax.axvline(0, color='#696969', lw=1., ls='--')
+            ax.set(xlabel='Вклад в разность AP', title=choice[2])
+            ax.grid(axis='x', alpha=.25)
+        labels = [f"{band['rank_start']:,}–{band['rank_end']:,}".replace(',', '\u202f') for band in ranges]
+        axes[0].set(yticks=positions, yticklabels=labels, ylabel='Диапазон рангов')
+        axes[0].invert_yaxis()
+        fig.suptitle('Вклад диапазонов рангов в тестовую AP на 65 536 метках')
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc='lower center', ncol=len(labels), frameon=False, fontsize=9)
+        save(fig, 'stacking_rank_contributions', rect=(0, .08, 1, 1))
     confirmations = (
         ('confirm', 65536, 'G4_neighbor', 'G0_neighbor', 'Neighbor-only, G4 против G0'),
         ('confirm', 65536, 'G4_full', 'G0_full', 'Full GNN, G4 против G0'),
@@ -661,7 +691,9 @@ def main():
             statuses[state] = statuses.get(state, 0) + 1
     (args.out / 'report.md').write_text(markdown(rows, statuses, relations), encoding='utf-8')
     if not args.no_plots:
-        plots(rows, relations, variants, curves, paired, args.out)
+        rank_path = args.runs / 'diagnostics' / 'hybrid_errors_rank_contributions.json'
+        rank_diagnostics = read_json(rank_path) if rank_path.is_file() else []
+        plots(rows, relations, variants, curves, paired, rank_diagnostics, args.out)
     print(f'Published {len(manifest)} experiment reports, {len(rows)} metric rows and {len(relations)} relations.')
 
 

@@ -6441,9 +6441,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T02:53:48+00:00"
+    "started_at": "2026-12-12T02:53:48+00:00",
+    "ended_at": "2026-12-12T02:56:57+00:00",
+    "result": "confirm/full/G0_full/seed_42/report.json"
   },
   "confirm/full/G0_lgb/seed_42": {
     "plan": {
@@ -6476,8 +6478,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:56:57+00:00",
+    "ended_at": "2026-12-12T02:58:04+00:00",
+    "result": "confirm/full/G0_lgb/seed_42/report.json"
   },
   "confirm/full/G0_cat/seed_42": {
     "plan": {
@@ -6514,8 +6519,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:58:04+00:00",
+    "ended_at": "2026-12-12T03:10:01+00:00",
+    "result": "confirm/full/G0_cat/seed_42/report.json"
   },
   "confirm/full/G4_neighbor/seed_42": {
     "plan": {
@@ -6577,8 +6585,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:10:01+00:00",
+    "ended_at": "2026-12-12T03:13:34+00:00",
+    "result": "confirm/full/G4_neighbor/seed_42/report.json"
   },
   "confirm/full/G4_full/seed_42": {
     "plan": {
@@ -6641,8 +6652,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:13:34+00:00",
+    "ended_at": "2026-12-12T03:20:00+00:00",
+    "result": "confirm/full/G4_full/seed_42/report.json"
   },
   "confirm/full/G2_lgb/seed_42": {
     "plan": {
@@ -6675,8 +6689,9 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:20:00+00:00"
   },
   "confirm/full/G2_cat/seed_42": {
     "plan": {
