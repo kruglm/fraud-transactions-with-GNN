@@ -6689,9 +6689,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T03:20:00+00:00"
+    "started_at": "2026-12-12T03:20:00+00:00",
+    "ended_at": "2026-12-12T03:21:11+00:00",
+    "result": "confirm/full/G2_lgb/seed_42/report.json"
   },
   "confirm/full/G2_cat/seed_42": {
     "plan": {
@@ -6728,8 +6730,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:21:11+00:00",
+    "ended_at": "2026-12-12T03:32:27+00:00",
+    "result": "confirm/full/G2_cat/seed_42/report.json"
   },
   "confirm/full/G0_neighbor/seed_43": {
     "plan": {
@@ -6791,8 +6796,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:32:27+00:00",
+    "ended_at": "2026-12-12T03:35:36+00:00",
+    "result": "confirm/full/G0_neighbor/seed_43/report.json"
   },
   "confirm/full/G0_full/seed_43": {
     "plan": {
@@ -6855,8 +6863,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:35:36+00:00",
+    "ended_at": "2026-12-12T03:40:40+00:00",
+    "result": "confirm/full/G0_full/seed_43/report.json"
   },
   "confirm/full/G0_lgb/seed_43": {
     "plan": {
@@ -6889,8 +6900,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:40:40+00:00",
+    "ended_at": "2026-12-12T03:41:47+00:00",
+    "result": "confirm/full/G0_lgb/seed_43/report.json"
   },
   "confirm/full/G0_cat/seed_43": {
     "plan": {
@@ -6927,8 +6941,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:41:47+00:00",
+    "ended_at": "2026-12-12T03:52:59+00:00",
+    "result": "confirm/full/G0_cat/seed_43/report.json"
   },
   "confirm/full/G4_neighbor/seed_43": {
     "plan": {
@@ -6990,8 +7007,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:52:59+00:00",
+    "ended_at": "2026-12-12T03:57:09+00:00",
+    "result": "confirm/full/G4_neighbor/seed_43/report.json"
   },
   "confirm/full/G4_full/seed_43": {
     "plan": {
@@ -7054,8 +7074,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T03:57:09+00:00",
+    "ended_at": "2026-12-12T04:01:05+00:00",
+    "result": "confirm/full/G4_full/seed_43/report.json"
   },
   "confirm/full/G2_lgb/seed_43": {
     "plan": {
@@ -7088,8 +7111,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T04:01:05+00:00",
+    "ended_at": "2026-12-12T04:02:18+00:00",
+    "result": "confirm/full/G2_lgb/seed_43/report.json"
   },
   "confirm/full/G2_cat/seed_43": {
     "plan": {
@@ -7126,8 +7152,9 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T04:02:18+00:00"
   },
   "confirm/full/G0_neighbor/seed_44": {
     "plan": {

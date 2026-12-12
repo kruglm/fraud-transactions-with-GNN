@@ -226,6 +226,7 @@ def plots(rows, relations, variants, curves, paired, rank_diagnostics, out):
             ax.set(yticks=range(4), yticklabels=labels, title=choice[4])
             ax.grid(axis='x', alpha=.25)
         grid[0, 0].invert_yaxis()
+        grid[-1, 0].xaxis.set_major_locator(MaxNLocator(5))
         for ax in grid[-1]:
             ax.set_xlabel('Разность AP и дневной 95% интервал')
         handles, names = grid[-1, -1].get_legend_handles_labels()
@@ -508,6 +509,10 @@ def plots(rows, relations, variants, curves, paired, rank_diagnostics, out):
     )
     window_effects('confirmed_graphs', confirmations, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
                    'Сравнение выбранных графов на 65 536 метках')
+    full_confirmations = tuple((phase, 'full', model, reference, title)
+                               for phase, _, model, reference, title in confirmations)
+    window_effects('confirmed_graphs_full', full_confirmations, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
+                   'Сравнение выбранных графов на 354 324 метках')
     cascade = {}
     for row in test:
         if row['phase'] == 'hybrids' and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_'):
