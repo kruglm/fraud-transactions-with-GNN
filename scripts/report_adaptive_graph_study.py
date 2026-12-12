@@ -593,7 +593,7 @@ def main():
     write_csv(args.out / 'paired_effects.csv', paired)
     write_csv(tables / 'paired_seed_summary.csv', list(seed_effects(paired)))
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
-                'audit/cache_benchmark.json',
+                'audit/cache_benchmark.json', 'diagnostics/scaling_weekly.json',
                 *(str(path.relative_to(args.runs)) for path in pair_paths),
                 *(str(path.relative_to(args.runs)) for path in sorted((args.runs/'diagnostics').glob('hybrid_errors*.json'))))
     for name in exported:
