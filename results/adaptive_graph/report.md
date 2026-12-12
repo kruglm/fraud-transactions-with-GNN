@@ -45,6 +45,103 @@
 | G0_full | 65 536 | development_late | 1 | 0.2956 | — | — |
 | G0_mlp | 65 536 | development_late | 1 | 0.2939 | — | — |
 
+## Гибриды CatBoost и графовых моделей
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| catboost_union | 65 536 | development_late | 1 | 0.4483 | — | — |
+| lightgbm_union | 65 536 | development_late | 1 | 0.4459 | — | — |
+| catboost_rare_history | 65 536 | development_late | 1 | 0.4439 | — | — |
+| cat_stack_logistic | 65 536 | development_late | 1 | 0.4407 | — | — |
+| cat_stack_logistic | 65 536 | test | 1 | 0.4403 | — | 9.59 |
+| lightgbm_rare_history | 65 536 | development_late | 1 | 0.4400 | — | — |
+| cat_blend_logit | 65 536 | test | 1 | 0.4375 | — | 9.59 |
+| cat_blend_logit | 65 536 | development_late | 1 | 0.4347 | — | — |
+| catboost_rare_history | 65 536 | test | 1 | 0.4280 | — | 1.93 |
+| catboost_union | 65 536 | test | 1 | 0.4262 | — | 2.00 |
+| adaptembed_mlp_raw_catboost | 65 536 | test | 1 | 0.4194 | — | 3.05 |
+| cat_blend_probability | 65 536 | test | 1 | 0.4186 | — | 9.61 |
+| cat_blend_probability | 65 536 | development_late | 1 | 0.4182 | — | — |
+| adaptembed_rare_raw_lightgbm | 65 536 | development_late | 1 | 0.4178 | — | — |
+| adaptembed_rare_raw_history_lightgbm | 65 536 | development_late | 1 | 0.4178 | — | — |
+| adaptembed_old_raw_lightgbm | 65 536 | development_late | 1 | 0.4150 | — | — |
+| adaptembed_rare_raw_history_catboost | 65 536 | development_late | 1 | 0.4134 | — | — |
+| adaptembed_rare_raw_catboost | 65 536 | development_late | 1 | 0.4120 | — | — |
+| adaptembed_rare_raw_logit_lightgbm | 65 536 | development_late | 1 | 0.4115 | — | — |
+| adaptembed_mlp_raw_catboost | 65 536 | development_late | 1 | 0.4114 | — | — |
+| adaptembed_old_raw_catboost | 65 536 | test | 1 | 0.4094 | — | 4.37 |
+| adaptembed_old_raw_catboost | 65 536 | development_late | 1 | 0.4073 | — | — |
+| cat_correction_history | 65 536 | development_late | 1 | 0.4067 | — | — |
+| adaptembed_rare_raw_history_catboost | 65 536 | test | 1 | 0.4023 | — | 11.77 |
+| adaptembed_rare_raw_logit_catboost | 65 536 | development_late | 1 | 0.4022 | — | — |
+| cat_correction_rare | 65 536 | development_late | 1 | 0.3996 | — | — |
+| cat_correction_compound | 65 536 | development_late | 1 | 0.3982 | — | — |
+| cat_correction_old | 65 536 | development_late | 1 | 0.3981 | — | — |
+| cat_correction_mlp | 65 536 | development_late | 1 | 0.3978 | — | — |
+| cat_correction_rare_w05 | 65 536 | development_late | 1 | 0.3975 | — | — |
+| adaptembed_rare_raw_logit_catboost | 65 536 | test | 1 | 0.3971 | — | 11.80 |
+| cat_correction_gate | 65 536 | development_late | 1 | 0.3957 | — | — |
+| cat_cascade_gate_100 | 65 536 | development_late | 1 | 0.3957 | — | — |
+| adaptembed_entity_raw_catboost | 65 536 | development_late | 1 | 0.3940 | — | — |
+| cat_cascade_gate_040 | 65 536 | development_late | 1 | 0.3927 | — | — |
+| cat_cascade_gate_020 | 65 536 | development_late | 1 | 0.3893 | — | — |
+| cat_cascade_random_040 | 65 536 | development_late | 1 | 0.3885 | — | — |
+| cat_correction_learned | 65 536 | development_late | 1 | 0.3882 | — | — |
+| adaptembed_old_raw_lightgbm | 65 536 | test | 1 | 0.3876 | — | 4.01 |
+| cat_cascade_gate_010 | 65 536 | development_late | 1 | 0.3865 | — | — |
+| cat_cascade_random_020 | 65 536 | development_late | 1 | 0.3859 | — | — |
+| adaptembed_rare_raw_catboost | 65 536 | test | 1 | 0.3857 | — | 11.68 |
+| cat_cascade_random_005 | 65 536 | development_late | 1 | 0.3851 | — | — |
+| cat_cascade_gate_005 | 65 536 | development_late | 1 | 0.3842 | — | — |
+| cat_cascade_random_010 | 65 536 | development_late | 1 | 0.3833 | — | — |
+| catboost_A | 65 536 | development_late | 1 | 0.3831 | — | — |
+| adaptembed_rare_raw_lightgbm | 65 536 | test | 1 | 0.3803 | — | 11.52 |
+| adaptembed_rare_raw_logit_lightgbm | 65 536 | test | 1 | 0.3777 | — | 10.40 |
+| adaptembed_rare_raw_history_lightgbm | 65 536 | test | 1 | 0.3727 | — | 11.33 |
+| adaptembed_entity_raw_catboost | 65 536 | test | 1 | 0.3677 | — | 3.35 |
+| catboost_A | 65 536 | test | 1 | 0.3542 | — | 2.16 |
+| lightgbm_union | 65 536 | test | 1 | 0.3525 | — | 1.71 |
+| cat_cascade_random_005 | 65 536 | test | 1 | 0.3480 | — | 3.46 |
+| cat_ensemble_gnn | 65 536 | test | 1 | 0.3442 | — | 6.53 |
+| lightgbm_rare_history | 65 536 | test | 1 | 0.3437 | — | 2.82 |
+| cat_cascade_random_010 | 65 536 | test | 1 | 0.3430 | — | 3.74 |
+| cat_correction_rare_w05 | 65 536 | test | 1 | 0.3384 | — | 11.62 |
+| cat_cascade_random_020 | 65 536 | test | 1 | 0.3341 | — | 4.51 |
+| cat_correction_old | 65 536 | test | 1 | 0.3251 | — | 4.81 |
+| adaptembed_rare_embedding_only_lightgbm | 65 536 | test | 1 | 0.3218 | — | 10.12 |
+| cat_ensemble_gnn | 65 536 | development_late | 1 | 0.3211 | — | — |
+| cat_cascade_random_040 | 65 536 | test | 1 | 0.3196 | — | 6.07 |
+| adaptembed_rare_embedding_only_catboost | 65 536 | development_late | 1 | 0.3043 | — | — |
+| adaptembed_rare_embedding_only_catboost | 65 536 | test | 1 | 0.3036 | — | 9.62 |
+| cat_cascade_gate_040 | 65 536 | test | 1 | 0.2998 | — | 6.29 |
+| cat_correction_gate | 65 536 | test | 1 | 0.2990 | — | 11.65 |
+| cat_cascade_gate_100 | 65 536 | test | 1 | 0.2990 | — | 11.17 |
+| cat_cascade_gate_020 | 65 536 | test | 1 | 0.2983 | — | 4.64 |
+| adaptembed_rare_embedding_only_lightgbm | 65 536 | development_late | 1 | 0.2953 | — | — |
+| cat_cascade_gate_010 | 65 536 | test | 1 | 0.2935 | — | 4.05 |
+| cat_cascade_gate_005 | 65 536 | test | 1 | 0.2925 | — | 3.43 |
+| cat_correction_rare | 65 536 | test | 1 | 0.2818 | — | 11.64 |
+| cat_correction_learned | 65 536 | test | 1 | 0.2800 | — | 9.86 |
+| cat_correction_history | 65 536 | test | 1 | 0.2731 | — | 3.12 |
+| cat_correction_compound | 65 536 | test | 1 | 0.2431 | — | 8.61 |
+| cat_correction_mlp | 65 536 | test | 1 | 0.2411 | — | 3.07 |
+
+## Вклад сообщений при согласованных настройках
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| full_entity_matched | 354 324 | test | 1 | 0.3860 | — | 1.32 |
+| neighbor_root_matched | 354 324 | test | 1 | 0.3665 | — | 1.82 |
+
+## Масштабирование по числу меток
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| lightgbm_history | 16 384 | test | 1 | 0.3762 | — | 2.47 |
+| full_gnn | 16 384 | test | 1 | 0.3760 | — | 2.82 |
+| neighbor_only | 16 384 | test | 1 | 0.3759 | — | 2.28 |
+| catboost_raw | 16 384 | test | 1 | 0.3490 | — | 2.00 |
+
 ## Скрининг графов
 
 | Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
@@ -86,6 +183,6 @@
 
 ## Состояние очереди
 
-- `completed` — 51
-- `pending` — 2
+- `completed` — 58
+- `pending` — 35
 - `running` — 1
