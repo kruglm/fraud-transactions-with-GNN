@@ -43,7 +43,7 @@
 
 ## 8. Материалы для чтения и сдачи
 
-[Статья](paper/main.pdf) · [LaTeX](paper/main.tex) · [Библиография](paper/references.bib) · [Обзор 68 публикаций](linkreview.md) · [Один слайд](slides/o_slide.pdf) · [Исторический M-talk](slides/m_talk.pdf) · [Выступление на пять минут](slides/five_minutes.pdf) · [Речь с таймингом](slides/five_minutes.md) · [Доклад с резервом](slides/main.pdf) · [Сценарий](slides/talk_script.md) · [Вопросы](slides/questions.md)
+[Статья](paper/main.pdf) · [LaTeX](paper/main.tex) · [Библиография](paper/references.bib) · [Обзор 68 публикаций](linkreview.md) · [Один слайд](slides/o_slide.pdf) · [Исторический M-talk](slides/m_talk.pdf) · [Выступление на пять минут](slides/five_minutes.pdf) · [Доклад с резервом](slides/main.pdf) · [Вопросы](slides/questions.md)
 
 [Чек-лист курса](docs/final_course_checklist.md) · [Ссылки для группы](docs/group_links.md) · [Внутренний аудит](reviews/review.md) · [Ответ рецензенту](reviews/response_to_review.md) · [Журналы, письмо и сборка пакета](reviews/submission.md)
 

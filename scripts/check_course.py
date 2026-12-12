@@ -44,7 +44,7 @@ slides = text('slides/main.tex') + text('slides/o_slide.tex')
 title = re.search(r'\\title\{([^}]+)',paper)[1]
 assert title in text('README.md') and title in text('docs/group_links.md')
 for name in ['README.md','AGENT_HANDOFF.md','linkreview.md','results/final/README.md',
-             'slides/talk_script.md','slides/questions.md','slides/five_minutes.md', 'docs/experimental_report.md',
+             'slides/README.md','slides/questions.md', 'docs/experimental_report.md',
              'docs/reproducibility.md','docs/final_course_checklist.md','docs/course_materials.md',
              'reviews/review.md','reviews/response_to_review.md','reviews/submission.md']:
     for link in re.findall(r'\]\(([^ )]+)\)', text(name)):
@@ -130,11 +130,14 @@ if args.pdf:
             flat=' '.join(pages[0].split())
             assert title in flat and 'Синавчиан Никита Александрович' in flat,name
         if name=='slides/main':
-            assert len(pages)==17
+            assert len(pages)==18
             defense=pages[:12]
         if name=='slides/five_minutes':
             assert pages==defense
-            assert len(re.findall(r'^## [0-4]:[0-5][0-9] · ',text('slides/five_minutes.md'),re.M))==12
+            assert pages[2].lstrip().startswith('Цель работы')
+            assert pages[-1].lstrip().startswith('Итоги работы')
+            for label in ('CatBoost', 'Без сообщений', 'С графом G2', 'один повтор'):
+                assert label in ' '.join(pages[-1].split()), label
         if name=='slides/o_slide':
             assert len(pages)==1
         assert '??' not in ''.join(pages)

@@ -16,3 +16,7 @@ access_token
 /paper/*.log
 /paper/*.blg
 /slides/*.log
+
+# Private speaking notes
+/slides/five_minutes.md
+/slides/talk_script.md
