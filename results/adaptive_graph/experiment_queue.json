@@ -8622,9 +8622,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T05:02:17+00:00"
+    "started_at": "2026-12-12T05:02:17+00:00",
+    "ended_at": "2026-12-12T05:04:07+00:00",
+    "result": "feature_confirm/full/mlp_raw/seed_43/report.json"
   },
   "feature_confirm/full/G0_mlp/seed_43": {
     "plan": {
@@ -8661,8 +8663,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:04:07+00:00",
+    "ended_at": "2026-12-12T05:05:42+00:00",
+    "result": "feature_confirm/full/G0_mlp/seed_43/report.json"
   },
   "feature_confirm/full/G2_mlp/seed_43": {
     "plan": {
@@ -8699,8 +8704,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:05:42+00:00",
+    "ended_at": "2026-12-12T05:07:05+00:00",
+    "result": "feature_confirm/full/G2_mlp/seed_43/report.json"
   },
   "feature_confirm/full/G4_mlp/seed_43": {
     "plan": {
@@ -8737,8 +8745,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:07:05+00:00",
+    "ended_at": "2026-12-12T05:08:23+00:00",
+    "result": "feature_confirm/full/G4_mlp/seed_43/report.json"
   },
   "feature_confirm/full/mlp_raw/seed_44": {
     "plan": {
@@ -8769,8 +8780,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:08:23+00:00",
+    "ended_at": "2026-12-12T05:09:53+00:00",
+    "result": "feature_confirm/full/mlp_raw/seed_44/report.json"
   },
   "feature_confirm/full/G0_mlp/seed_44": {
     "plan": {
@@ -8807,8 +8821,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:09:53+00:00",
+    "ended_at": "2026-12-12T05:11:26+00:00",
+    "result": "feature_confirm/full/G0_mlp/seed_44/report.json"
   },
   "feature_confirm/full/G2_mlp/seed_44": {
     "plan": {
@@ -8845,8 +8862,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:11:26+00:00",
+    "ended_at": "2026-12-12T05:13:27+00:00",
+    "result": "feature_confirm/full/G2_mlp/seed_44/report.json"
   },
   "feature_confirm/full/G4_mlp/seed_44": {
     "plan": {
@@ -8878,6 +8898,550 @@
           "kind": "G4",
           "source_cap": 10,
           "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:13:27+00:00",
+    "ended_at": "2026-12-12T05:15:16+00:00",
+    "result": "feature_confirm/full/G4_mlp/seed_44/report.json"
+  },
+  "ablation/16384/G1_lgb__degree_64/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G1_lgb__degree_64/seed_42",
+      "phase": "ablation",
+      "model": "G1_lgb__degree_64",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G1_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G1",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "excluded_relations": [
+            "card3",
+            "card4",
+            "card6",
+            "ProductCD"
+          ],
+          "max_past_fraction": 0.05,
+          "max_degree": 64
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:15:24+00:00",
+    "ended_at": "2026-12-12T05:15:59+00:00",
+    "result": "ablation/16384/G1_lgb__degree_64/seed_42/report.json"
+  },
+  "ablation/16384/G1_lgb__degree_2048/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G1_lgb__degree_2048/seed_42",
+      "phase": "ablation",
+      "model": "G1_lgb__degree_2048",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G1_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G1",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "excluded_relations": [
+            "card3",
+            "card4",
+            "card6",
+            "ProductCD"
+          ],
+          "max_past_fraction": 0.05,
+          "max_degree": 2048
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:15:59+00:00",
+    "ended_at": "2026-12-12T05:16:42+00:00",
+    "result": "ablation/16384/G1_lgb__degree_2048/seed_42/report.json"
+  },
+  "ablation/16384/G1_lgb__min_degree_2/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G1_lgb__min_degree_2/seed_42",
+      "phase": "ablation",
+      "model": "G1_lgb__min_degree_2",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G1_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G1",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "excluded_relations": [
+            "card3",
+            "card4",
+            "card6",
+            "ProductCD"
+          ],
+          "max_past_fraction": 0.05,
+          "min_degree": 2
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:16:42+00:00",
+    "ended_at": "2026-12-12T05:17:21+00:00",
+    "result": "ablation/16384/G1_lgb__min_degree_2/seed_42/report.json"
+  },
+  "ablation/16384/G2_lgb__card_address/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G2_lgb__card_address/seed_42",
+      "phase": "ablation",
+      "model": "G2_lgb__card_address",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G2_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "composites": [
+            [
+              "card1",
+              "card2"
+            ],
+            [
+              "card1",
+              "card2",
+              "card3"
+            ],
+            [
+              "card1",
+              "addr1"
+            ],
+            [
+              "card1",
+              "card2",
+              "addr1"
+            ],
+            [
+              "card1",
+              "addr1",
+              "addr2"
+            ]
+          ]
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:17:21+00:00",
+    "ended_at": "2026-12-12T05:18:18+00:00",
+    "result": "ablation/16384/G2_lgb__card_address/seed_42/report.json"
+  },
+  "ablation/16384/G2_lgb__device/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G2_lgb__device/seed_42",
+      "phase": "ablation",
+      "model": "G2_lgb__device",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G2_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "composites": [
+            [
+              "card1",
+              "card2"
+            ],
+            [
+              "card1",
+              "card2",
+              "card3"
+            ],
+            [
+              "card1",
+              "addr1"
+            ],
+            [
+              "card1",
+              "P_emaildomain"
+            ],
+            [
+              "card1",
+              "card2",
+              "addr1"
+            ],
+            [
+              "card1",
+              "addr1",
+              "addr2"
+            ],
+            [
+              "card1",
+              "DeviceInfo"
+            ]
+          ]
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:18:18+00:00",
+    "ended_at": "2026-12-12T05:19:24+00:00",
+    "result": "ablation/16384/G2_lgb__device/seed_42/report.json"
+  },
+  "ablation/16384/G3_lgb__matches_3/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G3_lgb__matches_3/seed_42",
+      "phase": "ablation",
+      "model": "G3_lgb__matches_3",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G3_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G3",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "min_matches": 3
+        },
+        "selector": "matches"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:19:24+00:00",
+    "ended_at": "2026-12-12T05:20:33+00:00",
+    "result": "ablation/16384/G3_lgb__matches_3/seed_42/report.json"
+  },
+  "ablation/16384/G3_lgb__matches_4/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G3_lgb__matches_4/seed_42",
+      "phase": "ablation",
+      "model": "G3_lgb__matches_4",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G3_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G3",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "min_matches": 4
+        },
+        "selector": "matches"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T05:20:33+00:00"
+  },
+  "ablation/16384/G4_lgb__matches/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G4_lgb__matches/seed_42",
+      "phase": "ablation",
+      "model": "G4_lgb__matches",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G4_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "matches"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "ablation/16384/G4_lgb__decay_72h/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G4_lgb__decay_72h/seed_42",
+      "phase": "ablation",
+      "model": "G4_lgb__decay_72h",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G4_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "specificity_decay_hours": 72
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "ablation/16384/G4_lgb__normalized/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G4_lgb__normalized/seed_42",
+      "phase": "ablation",
+      "model": "G4_lgb__normalized",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G4_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "specificity_normalized": true
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "ablation/16384/G5_lgb__distance_l2/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G5_lgb__distance_l2/seed_42",
+      "phase": "ablation",
+      "model": "G5_lgb__distance_l2",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P2",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "similarity/16384/G5_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G5",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "similarity_cap": 10,
+          "similarity_metric": "l2"
+        },
+        "selector": "similarity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "ablation/16384/G6_lgb__no_similarity/seed_42": {
+    "plan": {
+      "id": "ablation/16384/G6_lgb__no_similarity/seed_42",
+      "phase": "ablation",
+      "model": "G6_lgb__no_similarity",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [
+        "screen/16384/G6_lgb/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G6",
+          "source_cap": 10,
+          "candidate_cap": 20,
+          "time_cap": 3,
+          "similarity_cap": 0
         },
         "selector": "specificity"
       },

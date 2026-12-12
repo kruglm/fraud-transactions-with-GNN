@@ -513,6 +513,14 @@ def plots(rows, relations, variants, curves, paired, rank_diagnostics, out):
                                for phase, _, model, reference, title in confirmations)
     window_effects('confirmed_graphs_full', full_confirmations, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
                    'Сравнение выбранных графов на 354 324 метках')
+    history_controls = (
+        ('feature_confirm', 65536, 'G0_mlp', 'mlp_raw', 'Агрегаты G0, 65 536 меток'),
+        ('feature_confirm', 65536, 'G4_mlp', 'mlp_raw', 'Агрегаты G4, 65 536 меток'),
+        ('feature_confirm', 'full', 'G0_mlp', 'mlp_raw', 'Агрегаты G0, 354 324 метки'),
+        ('feature_confirm', 'full', 'G4_mlp', 'mlp_raw', 'Агрегаты G4, 354 324 метки'),
+    )
+    window_effects('explicit_history_controls', history_controls, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
+                   'MLP с историческими агрегатами относительно MLP на исходных полях')
     cascade = {}
     for row in test:
         if row['phase'] == 'hybrids' and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_'):
