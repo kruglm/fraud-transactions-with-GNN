@@ -37,6 +37,7 @@
 | G4_full | 65 536 | test | 3 | 0.3791 | 0.0175 | 9.57 |
 | G4_neighbor | 65 536 | test | 3 | 0.3754 | 0.0012 | 9.34 |
 | G0_neighbor | 65 536 | test | 3 | 0.3607 | 0.0202 | 10.60 |
+| G0_neighbor | 354 324 | test | 1 | 0.3476 | — | 8.15 |
 
 ## Сравнение на общих рёбрах
 
@@ -68,6 +69,15 @@
 | catboost_union | 65 536 | test | 3 | 0.4312 | 0.0075 | 3.94 |
 | cat_ensemble_root | 65 536 | test | 3 | 0.3353 | 0.0147 | 1.50 |
 | cat_ensemble_root | 65 536 | development_late | 3 | 0.3331 | 0.0092 | — |
+
+## Исторические признаки для MLP
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| mlp_raw | 65 536 | test | 3 | 0.3939 | 0.0092 | 1.02 |
+| G2_mlp | 65 536 | test | 3 | 0.3922 | 0.0084 | 1.12 |
+| G4_mlp | 65 536 | test | 3 | 0.3888 | 0.0111 | 0.97 |
+| G0_mlp | 65 536 | test | 3 | 0.3835 | 0.0121 | 0.97 |
 
 ## Гибриды CatBoost и графовых моделей
 
@@ -154,8 +164,14 @@
 
 | Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| full_entity_matched | 354 324 | test | 1 | 0.3860 | — | 1.32 |
-| neighbor_root_matched | 354 324 | test | 1 | 0.3665 | — | 1.82 |
+| full_entity_matched | 65 536 | test | 3 | 0.3924 | 0.0077 | 1.31 |
+| neighbor_root_matched | 65 536 | test | 3 | 0.3911 | 0.0209 | 0.98 |
+| full_gnn | 65 536 | test | 2 | 0.3909 | 0.0031 | 2.40 |
+| neighbor_only | 65 536 | test | 2 | 0.3767 | 0.0085 | 2.62 |
+| full_gnn | 354 324 | test | 2 | 0.3965 | 0.0316 | 2.85 |
+| full_entity_matched | 354 324 | test | 3 | 0.3837 | 0.0171 | 1.32 |
+| neighbor_root_matched | 354 324 | test | 3 | 0.3732 | 0.0215 | 1.42 |
+| neighbor_only | 354 324 | test | 2 | 0.3617 | 0.0205 | 2.72 |
 
 ## Масштабирование по числу меток
 
@@ -215,14 +231,18 @@
 | G2_neighbor_random | 16 384 | development_late | 1 | 0.2886 | — | — |
 | G2_neighbor_soft | 16 384 | development_late | 1 | 0.2883 | — | — |
 | G2_neighbor_soft_k20 | 16 384 | development_late | 1 | 0.2883 | — | — |
+| G2_neighbor_matches_weighted | 16 384 | development_late | 1 | 0.2880 | — | — |
 | G2_neighbor_soft_k10 | 16 384 | development_late | 1 | 0.2875 | — | — |
 | G2_neighbor_soft_k5 | 16 384 | development_late | 1 | 0.2872 | — | — |
 | G2_neighbor_matches | 16 384 | development_late | 1 | 0.2857 | — | — |
 | G2_neighbor_soft_k3 | 16 384 | development_late | 1 | 0.2857 | — | — |
+| G2_neighbor_specificity_weighted | 16 384 | development_late | 1 | 0.2852 | — | — |
 | G2_neighbor_specificity | 16 384 | development_late | 1 | 0.2848 | — | — |
+| G2_neighbor_recent_weighted | 16 384 | development_late | 1 | 0.2836 | — | — |
+| G2_neighbor_similarity_weighted | 16 384 | development_late | 1 | 0.2808 | — | — |
 
 ## Состояние очереди
 
-- `completed` — 103
-- `pending` — 41
+- `completed` — 138
+- `pending` — 34
 - `running` — 1

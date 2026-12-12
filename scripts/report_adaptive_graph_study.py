@@ -453,11 +453,16 @@ def plots(rows, relations, variants, curves, paired, out):
         save(fig, 'hybrid_effects')
     findings = (
         ('matched_messages', 'full', 'neighbor_only', 'neighbor_root_matched',
-         'Сообщения против корневого контроля\n354 324 метки'),
-        ('hybrids', 65536, 'cat_stack_logistic', 'catboost_union',
-         'Стекинг против CatBoost A+B\n65 536 меток'),
+         'Neighbor-only против корневой сети\n354 324 метки'),
+        ('matched_messages', 'full', 'full_gnn', 'full_entity_matched',
+         'Full GNN против контроля на сущностях\n354 324 метки'),
+        ('ensemble_control', 65536, 'cat_ensemble_gnn', 'cat_ensemble_root',
+         'GNN на G2 против корневой сети\n65 536 меток'),
+        ('ensemble_control', 65536, 'cat_stack_logistic', 'cat_stack_root_logistic',
+         'Графовый стекинг против корневого\n65 536 меток'),
     )
-    window_effects('main_findings', findings, ('Ранний', 'Средний', 'Поздний', 'Тест'))
+    window_effects('main_findings', findings, ('Ранний', 'Средний', 'Поздний', 'Тест'),
+                   'Вклад исторических сообщений при согласованных настройках')
     stack_controls = (
         ('hybrids', 65536, 'cat_stack_logistic', 'catboost_union', 'Графовый стекинг и CatBoost A+B'),
         ('ensemble_control', 65536, 'cat_stack_logistic', 'cat_stack_root_logistic',

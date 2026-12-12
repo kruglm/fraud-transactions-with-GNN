@@ -2326,7 +2326,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:15:16+00:00",
-    "ended_at": "2026-12-11T23:15:56+00:00",
+    "ended_at": "2026-12-11T23:15:55+00:00",
     "result": "selectors/16384/G2_neighbor_recent/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_random/seed_42": {
@@ -2391,7 +2391,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:15:56+00:00",
-    "ended_at": "2026-12-11T23:16:31+00:00",
+    "ended_at": "2026-12-11T23:16:30+00:00",
     "result": "selectors/16384/G2_neighbor_random/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_stratified_random/seed_42": {
@@ -2456,7 +2456,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:16:31+00:00",
-    "ended_at": "2026-12-11T23:17:08+00:00",
+    "ended_at": "2026-12-11T23:17:06+00:00",
     "result": "selectors/16384/G2_neighbor_stratified_random/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_matches/seed_42": {
@@ -2521,7 +2521,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:17:08+00:00",
-    "ended_at": "2026-12-11T23:17:42+00:00",
+    "ended_at": "2026-12-11T23:17:41+00:00",
     "result": "selectors/16384/G2_neighbor_matches/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_specificity/seed_42": {
@@ -2586,7 +2586,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:17:42+00:00",
-    "ended_at": "2026-12-11T23:18:18+00:00",
+    "ended_at": "2026-12-11T23:18:17+00:00",
     "result": "selectors/16384/G2_neighbor_specificity/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_similarity/seed_42": {
@@ -2651,7 +2651,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:18:18+00:00",
-    "ended_at": "2026-12-11T23:18:53+00:00",
+    "ended_at": "2026-12-11T23:18:52+00:00",
     "result": "selectors/16384/G2_neighbor_similarity/seed_42/report.json"
   },
   "selectors/16384/G2_neighbor_soft/seed_42": {
@@ -2716,7 +2716,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:18:53+00:00",
-    "ended_at": "2026-12-11T23:19:53+00:00",
+    "ended_at": "2026-12-11T23:19:52+00:00",
     "result": "selectors/16384/G2_neighbor_soft/seed_42/report.json"
   },
   "hybrids/65536/catboost_union/seed_42": {
@@ -3138,9 +3138,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T02:02:52+00:00"
+    "started_at": "2026-12-12T02:02:52+00:00",
+    "ended_at": "2026-12-12T02:08:10+00:00",
+    "result": "matched_messages/full/neighbor_only/seed_43/report.json"
   },
   "matched_messages/full/neighbor_root_matched/seed_43": {
     "plan": {
@@ -3193,8 +3195,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:08:10+00:00",
+    "ended_at": "2026-12-12T02:11:16+00:00",
+    "result": "matched_messages/full/neighbor_root_matched/seed_43/report.json"
   },
   "matched_messages/full/full_gnn/seed_43": {
     "plan": {
@@ -3246,8 +3251,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:11:16+00:00",
+    "ended_at": "2026-12-12T02:16:52+00:00",
+    "result": "matched_messages/full/full_gnn/seed_43/report.json"
   },
   "matched_messages/full/full_entity_matched/seed_43": {
     "plan": {
@@ -3301,8 +3309,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:16:52+00:00",
+    "ended_at": "2026-12-12T02:19:59+00:00",
+    "result": "matched_messages/full/full_entity_matched/seed_43/report.json"
   },
   "matched_messages/full/neighbor_only/seed_44": {
     "plan": {
@@ -3353,8 +3364,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:19:59+00:00",
+    "ended_at": "2026-12-12T02:23:37+00:00",
+    "result": "matched_messages/full/neighbor_only/seed_44/report.json"
   },
   "matched_messages/full/neighbor_root_matched/seed_44": {
     "plan": {
@@ -3407,8 +3421,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:23:37+00:00",
+    "ended_at": "2026-12-12T02:25:04+00:00",
+    "result": "matched_messages/full/neighbor_root_matched/seed_44/report.json"
   },
   "matched_messages/full/full_gnn/seed_44": {
     "plan": {
@@ -3460,8 +3477,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:25:04+00:00",
+    "ended_at": "2026-12-12T02:29:48+00:00",
+    "result": "matched_messages/full/full_gnn/seed_44/report.json"
   },
   "matched_messages/full/full_entity_matched/seed_44": {
     "plan": {
@@ -3515,8 +3535,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:29:48+00:00",
+    "ended_at": "2026-12-12T02:33:20+00:00",
+    "result": "matched_messages/full/full_entity_matched/seed_44/report.json"
   },
   "matched_messages/65536/neighbor_root_matched/seed_42": {
     "plan": {
@@ -3569,8 +3592,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:33:20+00:00",
+    "ended_at": "2026-12-12T02:33:52+00:00",
+    "result": "matched_messages/65536/neighbor_root_matched/seed_42/report.json"
   },
   "matched_messages/65536/full_entity_matched/seed_42": {
     "plan": {
@@ -3624,8 +3650,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:33:52+00:00",
+    "ended_at": "2026-12-12T02:34:30+00:00",
+    "result": "matched_messages/65536/full_entity_matched/seed_42/report.json"
   },
   "matched_messages/65536/neighbor_only/seed_43": {
     "plan": {
@@ -3676,8 +3705,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:34:30+00:00",
+    "ended_at": "2026-12-12T02:35:29+00:00",
+    "result": "matched_messages/65536/neighbor_only/seed_43/report.json"
   },
   "matched_messages/65536/neighbor_root_matched/seed_43": {
     "plan": {
@@ -3730,8 +3762,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:35:29+00:00",
+    "ended_at": "2026-12-12T02:36:02+00:00",
+    "result": "matched_messages/65536/neighbor_root_matched/seed_43/report.json"
   },
   "matched_messages/65536/full_gnn/seed_43": {
     "plan": {
@@ -3783,8 +3818,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:36:02+00:00",
+    "ended_at": "2026-12-12T02:37:09+00:00",
+    "result": "matched_messages/65536/full_gnn/seed_43/report.json"
   },
   "matched_messages/65536/full_entity_matched/seed_43": {
     "plan": {
@@ -3838,8 +3876,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:37:09+00:00",
+    "ended_at": "2026-12-12T02:37:53+00:00",
+    "result": "matched_messages/65536/full_entity_matched/seed_43/report.json"
   },
   "matched_messages/65536/neighbor_only/seed_44": {
     "plan": {
@@ -3890,8 +3931,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:37:53+00:00",
+    "ended_at": "2026-12-12T02:38:43+00:00",
+    "result": "matched_messages/65536/neighbor_only/seed_44/report.json"
   },
   "matched_messages/65536/neighbor_root_matched/seed_44": {
     "plan": {
@@ -3944,8 +3988,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:38:43+00:00",
+    "ended_at": "2026-12-12T02:39:13+00:00",
+    "result": "matched_messages/65536/neighbor_root_matched/seed_44/report.json"
   },
   "matched_messages/65536/full_gnn/seed_44": {
     "plan": {
@@ -3997,8 +4044,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:39:13+00:00",
+    "ended_at": "2026-12-12T02:40:07+00:00",
+    "result": "matched_messages/65536/full_gnn/seed_44/report.json"
   },
   "matched_messages/65536/full_entity_matched/seed_44": {
     "plan": {
@@ -4052,8 +4102,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:40:07+00:00",
+    "ended_at": "2026-12-12T02:40:46+00:00",
+    "result": "matched_messages/65536/full_entity_matched/seed_44/report.json"
   },
   "scale/16384/catboost_raw/seed_42": {
     "plan": {
@@ -5058,7 +5111,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:42:36+00:00",
-    "ended_at": "2026-12-12T00:44:03+00:00",
+    "ended_at": "2026-12-12T00:44:01+00:00",
     "result": "confirm/65536/G0_neighbor/seed_42/report.json"
   },
   "confirm/65536/G0_full/seed_42": {
@@ -5125,7 +5178,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:44:03+00:00",
-    "ended_at": "2026-12-12T00:45:43+00:00",
+    "ended_at": "2026-12-12T00:45:41+00:00",
     "result": "confirm/65536/G0_full/seed_42/report.json"
   },
   "confirm/65536/G0_lgb/seed_42": {
@@ -5162,7 +5215,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:45:43+00:00",
-    "ended_at": "2026-12-12T00:47:23+00:00",
+    "ended_at": "2026-12-12T00:47:21+00:00",
     "result": "confirm/65536/G0_lgb/seed_42/report.json"
   },
   "confirm/65536/G0_cat/seed_42": {
@@ -5203,7 +5256,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:47:23+00:00",
-    "ended_at": "2026-12-12T00:50:33+00:00",
+    "ended_at": "2026-12-12T00:50:31+00:00",
     "result": "confirm/65536/G0_cat/seed_42/report.json"
   },
   "confirm/65536/G4_neighbor/seed_42": {
@@ -5269,7 +5322,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:50:33+00:00",
-    "ended_at": "2026-12-12T00:51:40+00:00",
+    "ended_at": "2026-12-12T00:51:38+00:00",
     "result": "confirm/65536/G4_neighbor/seed_42/report.json"
   },
   "confirm/65536/G4_full/seed_42": {
@@ -5336,7 +5389,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:51:40+00:00",
-    "ended_at": "2026-12-12T00:52:52+00:00",
+    "ended_at": "2026-12-12T00:52:51+00:00",
     "result": "confirm/65536/G4_full/seed_42/report.json"
   },
   "confirm/65536/G2_lgb/seed_42": {
@@ -5373,7 +5426,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:52:52+00:00",
-    "ended_at": "2026-12-12T00:53:56+00:00",
+    "ended_at": "2026-12-12T00:53:54+00:00",
     "result": "confirm/65536/G2_lgb/seed_42/report.json"
   },
   "confirm/65536/G2_cat/seed_42": {
@@ -5414,7 +5467,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:53:56+00:00",
-    "ended_at": "2026-12-12T00:56:44+00:00",
+    "ended_at": "2026-12-12T00:56:43+00:00",
     "result": "confirm/65536/G2_cat/seed_42/report.json"
   },
   "confirm/65536/G0_neighbor/seed_43": {
@@ -5480,7 +5533,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:56:44+00:00",
-    "ended_at": "2026-12-12T00:57:42+00:00",
+    "ended_at": "2026-12-12T00:57:41+00:00",
     "result": "confirm/65536/G0_neighbor/seed_43/report.json"
   },
   "confirm/65536/G0_full/seed_43": {
@@ -5547,7 +5600,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:57:42+00:00",
-    "ended_at": "2026-12-12T00:59:04+00:00",
+    "ended_at": "2026-12-12T00:59:02+00:00",
     "result": "confirm/65536/G0_full/seed_43/report.json"
   },
   "confirm/65536/G0_lgb/seed_43": {
@@ -5584,7 +5637,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:59:04+00:00",
-    "ended_at": "2026-12-12T00:59:38+00:00",
+    "ended_at": "2026-12-12T00:59:37+00:00",
     "result": "confirm/65536/G0_lgb/seed_43/report.json"
   },
   "confirm/65536/G0_cat/seed_43": {
@@ -5625,7 +5678,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:59:38+00:00",
-    "ended_at": "2026-12-12T01:02:21+00:00",
+    "ended_at": "2026-12-12T01:02:19+00:00",
     "result": "confirm/65536/G0_cat/seed_43/report.json"
   },
   "confirm/65536/G4_neighbor/seed_43": {
@@ -5691,7 +5744,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:02:21+00:00",
-    "ended_at": "2026-12-12T01:03:19+00:00",
+    "ended_at": "2026-12-12T01:03:17+00:00",
     "result": "confirm/65536/G4_neighbor/seed_43/report.json"
   },
   "confirm/65536/G4_full/seed_43": {
@@ -5758,7 +5811,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:03:19+00:00",
-    "ended_at": "2026-12-12T01:04:26+00:00",
+    "ended_at": "2026-12-12T01:04:24+00:00",
     "result": "confirm/65536/G4_full/seed_43/report.json"
   },
   "confirm/65536/G2_lgb/seed_43": {
@@ -5795,7 +5848,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:04:26+00:00",
-    "ended_at": "2026-12-12T01:05:06+00:00",
+    "ended_at": "2026-12-12T01:05:05+00:00",
     "result": "confirm/65536/G2_lgb/seed_43/report.json"
   },
   "confirm/65536/G2_cat/seed_43": {
@@ -5836,7 +5889,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:05:06+00:00",
-    "ended_at": "2026-12-12T01:08:01+00:00",
+    "ended_at": "2026-12-12T01:08:00+00:00",
     "result": "confirm/65536/G2_cat/seed_43/report.json"
   },
   "confirm/65536/G0_neighbor/seed_44": {
@@ -5902,7 +5955,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:08:01+00:00",
-    "ended_at": "2026-12-12T01:09:00+00:00",
+    "ended_at": "2026-12-12T01:08:59+00:00",
     "result": "confirm/65536/G0_neighbor/seed_44/report.json"
   },
   "confirm/65536/G0_full/seed_44": {
@@ -5969,7 +6022,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:09:00+00:00",
-    "ended_at": "2026-12-12T01:10:16+00:00",
+    "ended_at": "2026-12-12T01:10:15+00:00",
     "result": "confirm/65536/G0_full/seed_44/report.json"
   },
   "confirm/65536/G0_lgb/seed_44": {
@@ -6006,7 +6059,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:10:16+00:00",
-    "ended_at": "2026-12-12T01:10:52+00:00",
+    "ended_at": "2026-12-12T01:10:50+00:00",
     "result": "confirm/65536/G0_lgb/seed_44/report.json"
   },
   "confirm/65536/G0_cat/seed_44": {
@@ -6047,7 +6100,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:10:52+00:00",
-    "ended_at": "2026-12-12T01:13:37+00:00",
+    "ended_at": "2026-12-12T01:13:36+00:00",
     "result": "confirm/65536/G0_cat/seed_44/report.json"
   },
   "confirm/65536/G4_neighbor/seed_44": {
@@ -6113,7 +6166,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:13:37+00:00",
-    "ended_at": "2026-12-12T01:14:39+00:00",
+    "ended_at": "2026-12-12T01:14:37+00:00",
     "result": "confirm/65536/G4_neighbor/seed_44/report.json"
   },
   "confirm/65536/G4_full/seed_44": {
@@ -6180,7 +6233,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:14:39+00:00",
-    "ended_at": "2026-12-12T01:15:51+00:00",
+    "ended_at": "2026-12-12T01:15:50+00:00",
     "result": "confirm/65536/G4_full/seed_44/report.json"
   },
   "confirm/65536/G2_lgb/seed_44": {
@@ -6217,7 +6270,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:15:51+00:00",
-    "ended_at": "2026-12-12T01:16:33+00:00",
+    "ended_at": "2026-12-12T01:16:31+00:00",
     "result": "confirm/65536/G2_lgb/seed_44/report.json"
   },
   "confirm/65536/G2_cat/seed_44": {
@@ -6258,7 +6311,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T01:16:33+00:00",
-    "ended_at": "2026-12-12T01:19:22+00:00",
+    "ended_at": "2026-12-12T01:19:20+00:00",
     "result": "confirm/65536/G2_cat/seed_44/report.json"
   },
   "confirm/full/G0_neighbor/seed_42": {
@@ -6321,8 +6374,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:50:58+00:00",
+    "ended_at": "2026-12-12T02:53:48+00:00",
+    "result": "confirm/full/G0_neighbor/seed_42/report.json"
   },
   "confirm/full/G0_full/seed_42": {
     "plan": {
@@ -6385,8 +6441,9 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:53:48+00:00"
   },
   "confirm/full/G0_lgb/seed_42": {
     "plan": {
@@ -7571,5 +7628,1181 @@
     "started_at": "2026-12-12T02:01:18+00:00",
     "ended_at": "2026-12-12T02:02:42+00:00",
     "result": "ensemble_control/65536/cat_stack_root_logistic/seed_44/report.json"
+  },
+  "selectors/16384/G2_neighbor_recent_weighted/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_recent_weighted/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_recent_weighted",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "fixed_weights": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:40:55+00:00",
+    "ended_at": "2026-12-12T02:41:49+00:00",
+    "result": "selectors/16384/G2_neighbor_recent_weighted/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_matches_weighted/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_matches_weighted/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_matches_weighted",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "matches",
+              "fanout": 10,
+              "hidden": 32,
+              "fixed_weights": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "matches"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:41:49+00:00",
+    "ended_at": "2026-12-12T02:42:40+00:00",
+    "result": "selectors/16384/G2_neighbor_matches_weighted/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_specificity_weighted/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_specificity_weighted/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_specificity_weighted",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "fixed_weights": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:42:40+00:00",
+    "ended_at": "2026-12-12T02:43:19+00:00",
+    "result": "selectors/16384/G2_neighbor_specificity_weighted/seed_42/report.json"
+  },
+  "selectors/16384/G2_neighbor_similarity_weighted/seed_42": {
+    "plan": {
+      "id": "selectors/16384/G2_neighbor_similarity_weighted/seed_42",
+      "phase": "selectors",
+      "model": "G2_neighbor_similarity_weighted",
+      "hypothesis": "H4",
+      "priority": "P1",
+      "budget": 16384,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "similarity",
+              "fanout": 10,
+              "hidden": 32,
+              "fixed_weights": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "similarity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:43:19+00:00",
+    "ended_at": "2026-12-12T02:43:54+00:00",
+    "result": "selectors/16384/G2_neighbor_similarity_weighted/seed_42/report.json"
+  },
+  "feature_confirm/65536/mlp_raw/seed_42": {
+    "plan": {
+      "id": "feature_confirm/65536/mlp_raw/seed_42",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:44:00+00:00",
+    "ended_at": "2026-12-12T02:44:35+00:00",
+    "result": "feature_confirm/65536/mlp_raw/seed_42/report.json"
+  },
+  "feature_confirm/65536/G0_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/65536/G0_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:44:35+00:00",
+    "ended_at": "2026-12-12T02:45:04+00:00",
+    "result": "feature_confirm/65536/G0_mlp/seed_42/report.json"
+  },
+  "feature_confirm/65536/G2_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/65536/G2_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:45:04+00:00",
+    "ended_at": "2026-12-12T02:45:38+00:00",
+    "result": "feature_confirm/65536/G2_mlp/seed_42/report.json"
+  },
+  "feature_confirm/65536/G4_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/65536/G4_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:45:38+00:00",
+    "ended_at": "2026-12-12T02:46:47+00:00",
+    "result": "feature_confirm/65536/G4_mlp/seed_42/report.json"
+  },
+  "feature_confirm/65536/mlp_raw/seed_43": {
+    "plan": {
+      "id": "feature_confirm/65536/mlp_raw/seed_43",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:46:47+00:00",
+    "ended_at": "2026-12-12T02:47:14+00:00",
+    "result": "feature_confirm/65536/mlp_raw/seed_43/report.json"
+  },
+  "feature_confirm/65536/G0_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/65536/G0_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:47:14+00:00",
+    "ended_at": "2026-12-12T02:47:44+00:00",
+    "result": "feature_confirm/65536/G0_mlp/seed_43/report.json"
+  },
+  "feature_confirm/65536/G2_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/65536/G2_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:47:44+00:00",
+    "ended_at": "2026-12-12T02:48:17+00:00",
+    "result": "feature_confirm/65536/G2_mlp/seed_43/report.json"
+  },
+  "feature_confirm/65536/G4_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/65536/G4_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:48:17+00:00",
+    "ended_at": "2026-12-12T02:48:46+00:00",
+    "result": "feature_confirm/65536/G4_mlp/seed_43/report.json"
+  },
+  "feature_confirm/65536/mlp_raw/seed_44": {
+    "plan": {
+      "id": "feature_confirm/65536/mlp_raw/seed_44",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:48:46+00:00",
+    "ended_at": "2026-12-12T02:49:15+00:00",
+    "result": "feature_confirm/65536/mlp_raw/seed_44/report.json"
+  },
+  "feature_confirm/65536/G0_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/65536/G0_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:49:15+00:00",
+    "ended_at": "2026-12-12T02:49:45+00:00",
+    "result": "feature_confirm/65536/G0_mlp/seed_44/report.json"
+  },
+  "feature_confirm/65536/G2_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/65536/G2_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:49:45+00:00",
+    "ended_at": "2026-12-12T02:50:20+00:00",
+    "result": "feature_confirm/65536/G2_mlp/seed_44/report.json"
+  },
+  "feature_confirm/65536/G4_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/65536/G4_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:50:20+00:00",
+    "ended_at": "2026-12-12T02:50:50+00:00",
+    "result": "feature_confirm/65536/G4_mlp/seed_44/report.json"
+  },
+  "feature_confirm/full/mlp_raw/seed_42": {
+    "plan": {
+      "id": "feature_confirm/full/mlp_raw/seed_42",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G0_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/full/G0_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G2_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/full/G2_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G4_mlp/seed_42": {
+    "plan": {
+      "id": "feature_confirm/full/G4_mlp/seed_42",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/mlp_raw/seed_43": {
+    "plan": {
+      "id": "feature_confirm/full/mlp_raw/seed_43",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G0_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/full/G0_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G2_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/full/G2_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G4_mlp/seed_43": {
+    "plan": {
+      "id": "feature_confirm/full/G4_mlp/seed_43",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/mlp_raw/seed_44": {
+    "plan": {
+      "id": "feature_confirm/full/mlp_raw/seed_44",
+      "phase": "feature_confirm",
+      "model": "mlp_raw",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          }
+        },
+        "graph": null
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G0_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/full/G0_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G0_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G2_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/full/G2_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G2_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "feature_confirm/full/G4_mlp/seed_44": {
+    "plan": {
+      "id": "feature_confirm/full/G4_mlp/seed_44",
+      "phase": "feature_confirm",
+      "model": "G4_mlp",
+      "hypothesis": "H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "name": "mlp",
+            "hidden": 64
+          },
+          "search_role": "mlp",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "mlp_raw",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
   }
 }

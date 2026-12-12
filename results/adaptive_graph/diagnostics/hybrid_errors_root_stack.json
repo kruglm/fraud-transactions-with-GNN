@@ -1,0 +1,1847 @@
+[
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 90,
+        "shared_fraud": 90,
+        "model_fraud": 100,
+        "reference_fraud": 99,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 9
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 453,
+        "shared_fraud": 337,
+        "model_fraud": 352,
+        "reference_fraud": 355,
+        "model_only_fraud": 15,
+        "reference_only_fraud": 18
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 865,
+        "shared_fraud": 447,
+        "model_fraud": 475,
+        "reference_fraud": 474,
+        "model_only_fraud": 28,
+        "reference_only_fraud": 27
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 78,
+        "shared_fraud": 65,
+        "model_fraud": 81,
+        "reference_fraud": 81,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 16
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 365,
+        "shared_fraud": 248,
+        "model_fraud": 275,
+        "reference_fraud": 293,
+        "model_only_fraud": 27,
+        "reference_only_fraud": 45
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 721,
+        "shared_fraud": 335,
+        "model_fraud": 379,
+        "reference_fraud": 377,
+        "model_only_fraud": 44,
+        "reference_only_fraud": 42
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 42,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 82,
+        "shared_fraud": 81,
+        "model_fraud": 99,
+        "reference_fraud": 98,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 17
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 416,
+        "shared_fraud": 326,
+        "model_fraud": 355,
+        "reference_fraud": 359,
+        "model_only_fraud": 29,
+        "reference_only_fraud": 33
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 751,
+        "shared_fraud": 435,
+        "model_fraud": 474,
+        "reference_fraud": 473,
+        "model_only_fraud": 39,
+        "reference_only_fraud": 38
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 89,
+        "shared_fraud": 87,
+        "model_fraud": 97,
+        "reference_fraud": 97,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 10
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 471,
+        "shared_fraud": 440,
+        "model_fraud": 466,
+        "reference_fraud": 466,
+        "model_only_fraud": 26,
+        "reference_only_fraud": 26
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 950,
+        "shared_fraud": 821,
+        "model_fraud": 857,
+        "reference_fraud": 859,
+        "model_only_fraud": 36,
+        "reference_only_fraud": 38
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 69,
+        "shared_fraud": 66,
+        "model_fraud": 92,
+        "reference_fraud": 95,
+        "model_only_fraud": 26,
+        "reference_only_fraud": 29
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 415,
+        "shared_fraud": 362,
+        "model_fraud": 435,
+        "reference_fraud": 430,
+        "model_only_fraud": 73,
+        "reference_only_fraud": 68
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 826,
+        "shared_fraud": 667,
+        "model_fraud": 756,
+        "reference_fraud": 747,
+        "model_only_fraud": 89,
+        "reference_only_fraud": 80
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 77,
+        "shared_fraud": 75,
+        "model_fraud": 97,
+        "reference_fraud": 97,
+        "model_only_fraud": 22,
+        "reference_only_fraud": 22
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 430,
+        "shared_fraud": 407,
+        "model_fraud": 466,
+        "reference_fraud": 475,
+        "model_only_fraud": 59,
+        "reference_only_fraud": 68
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 893,
+        "shared_fraud": 789,
+        "model_fraud": 859,
+        "reference_fraud": 865,
+        "model_only_fraud": 70,
+        "reference_only_fraud": 76
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 96,
+        "shared_fraud": 96,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 4,
+        "reference_only_fraud": 4
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 471,
+        "shared_fraud": 400,
+        "model_fraud": 412,
+        "reference_fraud": 418,
+        "model_only_fraud": 12,
+        "reference_only_fraud": 18
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 884,
+        "shared_fraud": 530,
+        "model_fraud": 554,
+        "reference_fraud": 550,
+        "model_only_fraud": 24,
+        "reference_only_fraud": 20
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 82,
+        "shared_fraud": 81,
+        "model_fraud": 98,
+        "reference_fraud": 98,
+        "model_only_fraud": 17,
+        "reference_only_fraud": 17
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 395,
+        "shared_fraud": 311,
+        "model_fraud": 352,
+        "reference_fraud": 347,
+        "model_only_fraud": 41,
+        "reference_only_fraud": 36
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 747,
+        "shared_fraud": 413,
+        "model_fraud": 465,
+        "reference_fraud": 450,
+        "model_only_fraud": 52,
+        "reference_only_fraud": 37
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 87,
+        "shared_fraud": 87,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 13,
+        "reference_only_fraud": 13
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 434,
+        "shared_fraud": 383,
+        "model_fraud": 418,
+        "reference_fraud": 410,
+        "model_only_fraud": 35,
+        "reference_only_fraud": 27
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 783,
+        "shared_fraud": 517,
+        "model_fraud": 550,
+        "reference_fraud": 542,
+        "model_only_fraud": 33,
+        "reference_only_fraud": 25
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 74,
+        "model_fraud": 81,
+        "reference_fraud": 77,
+        "model_only_fraud": 7,
+        "reference_only_fraud": 3
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 457,
+        "shared_fraud": 310,
+        "model_fraud": 328,
+        "reference_fraud": 332,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 22
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 862,
+        "shared_fraud": 421,
+        "model_fraud": 455,
+        "reference_fraud": 435,
+        "model_only_fraud": 34,
+        "reference_only_fraud": 14
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 81,
+        "shared_fraud": 53,
+        "model_fraud": 68,
+        "reference_fraud": 70,
+        "model_only_fraud": 15,
+        "reference_only_fraud": 17
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 369,
+        "shared_fraud": 214,
+        "model_fraud": 256,
+        "reference_fraud": 245,
+        "model_only_fraud": 42,
+        "reference_only_fraud": 31
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 710,
+        "shared_fraud": 301,
+        "model_fraud": 370,
+        "reference_fraud": 333,
+        "model_only_fraud": 69,
+        "reference_only_fraud": 32
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 42,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 81,
+        "shared_fraud": 69,
+        "model_fraud": 77,
+        "reference_fraud": 86,
+        "model_only_fraud": 8,
+        "reference_only_fraud": 17
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 409,
+        "shared_fraud": 294,
+        "model_fraud": 332,
+        "reference_fraud": 319,
+        "model_only_fraud": 38,
+        "reference_only_fraud": 25
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 719,
+        "shared_fraud": 398,
+        "model_fraud": 435,
+        "reference_fraud": 441,
+        "model_only_fraud": 37,
+        "reference_only_fraud": 43
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 91,
+        "shared_fraud": 88,
+        "model_fraud": 97,
+        "reference_fraud": 96,
+        "model_only_fraud": 9,
+        "reference_only_fraud": 8
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 472,
+        "shared_fraud": 447,
+        "model_fraud": 471,
+        "reference_fraud": 471,
+        "model_only_fraud": 24,
+        "reference_only_fraud": 24
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 944,
+        "shared_fraud": 821,
+        "model_fraud": 861,
+        "reference_fraud": 868,
+        "model_only_fraud": 40,
+        "reference_only_fraud": 47
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 44,
+        "shared_fraud": 39,
+        "model_fraud": 85,
+        "reference_fraud": 88,
+        "model_only_fraud": 46,
+        "reference_only_fraud": 49
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 404,
+        "shared_fraud": 360,
+        "model_fraud": 437,
+        "reference_fraud": 439,
+        "model_only_fraud": 77,
+        "reference_only_fraud": 79
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 816,
+        "shared_fraud": 686,
+        "model_fraud": 777,
+        "reference_fraud": 767,
+        "model_only_fraud": 91,
+        "reference_only_fraud": 81
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 42,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 78,
+        "shared_fraud": 75,
+        "model_fraud": 96,
+        "reference_fraud": 95,
+        "model_only_fraud": 21,
+        "reference_only_fraud": 20
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 423,
+        "shared_fraud": 396,
+        "model_fraud": 471,
+        "reference_fraud": 462,
+        "model_only_fraud": 75,
+        "reference_only_fraud": 66
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 853,
+        "shared_fraud": 750,
+        "model_fraud": 868,
+        "reference_fraud": 846,
+        "model_only_fraud": 118,
+        "reference_only_fraud": 96
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 43,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 88,
+        "model_fraud": 95,
+        "reference_fraud": 94,
+        "model_only_fraud": 7,
+        "reference_only_fraud": 6
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 463,
+        "shared_fraud": 343,
+        "model_fraud": 353,
+        "reference_fraud": 358,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 15
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 892,
+        "shared_fraud": 456,
+        "model_fraud": 476,
+        "reference_fraud": 477,
+        "model_only_fraud": 20,
+        "reference_only_fraud": 21
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 43,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 58,
+        "shared_fraud": 56,
+        "model_fraud": 92,
+        "reference_fraud": 80,
+        "model_only_fraud": 36,
+        "reference_only_fraud": 24
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 334,
+        "shared_fraud": 221,
+        "model_fraud": 268,
+        "reference_fraud": 293,
+        "model_only_fraud": 47,
+        "reference_only_fraud": 72
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 609,
+        "shared_fraud": 303,
+        "model_fraud": 371,
+        "reference_fraud": 381,
+        "model_only_fraud": 68,
+        "reference_only_fraud": 78
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 43,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 89,
+        "shared_fraud": 84,
+        "model_fraud": 94,
+        "reference_fraud": 95,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 11
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 459,
+        "shared_fraud": 344,
+        "model_fraud": 358,
+        "reference_fraud": 358,
+        "model_only_fraud": 14,
+        "reference_only_fraud": 14
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 872,
+        "shared_fraud": 456,
+        "model_fraud": 477,
+        "reference_fraud": 473,
+        "model_only_fraud": 21,
+        "reference_only_fraud": 17
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 90,
+        "shared_fraud": 88,
+        "model_fraud": 98,
+        "reference_fraud": 98,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 10
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 480,
+        "shared_fraud": 443,
+        "model_fraud": 461,
+        "reference_fraud": 461,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 18
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 968,
+        "shared_fraud": 836,
+        "model_fraud": 859,
+        "reference_fraud": 852,
+        "model_only_fraud": 23,
+        "reference_only_fraud": 16
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 50,
+        "shared_fraud": 47,
+        "model_fraud": 96,
+        "reference_fraud": 96,
+        "model_only_fraud": 49,
+        "reference_only_fraud": 49
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 355,
+        "shared_fraud": 316,
+        "model_fraud": 450,
+        "reference_fraud": 422,
+        "model_only_fraud": 134,
+        "reference_only_fraud": 106
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 791,
+        "shared_fraud": 656,
+        "model_fraud": 769,
+        "reference_fraud": 767,
+        "model_only_fraud": 113,
+        "reference_only_fraud": 111
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 89,
+        "shared_fraud": 87,
+        "model_fraud": 98,
+        "reference_fraud": 98,
+        "model_only_fraud": 11,
+        "reference_only_fraud": 11
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 467,
+        "shared_fraud": 431,
+        "model_fraud": 461,
+        "reference_fraud": 460,
+        "model_only_fraud": 30,
+        "reference_only_fraud": 29
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 947,
+        "shared_fraud": 821,
+        "model_fraud": 852,
+        "reference_fraud": 857,
+        "model_only_fraud": 31,
+        "reference_only_fraud": 36
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 95,
+        "shared_fraud": 95,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 5,
+        "reference_only_fraud": 5
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 479,
+        "shared_fraud": 415,
+        "model_fraud": 417,
+        "reference_fraud": 426,
+        "model_only_fraud": 2,
+        "reference_only_fraud": 11
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 916,
+        "shared_fraud": 536,
+        "model_fraud": 553,
+        "reference_fraud": 552,
+        "model_only_fraud": 17,
+        "reference_only_fraud": 16
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 67,
+        "shared_fraud": 67,
+        "model_fraud": 100,
+        "reference_fraud": 99,
+        "model_only_fraud": 33,
+        "reference_only_fraud": 32
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 354,
+        "shared_fraud": 305,
+        "model_fraud": 365,
+        "reference_fraud": 352,
+        "model_only_fraud": 60,
+        "reference_only_fraud": 47
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 630,
+        "shared_fraud": 395,
+        "model_fraud": 457,
+        "reference_fraud": 454,
+        "model_only_fraud": 62,
+        "reference_only_fraud": 59
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 95,
+        "shared_fraud": 95,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 5,
+        "reference_only_fraud": 5
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 476,
+        "shared_fraud": 418,
+        "model_fraud": 426,
+        "reference_fraud": 427,
+        "model_only_fraud": 8,
+        "reference_only_fraud": 9
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 883,
+        "shared_fraud": 536,
+        "model_fraud": 552,
+        "reference_fraud": 549,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 13
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 97,
+        "shared_fraud": 77,
+        "model_fraud": 79,
+        "reference_fraud": 79,
+        "model_only_fraud": 2,
+        "reference_only_fraud": 2
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 469,
+        "shared_fraud": 316,
+        "model_fraud": 328,
+        "reference_fraud": 331,
+        "model_only_fraud": 12,
+        "reference_only_fraud": 15
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 882,
+        "shared_fraud": 444,
+        "model_fraud": 460,
+        "reference_fraud": 464,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 20
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 66,
+        "shared_fraud": 45,
+        "model_fraud": 68,
+        "reference_fraud": 71,
+        "model_only_fraud": 23,
+        "reference_only_fraud": 26
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 292,
+        "shared_fraud": 197,
+        "model_fraud": 273,
+        "reference_fraud": 227,
+        "model_only_fraud": 76,
+        "reference_only_fraud": 30
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 538,
+        "shared_fraud": 269,
+        "model_fraud": 383,
+        "reference_fraud": 309,
+        "model_only_fraud": 114,
+        "reference_only_fraud": 40
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 43,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 75,
+        "model_fraud": 79,
+        "reference_fraud": 81,
+        "model_only_fraud": 4,
+        "reference_only_fraud": 6
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 455,
+        "shared_fraud": 311,
+        "model_fraud": 331,
+        "reference_fraud": 323,
+        "model_only_fraud": 20,
+        "reference_only_fraud": 12
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 852,
+        "shared_fraud": 434,
+        "model_fraud": 464,
+        "reference_fraud": 445,
+        "model_only_fraud": 30,
+        "reference_only_fraud": 11
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 43,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 92,
+        "shared_fraud": 89,
+        "model_fraud": 97,
+        "reference_fraud": 97,
+        "model_only_fraud": 8,
+        "reference_only_fraud": 8
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 480,
+        "shared_fraud": 455,
+        "model_fraud": 469,
+        "reference_fraud": 474,
+        "model_only_fraud": 14,
+        "reference_only_fraud": 19
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 953,
+        "shared_fraud": 828,
+        "model_fraud": 853,
+        "reference_fraud": 865,
+        "model_only_fraud": 25,
+        "reference_only_fraud": 37
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 43,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 28,
+        "shared_fraud": 27,
+        "model_fraud": 95,
+        "reference_fraud": 99,
+        "model_only_fraud": 68,
+        "reference_only_fraud": 72
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 354,
+        "shared_fraud": 334,
+        "model_fraud": 455,
+        "reference_fraud": 447,
+        "model_only_fraud": 121,
+        "reference_only_fraud": 113
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 732,
+        "shared_fraud": 638,
+        "model_fraud": 795,
+        "reference_fraud": 754,
+        "model_only_fraud": 157,
+        "reference_only_fraud": 116
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 43,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 89,
+        "shared_fraud": 87,
+        "model_fraud": 97,
+        "reference_fraud": 98,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 11
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 467,
+        "shared_fraud": 442,
+        "model_fraud": 474,
+        "reference_fraud": 469,
+        "model_only_fraud": 32,
+        "reference_only_fraud": 27
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 921,
+        "shared_fraud": 803,
+        "model_fraud": 865,
+        "reference_fraud": 853,
+        "model_only_fraud": 62,
+        "reference_only_fraud": 50
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 44,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 88,
+        "model_fraud": 93,
+        "reference_fraud": 95,
+        "model_only_fraud": 5,
+        "reference_only_fraud": 7
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 473,
+        "shared_fraud": 350,
+        "model_fraud": 360,
+        "reference_fraud": 357,
+        "model_only_fraud": 10,
+        "reference_only_fraud": 7
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 895,
+        "shared_fraud": 458,
+        "model_fraud": 469,
+        "reference_fraud": 467,
+        "model_only_fraud": 11,
+        "reference_only_fraud": 9
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 44,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 73,
+        "shared_fraud": 66,
+        "model_fraud": 84,
+        "reference_fraud": 92,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 26
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 381,
+        "shared_fraud": 255,
+        "model_fraud": 287,
+        "reference_fraud": 283,
+        "model_only_fraud": 32,
+        "reference_only_fraud": 28
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 698,
+        "shared_fraud": 348,
+        "model_fraud": 393,
+        "reference_fraud": 399,
+        "model_only_fraud": 45,
+        "reference_only_fraud": 51
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 44,
+    "window": "development_late",
+    "status": "development",
+    "targets": 35433,
+    "fraud": 1142,
+    "eval_ids_sha256": "b8a56ad8d77f83039d2af6a56b50538aa7a112554d90b480df1bc8ce689aa117",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 82,
+        "shared_fraud": 78,
+        "model_fraud": 95,
+        "reference_fraud": 92,
+        "model_only_fraud": 17,
+        "reference_only_fraud": 14
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 449,
+        "shared_fraud": 338,
+        "model_fraud": 357,
+        "reference_fraud": 356,
+        "model_only_fraud": 19,
+        "reference_only_fraud": 18
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 858,
+        "shared_fraud": 451,
+        "model_fraud": 467,
+        "reference_fraud": 469,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 18
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 95,
+        "shared_fraud": 92,
+        "model_fraud": 97,
+        "reference_fraud": 97,
+        "model_only_fraud": 5,
+        "reference_only_fraud": 5
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 483,
+        "shared_fraud": 447,
+        "model_fraud": 463,
+        "reference_fraud": 463,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 16
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 962,
+        "shared_fraud": 837,
+        "model_fraud": 860,
+        "reference_fraud": 862,
+        "model_only_fraud": 23,
+        "reference_only_fraud": 25
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 42,
+        "shared_fraud": 42,
+        "model_fraud": 89,
+        "reference_fraud": 98,
+        "model_only_fraud": 47,
+        "reference_only_fraud": 56
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 391,
+        "shared_fraud": 359,
+        "model_fraud": 438,
+        "reference_fraud": 458,
+        "model_only_fraud": 79,
+        "reference_only_fraud": 99
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 860,
+        "shared_fraud": 715,
+        "model_fraud": 809,
+        "reference_fraud": 776,
+        "model_only_fraud": 94,
+        "reference_only_fraud": 61
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_early",
+    "status": "exploratory",
+    "targets": 59054,
+    "fraud": 2550,
+    "eval_ids_sha256": "a0344556f6ee0d618afb2ef5280b436ef18bb4a73a3bbfbe0dd75aef04ce7916",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 91,
+        "shared_fraud": 88,
+        "model_fraud": 97,
+        "reference_fraud": 97,
+        "model_only_fraud": 9,
+        "reference_only_fraud": 9
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 469,
+        "shared_fraud": 435,
+        "model_fraud": 463,
+        "reference_fraud": 465,
+        "model_only_fraud": 28,
+        "reference_only_fraud": 30
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 923,
+        "shared_fraud": 807,
+        "model_fraud": 862,
+        "reference_fraud": 854,
+        "model_only_fraud": 55,
+        "reference_only_fraud": 47
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 93,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 7,
+        "reference_only_fraud": 7
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 477,
+        "shared_fraud": 409,
+        "model_fraud": 415,
+        "reference_fraud": 423,
+        "model_only_fraud": 6,
+        "reference_only_fraud": 14
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 928,
+        "shared_fraud": 532,
+        "model_fraud": 546,
+        "reference_fraud": 542,
+        "model_only_fraud": 14,
+        "reference_only_fraud": 10
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 71,
+        "shared_fraud": 70,
+        "model_fraud": 99,
+        "reference_fraud": 99,
+        "model_only_fraud": 29,
+        "reference_only_fraud": 29
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 392,
+        "shared_fraud": 320,
+        "model_fraud": 363,
+        "reference_fraud": 351,
+        "model_only_fraud": 43,
+        "reference_only_fraud": 31
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 686,
+        "shared_fraud": 401,
+        "model_fraud": 449,
+        "reference_fraud": 459,
+        "model_only_fraud": 48,
+        "reference_only_fraud": 58
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_middle",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1025,
+    "eval_ids_sha256": "6b032b25410f0bb12fc5e0eb2661cc85df8209b622bb69448ebbc61c421f3416",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 88,
+        "shared_fraud": 88,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 12,
+        "reference_only_fraud": 12
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 464,
+        "shared_fraud": 405,
+        "model_fraud": 423,
+        "reference_fraud": 417,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 12
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 887,
+        "shared_fraud": 526,
+        "model_fraud": 542,
+        "reference_fraud": 544,
+        "model_only_fraud": 16,
+        "reference_only_fraud": 18
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 95,
+        "shared_fraud": 63,
+        "model_fraud": 68,
+        "reference_fraud": 68,
+        "model_only_fraud": 5,
+        "reference_only_fraud": 5
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 461,
+        "shared_fraud": 319,
+        "model_fraud": 337,
+        "reference_fraud": 324,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 5
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 903,
+        "shared_fraud": 441,
+        "model_fraud": 464,
+        "reference_fraud": 461,
+        "model_only_fraud": 23,
+        "reference_only_fraud": 20
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 75,
+        "shared_fraud": 47,
+        "model_fraud": 66,
+        "reference_fraud": 70,
+        "model_only_fraud": 19,
+        "reference_only_fraud": 23
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 339,
+        "shared_fraud": 226,
+        "model_fraud": 287,
+        "reference_fraud": 249,
+        "model_only_fraud": 61,
+        "reference_only_fraud": 23
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 672,
+        "shared_fraud": 300,
+        "model_fraud": 375,
+        "reference_fraud": 340,
+        "model_only_fraud": 75,
+        "reference_only_fraud": 40
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 44,
+    "window": "outer_late",
+    "status": "exploratory",
+    "targets": 29527,
+    "fraud": 1036,
+    "eval_ids_sha256": "2706716288ff6225ef0c963ba1fe0012fa952a34ea81da4d5b7823890baa90d1",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 91,
+        "shared_fraud": 62,
+        "model_fraud": 68,
+        "reference_fraud": 70,
+        "model_only_fraud": 6,
+        "reference_only_fraud": 8
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 439,
+        "shared_fraud": 299,
+        "model_fraud": 324,
+        "reference_fraud": 317,
+        "model_only_fraud": 25,
+        "reference_only_fraud": 18
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 846,
+        "shared_fraud": 425,
+        "model_fraud": 461,
+        "reference_fraud": 447,
+        "model_only_fraud": 36,
+        "reference_only_fraud": 22
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_logistic",
+    "reference": "cat_stack_root_logistic",
+    "budget": 65536,
+    "seed": 44,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 93,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 7,
+        "reference_only_fraud": 7
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 475,
+        "shared_fraud": 445,
+        "model_fraud": 463,
+        "reference_fraud": 468,
+        "model_only_fraud": 18,
+        "reference_only_fraud": 23
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 962,
+        "shared_fraud": 820,
+        "model_fraud": 844,
+        "reference_fraud": 847,
+        "model_only_fraud": 24,
+        "reference_only_fraud": 27
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_ensemble_gnn",
+    "reference": "cat_ensemble_root",
+    "budget": 65536,
+    "seed": 44,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 18,
+        "shared_fraud": 17,
+        "model_fraud": 91,
+        "reference_fraud": 97,
+        "model_only_fraud": 74,
+        "reference_only_fraud": 80
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 389,
+        "shared_fraud": 356,
+        "model_fraud": 444,
+        "reference_fraud": 455,
+        "model_only_fraud": 88,
+        "reference_only_fraud": 99
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 850,
+        "shared_fraud": 714,
+        "model_fraud": 814,
+        "reference_fraud": 794,
+        "model_only_fraud": 100,
+        "reference_only_fraud": 80
+      }
+    }
+  },
+  {
+    "phase": "ensemble_control",
+    "model": "cat_stack_root_logistic",
+    "reference": "catboost_union",
+    "budget": 65536,
+    "seed": 44,
+    "window": "test",
+    "status": "exploratory",
+    "targets": 118108,
+    "fraud": 4064,
+    "eval_ids_sha256": "5ee0ab4d5e34f9689b5d928dbb55a87039daf321708c3042201eed0ed9c060ed",
+    "top_k": {
+      "100": {
+        "alerts_per_model": 100,
+        "shared_alerts": 93,
+        "shared_fraud": 93,
+        "model_fraud": 100,
+        "reference_fraud": 100,
+        "model_only_fraud": 7,
+        "reference_only_fraud": 7
+      },
+      "500": {
+        "alerts_per_model": 500,
+        "shared_alerts": 452,
+        "shared_fraud": 426,
+        "model_fraud": 468,
+        "reference_fraud": 460,
+        "model_only_fraud": 42,
+        "reference_only_fraud": 34
+      },
+      "1000": {
+        "alerts_per_model": 1000,
+        "shared_alerts": 916,
+        "shared_fraud": 782,
+        "model_fraud": 847,
+        "reference_fraud": 823,
+        "model_only_fraud": 65,
+        "reference_only_fraud": 41
+      }
+    }
+  }
+]
