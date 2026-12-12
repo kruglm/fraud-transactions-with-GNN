@@ -194,26 +194,25 @@ def plots(rows, relations, variants, curves, paired, out):
                          'axes.spines.top': False, 'axes.axisbelow': True})
     colors = ('#166b72', '#425d86', '#b46b42', '#856084', '#5a7653', '#853d4e')
 
-    def save(fig, name):
-        fig.tight_layout()
+    def save(fig, name, rect=None):
+        fig.tight_layout(rect=rect)
         fig.savefig(out / f'{name}.pdf', metadata={'CreationDate': None, 'ModDate': None})
         fig.savefig(out / f'{name}.png', dpi=185)
         plt.close(fig)
 
     def window_effects(name, comparisons, labels, title=None):
+        periods = dict(zip(('outer_early', 'outer_middle', 'outer_late', 'test'), range(4)))
         groups = [[row for row in paired if (row['phase'], row['budget'], row['model'], row['reference']) == choice[:4]
-                   and row['block_days'] == 1] for choice in comparisons]
+                   and row['block_days'] == 1 and row['window'] in periods] for choice in comparisons]
         if not all(groups):
             return
-        periods = dict(zip(('outer_early', 'outer_middle', 'outer_late', 'test'), range(4)))
         seeds = sorted({row['seed'] for group in groups for row in group})
         panel_rows = len(comparisons)//2
         fig, grid = plt.subplots(panel_rows, 2, sharex=True, sharey=True, squeeze=False,
                                  figsize=(9., 4.1 + (panel_rows-1)*3.0))
         for ax, effects, choice in zip(grid.flat, groups, comparisons):
             for i, seed in enumerate(seeds):
-                subset = sorted((row for row in effects if row['seed'] == seed and row['window'] in periods),
-                                key=lambda row: periods[row['window']])
+                subset = sorted((row for row in effects if row['seed'] == seed), key=lambda row: periods[row['window']])
                 if not subset:
                     continue
                 positions = [periods[row['window']] + (i-(len(seeds)-1)/2)*.22 for row in subset]
@@ -229,10 +228,11 @@ def plots(rows, relations, variants, curves, paired, out):
         grid[0, 0].invert_yaxis()
         for ax in grid[-1]:
             ax.set_xlabel('Разность AP и дневной 95% интервал')
-        grid[-1, -1].legend(frameon=False, loc='best', fontsize=8)
+        handles, names = grid[-1, -1].get_legend_handles_labels()
+        fig.legend(handles, names, ncols=len(names), loc='lower center', frameon=False, fontsize=9)
         if title:
             fig.suptitle(title)
-        save(fig, name)
+        save(fig, name, rect=(0., .07, 1., 1.))
 
     def diagram(name, columns, subtitles):
         fig, ax = plt.subplots(figsize=(9.2, 3.25))
