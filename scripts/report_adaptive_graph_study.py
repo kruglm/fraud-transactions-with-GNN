@@ -227,6 +227,13 @@ def plots(rows, relations, variants, curves, paired, out):
         ('Внутреннее окно', 'Коэффициент поправки\nи выбор маршрута'),
         ('Поздние периоды', 'Оценка на тех же ID\nчто и у контролей'),
     ], ('Хронологическая графовая коррекция', 'Контроли включают CatBoost A, CatBoost A+B и табличную остаточную модель.'))
+    if any(row['model'] == 'cat_stack_logistic' for row in rows):
+        diagram('stacking_protocol', [
+            ('Одинаковые метки A+B', 'CatBoost по полям\nи GNN по истории'),
+            ('Два логита', 'Обе модели оценивают\nвнутреннее окно'),
+            ('Стекинг', 'Стандартизация и\nлогистическая регрессия'),
+            ('Поздние периоды', 'Два новых логита\nи фиксированный стек'),
+        ], ('Независимые прогнозы CatBoost и GNN', 'Логистический стек обучается на отдельном временном окне после участка выбора эпохи.'))
 
     if relations:
         names = [entry['relation'] for entry in relations]
@@ -407,6 +414,38 @@ def plots(rows, relations, variants, curves, paired, out):
         ax.invert_yaxis()
         ax.grid(axis='x', alpha=.25)
         save(fig, 'hybrid_effects')
+    findings = (
+        ('matched_messages', 'full', 'neighbor_only', 'neighbor_root_matched',
+         'Сообщения против корневого контроля\n354 324 метки'),
+        ('hybrids', 65536, 'cat_stack_logistic', 'catboost_union',
+         'Стекинг против CatBoost A+B\n65 536 меток'),
+    )
+    comparisons = [[row for row in paired if (row['phase'], row['budget'], row['model'], row['reference']) == choice[:4]
+                    and row['block_days'] == 1] for choice in findings]
+    if all(comparisons):
+        period_names = {'outer_early': 'Ранний', 'outer_middle': 'Средний', 'outer_late': 'Поздний', 'test': 'Тест'}
+        seeds = sorted({row['seed'] for group in comparisons for row in group})
+        fig, axes = plt.subplots(1, 2, sharey=True, figsize=(9., 4.1))
+        for ax, effects, choice in zip(axes, comparisons, findings):
+            for i, seed in enumerate(seeds):
+                subset = sorted((row for row in effects if row['seed'] == seed and row['window'] in period_names),
+                                key=lambda row: list(period_names).index(row['window']))
+                if not subset:
+                    continue
+                positions = [list(period_names).index(row['window']) + (i-(len(seeds)-1)/2)*.22 for row in subset]
+                color = colors[i % len(colors)]
+                for position, row in zip(positions, subset):
+                    if row['interval_95'] is not None:
+                        ax.hlines(position, *row['interval_95'], color=color, lw=1.4)
+                ax.scatter([row['ap_delta'] for row in subset], positions, c=color,
+                           marker=('o', 's', 'D')[i % 3], label=f'Seed {seed}', zorder=3)
+            ax.axvline(0, color='#696969', lw=1., ls='--')
+            ax.set(yticks=range(len(period_names)), yticklabels=list(period_names.values()),
+                   xlabel='Разность AP и дневной 95% интервал', title=choice[4])
+            ax.grid(axis='x', alpha=.25)
+        axes[0].invert_yaxis()
+        axes[1].legend(frameon=False, loc='best', fontsize=8)
+        save(fig, 'main_findings')
     cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
     if cascade:
@@ -420,14 +459,14 @@ def plots(rows, relations, variants, curves, paired, out):
             if route:
                 ax.plot([row['graph_fraction']*100 for row in route], [row[AP] for row in route], marker='o',
                         color=colors[i], label=label)
-        for i, name in enumerate(('catboost_A', 'catboost_union'), 2):
+        for i, (name, label) in enumerate((('catboost_A', 'CatBoost A'), ('catboost_union', 'CatBoost A+B')), 2):
             anchor = next((row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                            and row['model'] == name), None)
             if anchor is not None:
-                ax.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=name.replace('_', ' '))
+                ax.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=label)
         ax.set(xlabel='Фактические вызовы графовой модели, %', ylabel='AP на разведочном тесте',
                title='Бюджет каскада при 65 536 доступных метках')
-        ax.legend(frameon=False, fontsize=9)
+        ax.legend(frameon=False, fontsize=9, loc='center right', bbox_to_anchor=(.995, .67))
         ax.grid(alpha=.3)
         save(fig, 'cascade_budget')
     if len(full) > 1:
@@ -501,6 +540,25 @@ def paired_results(paths):
     return list(rows.values())
 
 
+def seed_effects(rows):
+    keys = ('phase', 'budget', 'window', 'status', 'model', 'reference', 'eval_ids_sha256', 'block_days')
+    groups = {}
+    for row in rows:
+        groups.setdefault(tuple(row[key] for key in keys), []).append(row)
+    for key, group in sorted(groups.items(), key=lambda item: tuple(map(str, item[0]))):
+        group.sort(key=lambda row: row['seed'])
+        deltas = [row['ap_delta'] for row in group]
+        intervals = [row['interval_95'] for row in group if row['interval_95'] is not None]
+        yield {**dict(zip(keys, key)), 'targets': group[0]['targets'], 'seeds': ' '.join(str(row['seed']) for row in group),
+               'n_seeds': len(group), 'mean_ap_delta': statistics.mean(deltas),
+               'sd_ap_delta': statistics.stdev(deltas) if len(deltas) > 1 else None,
+               'min_ap_delta': min(deltas), 'max_ap_delta': max(deltas),
+               'positive_point_estimates': sum(delta > 0 for delta in deltas),
+               'negative_point_estimates': sum(delta < 0 for delta in deltas),
+               'available_intervals': len(intervals), 'intervals_above_zero': sum(lo > 0 for lo, _ in intervals),
+               'intervals_below_zero': sum(hi < 0 for _, hi in intervals)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
@@ -518,9 +576,9 @@ def main():
                                                       'time_bounds', 'configuration_sha256', 'ended_at')})
     relations = relation_rows(args.runs)
     write_csv(args.out / 'metrics.csv', rows)
+    tables = args.out / 'tables'
+    tables.mkdir(exist_ok=True)
     if rows:
-        tables = args.out / 'tables'
-        tables.mkdir(exist_ok=True)
         for phase in sorted({row['phase'] for row in rows}):
             write_csv(tables / f'{phase}.csv', [row for row in primary_rows(rows) if row['phase'] == phase])
         write_csv(tables / 'temporal_windows.csv', [row for row in rows if row['split'] in WINDOWS])
@@ -532,6 +590,7 @@ def main():
     pair_paths = sorted((args.runs / 'paired').glob('*.json'))
     paired = paired_results(pair_paths)
     write_csv(args.out / 'paired_effects.csv', paired)
+    write_csv(tables / 'paired_seed_summary.csv', list(seed_effects(paired)))
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
                 'audit/cache_benchmark.json',
                 *(str(path.relative_to(args.runs)) for path in pair_paths),

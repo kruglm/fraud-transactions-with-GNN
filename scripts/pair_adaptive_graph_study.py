@@ -107,11 +107,13 @@ def pair_models(phase, names):
                       if ref in names and name != ref]
         components = [(name, 'cat_ensemble_gnn') for name in ('cat_blend_probability', 'cat_blend_logit', 'cat_stack_logistic')
                       if 'cat_ensemble_gnn' in names and name in names]
+        strengthened = [(name, 'catboost_rare_history') for name in ('cat_blend_logit', 'cat_stack_logistic')
+                        if {name, 'catboost_rare_history'} <= names]
         embeddings = [(name, ref) for name in sorted(names) if name.startswith('adaptembed_rare_')
                       for ref in (f'adaptembed_old_raw_{name.rsplit("_", 1)[1]}',
                                   f'adaptembed_mlp_raw_{name.rsplit("_", 1)[1]}', 'lightgbm_union')
                       if ref in names and (ref != 'lightgbm_union' or name.endswith('_lightgbm'))]
-        return main + correction + components + embeddings
+        return main + correction + components + strengthened + embeddings
     if phase == 'crossfit':
         return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_crossfit_')
                 for ref in ('catboost_union', 'cat_correction_crossfit_mlp') if ref in names and name != ref]
