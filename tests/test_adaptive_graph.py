@@ -7,10 +7,12 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+from analyze_adaptive_hybrid_errors import rank_ap_contributions
 from audit_adaptive_graph import audit_relations
 from fraudgnn.adaptive_graph import AdaptiveGraphIndex, graph_diagnostics, same_edge_history
 from fraudgnn.graph import TransactionGraph
@@ -35,6 +37,14 @@ def fixture(include_future=True, missing="drop"):
 
 
 class AdaptiveGraphTest(unittest.TestCase):
+    def test_rank_contributions_sum_to_ap_when_a_tie_spans_a_boundary(self):
+        labels = np.tile([0, 1], 70)
+        scores = np.r_[np.full(101, 2), np.full(39, 1)]
+        for order in (np.arange(140), np.r_[np.arange(100, -1, -1), np.arange(101, 140)]):
+            portions = rank_ap_contributions(labels, scores, order)
+            self.assertEqual(portions[0], (1, 100, 0.0))
+            self.assertAlmostEqual(sum(value for _, _, value in portions), average_precision_score(labels, scores))
+
     def test_seed_average_uses_the_same_observation_blocks_for_each_model_run(self):
         left, right = "full_gnn", "full_entity_matched"
         train = {"sha256_ordered_ids_int64_le": "same labels"}

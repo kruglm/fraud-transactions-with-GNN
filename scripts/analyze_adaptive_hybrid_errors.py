@@ -30,6 +30,7 @@ ROOT_COMPARISONS = (
     ('cat_ensemble_gnn', 'cat_ensemble_root'),
     ('cat_stack_root_logistic', 'catboost_union'),
 )
+RANK_BOUNDARIES = (100, 500, 1000, 5000, 20000)
 
 
 def alert_overlap(labels, left, right, cap):
@@ -40,6 +41,20 @@ def alert_overlap(labels, left, right, cap):
     return {'alerts_per_model': len(left), 'shared_alerts': len(shared), 'shared_fraud': shared_positive,
             'model_fraud': left_positive, 'reference_fraud': right_positive,
             'model_only_fraud': left_positive-shared_positive, 'reference_only_fraud': right_positive-shared_positive}
+
+
+def rank_ap_contributions(labels, scores, order):
+    """Partition AP by the end rank of each distinct score threshold."""
+    if not len(order):
+        return []
+    ordered_scores = scores[order]
+    ends = np.r_[np.flatnonzero(np.diff(ordered_scores)), len(order) - 1]
+    hits = np.cumsum(labels[order])[ends]
+    contributions = (hits / (ends + 1)) * (np.diff(hits, prepend=0) / max(1, hits[-1]))
+    upper = [edge for edge in RANK_BOUNDARIES if edge < len(order)] + [len(order)]
+    prefix = np.searchsorted(ends + 1, upper, side='right')
+    return [(lo + 1, hi, float(contributions[start:stop].sum()))
+            for lo, hi, start, stop in zip([0, *upper[:-1]], upper, np.r_[0, prefix[:-1]], prefix)]
 
 
 def residual_distribution(labels, difference):
@@ -85,6 +100,9 @@ def summarize(group, phase, budget, seed):
         meta, scores, cohort_hash = score_window(group, names, window)
         labels = meta.isFraud.to_numpy()
         ordered = {name: ranked_indices(values, meta.TransactionID.to_numpy()) for name, values in scores.items()}
+        if phase == 'ensemble_control':
+            contributions = {name: rank_ap_contributions(labels, values, ordered[name])
+                             for name, values in scores.items()}
         for model, reference in comparisons:
             row = {'phase': phase, 'model': model, 'reference': reference, 'budget': budget, 'seed': seed,
                    'window': window, 'status': 'exploratory' if window in OUTER else 'development',
@@ -96,6 +114,11 @@ def summarize(group, phase, budget, seed):
                 if model in variants:
                     row['lambda_sensitivity'] = coefficient_sensitivity(labels, scores[reference], scores[model],
                                                                         variants[model])
+            if phase == 'ensemble_control':
+                row['ap_by_rank_range'] = [
+                    {'rank_start': lo, 'rank_end': hi, 'model_ap_contribution': left,
+                     'reference_ap_contribution': right, 'ap_delta': left - right}
+                    for (lo, hi, left), (_, _, right) in zip(contributions[model], contributions[reference])]
             output.append(row)
     return output
 
