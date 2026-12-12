@@ -12,3 +12,7 @@ results/temporal/
 kaggle.json
 access_token
 .env
+
+/paper/*.log
+/paper/*.blg
+/slides/*.log

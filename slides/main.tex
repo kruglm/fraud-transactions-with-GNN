@@ -1,93 +1,157 @@
 \documentclass[aspectratio=169,11pt]{beamer}
-\input{course_style.tex}
-\title{\ProjectTitle}
+\input{final_style.tex}
 
 \begin{document}
-\CourseCover{typed_history.pdf}{Сравниваем ценность истории в графовом и табличном представлениях.}
-
-\begin{frame}{Хронология отделяет настройку от проверки переноса}
-  \CourseLead{Доля мошеннических транзакций 3,50\,\%. Качество ранжирования измеряем по Average Precision (AP).}
-  \CourseGraphic[.61\textheight]{time_protocol.pdf}
-  \CourseTakeaway{Обе поздние части validation отложены до фиксации моделей.}
+\begin{frame}[plain]
+\centering
+{\small\color{coursemuted}\University\\\Faculty\par}
+\vfill
+{\Large\bfseries\ProjectTitle\par}
+\medskip
+{\small \ProjectGroup\quad$\cdot$\quad\ProjectSupervisor\par}
+\vfill
+\Chart[.23\textheight]{intro}
+\vfill
+\Accent{Когда прошлые платежи помогают ранжировать новые?}
 \end{frame}
 
-\begin{frame}{Разные модели получают один доступный граф истории}
-  \CourseIdea
+\begin{frame}{Совпадение одного поля ещё не означает общую историю}
+\Top{Условный пример. Для операции в 10:00 допустимы только более ранние строки.}
+\Chart{events}
+\Bottom{Общий адрес или тип карты может связать разных покупателей.}
 \end{frame}
 
-\begin{frame}{У сообщений есть собственный контроль Root-only}
-  \CourseLead{\(\Delta t=t_v-t_u\) — возраст соседа \(u\) относительно текущей транзакции \(v\).}
-  \CourseGraphic[.60\textheight]{neighborhood_encoder.pdf}
-  \CourseTakeaway{Отключение сообщений оставляет путь от признаков корня к скору.}
+\begin{frame}{Модель учится на примерах, а проверяется по ранжированию}
+\Top{У операции \(i\) есть признаки \(x_i\), время \(t_i\) и ответ \(y_i\in\{0,1\}\). Единица означает мошенничество.}
+\centering
+\(\displaystyle \mathcal H_i=\{j:t_j<t_i\},\qquad p_i=\sigma(f_\theta(x_i,\mathcal H_i))\)
+\par\smallskip
+{\small \(\mathcal H_i\) — прошлые строки без ответов. Модель \(f_\theta\) даёт логит, сигмоида \(\sigma\) — оценку риска.}
+\vfill
+\begin{columns}[T,onlytextwidth]
+\column{.51\textwidth}\centering
+\Accent{Обучение сети}
+\[\min_{\theta}\ \sum_i -w_{y_i}\log q_i\]
+{\small \(q_i=p_i\) при \(y_i=1\), иначе \(q_i=1-p_i\). \(w_{y_i}\) — вес класса, \(\theta\) — параметры.}
+\column{.47\textwidth}\centering
+\Accent{Проверка очереди}
+\[\mathrm{AP}=\sum_k P_k(R_k-R_{k-1})\]
+{\small \(P_k\) — точность, \(R_k\) — полнота при пороге \(k\), \(R_0=0\).}
+\end{columns}
+\Bottom{Средняя точность (AP) учитывает положение всех найденных нарушений.}
 \end{frame}
 
-\begin{frame}{Усложнение агрегатора увеличивает стоимость обучения}
-  \CourseLead{Этап B. Ранняя validation из 12\,288 объектов, одинаковые 32\,768 меток и три seed.}
-  \CourseGraphic[.59\textheight]{stage_b_aggregation.pdf}
-  \CourseTakeaway{Transformer обучался в 7,3 раза дольше взвешенного среднего при близкой AP.}
+\begin{frame}{На полной разметке отдельная сеть уступила CatBoost}
+\Top{IEEE-CIS, \mN{} операций, \mPct\,\% мошеннических. После \mFits{} обучений проверили разные бюджеты на общем тесте. Для каждой точки одно обучение.}
+\Chart[.46\textheight]{scale}
+\Bottom{При \mTrain{} метках AP бустинга равна \mCatAP{}, графовой сети (GNN) — \mFullAP{}.}
+\Source{Бустинг — Liudmila Prokhorenkova, 2018.\quad Агрегация соседей — William Hamilton, 2017.}
 \end{frame}
 
-\ifCourseFinal
-\begin{frame}{Финалисты проверены на общем тесте и пяти seed}
-  \CourseLead{Этап C. 65\,536 размеченных операций, общий разведочный тест из 118\,108 транзакций.}
-  \CourseGraphic[.59\textheight]{stage_c_ap.pdf}
-  \CourseTakeaway{\CourseFinalAP}
+\begin{frame}{Правило связи определяет, от кого поступит сообщение}
+\Top{Первая позиция — код карты, вторая — адрес. Все кандидаты старше цели.}
+\Chart[.49\textheight]{edges}
+\Bottom{G2 требует полного совпадения ключа. G4 понижает приоритет частых значений.}
+\Source{Отбор соседей — Yingtong Dou, 2020.\quad Обучение структуры графа — Luca Franceschi, 2019.}
 \end{frame}
 
-\begin{frame}{Вклад сообщений сравниваем по плотности истории}
-  \CourseLead{Разность AP относительно согласованного Root-only. Точка означает seed, штрих — среднее.}
-  \CourseGraphic[.55\textheight]{stage_c_error.pdf}
-  \CourseTakeaway{\CourseFinalError}
+\begin{frame}{У мошеннических целей меняется состав соседей}
+\Top{Аудит \mAudit{} обучающих целей. Слева усредняем доли по мошенническим целям с историей. Справа учитываем все цели.}
+\Chart[.51\textheight]{structure}
+\Bottom{В G2 доля выросла с \mShareZero{} до \mShareTwo\,\% при охвате \mCover\,\%. Метки в сообщения не входят.}
 \end{frame}
 
-\begin{frame}{У графового обхода есть измеримая цена}
-  \CourseLead{Этап C. AP и время скоринга после построения индекса. Контур отмечает границу Парето.}
-  \CourseGraphic[.57\textheight]{stage_c_cost.pdf}
-  \CourseTakeaway{\CourseFinalCosts}
-\end{frame}
-\else
-\begin{frame}{Ранняя validation служит для отбора финалистов}
-  \CourseLead{Этап B. Отобранные модели на одинаковых 32\,768 метках и трёх seed.}
-  \CourseGraphic[.60\textheight]{stage_b_comparison.pdf}
-  \CourseTakeaway{Neighbor-only получил 0,5039 AP, MLP — 0,5078.}
+\begin{frame}{Вклад сообщений измеряем относительно той же сети без них}
+\Top{Сохраняем признаки, ширину 64, функцию потерь, выбор эпохи и обучающие строки.}
+\begin{columns}[c,onlytextwidth]
+\column{.42\textwidth}
+\Accent{Корневая сеть}
+\[h_i\ \longrightarrow\ z_i^{\,0}\]
+\Accent{Графовая сеть G2}
+\[h_i,\ \sum_{j\in C_i}\alpha_{ij}v_{ij}\ \longrightarrow\ z_i^{\,G}\]
+{\footnotesize \(h_i\) — код цели, \(C_i\) — до 20 соседей, \(v_{ij}\) — сообщение, \(\alpha_{ij}\) — его вес.}
+\column{.53\textwidth}
+\centering
+{\small \(z_i^{\,0}\) и \(z_i^{\,G}\) — оценки до преобразования в вероятность.\par}
+\medskip
+\begin{tabular}{@{}lr@{}}\toprule
+Сеть & AP на тесте\\ \midrule
+Без сообщений & \mLocal\\
+С сообщениями & \mSolo\\ \midrule
+Разность & \Accent{\mSoloDiff}\\ \bottomrule
+\end{tabular}\par
+\smallskip
+{\scriptsize \mBase{} меток до 48\,\%, три повтора.}
+\end{columns}
+\Bottom{Суточный 95\,\%-й блочный интервал средней разности равен \mSoloCI{}.}
 \end{frame}
 
-\begin{frame}{При одном бюджете алертов модели находят разные операции}
-  \CourseLead{Прежняя серия временных сообщений. По 100 алертов на модель, разведочный тест, пять seed.}
-  \CourseGraphic[.55\textheight]{historical_alerts.pdf}
-  \CourseTakeaway{В среднем 31,4 случая fraud нашли обе модели.}
-  \CourseNote{Сравнение временной GNN ширины 32 и LightGBM с явной историей.}
+\begin{frame}{Стекинг объединяет два прогноза на более позднем окне}
+\Top{Обе базовые модели получают одни и те же \mBase{} меток. В контрольной ветви сеть использует только признаки текущей строки.}
+\Chart[.45\textheight]{hybrid}
+\Bottom{Логистическая регрессия получает ещё \mMeta{} меток после выбора эпохи.}
+\Source{Стекинг — David Wolpert, 1992.\quad Гибрид деревьев и графовых сетей — Sergei Ivanov, 2021.}
 \end{frame}
 
-\begin{frame}{Ранний результат уже различает стоимость архитектур}
-  \CourseLead{Этап B. AP и время на одном окне из 12\,288 операций. Контур отмечает границу Парето.}
-  \CourseGraphic[.57\textheight]{stage_b_cost.pdf}
-  \CourseTakeaway{Сравнение времени переносим на общий тест только после фиксации финалистов.}
+\begin{frame}{Разность AP двух стекингов равна \mExtraDiff{}}
+\Top{Три повтора на последних \mTest{} операциях. Первый шаг включает обучение метамодели, второй сохраняет её бюджет.}
+\Chart[.47\textheight]{gain}
+\Bottom{Суточный интервал вклада сообщений \mExtraCI{}.}
+\Source{При прямом обучении CatBoost на \mAug{} метках получено \mAugAP{} AP.}
 \end{frame}
-\fi
 
-\begin{frame}{Вклад сообщений проверяет парное сравнение}
-  \CourseLead{Ширина, общие поля, схема обучения и транзакции оценки согласованы.}
-  \medskip
-  \centering\small
-  \begin{tabular}{lcc}
-    \toprule
-    Согласованный вариант & Таблицы и частоты сущностей & Сообщения \\
-    \midrule
-    Root-only & --- & --- \\
-    Entity-only & \(\checkmark\) & --- \\
-    Neighbor-only & --- & \(\checkmark\) \\
-    Full GNN & \(\checkmark\) & \(\checkmark\) \\
-    \bottomrule
-  \end{tabular}\par
-  \vfill
-  \raggedright
-  \ifCourseFinal
-    \CourseTakeaway{\CourseFinalPaired}
-    \CourseNote{Порядок чисел: два отложенных окна и разведочный IEEE-CIS test.}
-  \else
-    \CourseTakeaway{Поздние окна показывают, сохраняется ли ранжирование после смены периода.}
-    \CourseNote{Текущая версия F-talk включает проверенные этапы A и B.}
-  \fi
+\begin{frame}{Основной выигрыш приходится на места 1\,001--5\,000}
+\Top{Из вклада каждого диапазона в AP графового стекинга вычитаем вклад тех же мест у корневого.}
+\Chart[.46\textheight]{ranks}
+\Bottom{Точность среди первой тысячи снизилась с \mRootPrec{} у корневого стекинга до \mStackPrec{} у графового.}
+\end{frame}
+
+\begin{frame}{Расчёт сообщений почти удваивает время стекинга}
+\Top{Обработка \mTest{} строк при готовом индексе на Tesla T4 и двух ядрах процессора. Пунктир соединяет недоминируемые варианты.}
+\Chart[.50\textheight]{pareto}
+\Bottom{Корневой стекинг занимает \mRootSeconds{} с, графовый — \mStackSeconds{} с. Стоимость зависит от числа кандидатов.}
+\end{frame}
+
+\begin{frame}{Польза истории зависит от периода и бюджета проверок}
+\Top{На повторно изученном тесте для двух стекингов показаны средние по трём состояниям. Графовая модель использует составные ключи G2.}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lrr@{}}\toprule
+Критерий & Корневой & Графовый G2\\ \midrule
+Средняя точность (AP) & \mRoot{} & \Accent{\mStack}\\
+Точность среди 1\,000 & \Accent{\mRootPrec} & \mStackPrec\\
+Время на тест, с & \Accent{\mRootSeconds} & \mStackSeconds\\ \bottomrule
+\end{tabular}
+\end{center}
+\Bottom{Для тысячи проверок предпочтителен корневой стекинг. Перенос на новый поток требует независимой проверки.}
+\end{frame}
+
+\appendix
+\begin{frame}{Резерв. Разметка базовых моделей и стекинга}
+\Top{Порядок временных блоков в двух основных сериях. Ширина блоков условна.}
+\Chart[.45\textheight]{protocol}
+\Bottom{В стекинге \mCheck{} меток используются для выбора эпохи до обучения метамодели.}
+\end{frame}
+
+\begin{frame}{Резерв. Выбор длины блока не меняет знак эффекта на тесте}
+\Top{В каждой из 5\,000 выборок временные блоки общие для всех моделей и трёх повторов.}
+\Chart[.52\textheight]{stack}
+\Bottom{Интервалы условны на обученных моделях и фиксированном периоде.}
+\end{frame}
+
+\begin{frame}{Резерв. Контроли дополнительной разметки и структуры}
+\Top{Общая граница 48\,\%, тест 80--100\,\%. Метамодель и расширенный CatBoost используют один и тот же дополнительный блок.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}\toprule
+Модель & AP & Точность в 1\,000 & Ошибка Брайера\\ \midrule
+\mSmallChecks\bottomrule
+\end{tabular}
+\Bottom{Калибровка меняет вероятности, сохраняя порядок при положительном наклоне.}
+\end{frame}
+
+\begin{frame}{Резерв. Лимит проверок меняет полноту}
+\Top{Точность среди проверенных платежей и полнота среди всех нарушений. Логарифмическая шкала числа проверок.}
+\Chart[.55\textheight]{operating}
+\Bottom{Точность при конкретном лимите следует сравнивать отдельно от AP.}
 \end{frame}
 \end{document}

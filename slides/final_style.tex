@@ -1,0 +1,22 @@
+% The common historical style and M-talk retain their original title.
+\input{course_style.tex}
+\input{../results/final/numbers.tex}
+\graphicspath{{../figures/final/}}
+\renewcommand{\ProjectTitle}{Построение информативных временных графов и гибридных моделей для выявления мошеннических транзакций}
+\renewcommand{\ProjectGroup}{Синавчиан Никита Александрович}
+\renewcommand{\ProjectSupervisor}{Научный руководитель В.\,В.~Китов}
+\newcommand{\University}{Московский государственный университет имени М.\,В.~Ломоносова}
+\newcommand{\Faculty}{Факультет ВМК, кафедра математических методов прогнозирования}
+\title{\ProjectTitle}
+\author{\ProjectGroup}
+\hypersetup{pdftitle={\ProjectTitle},pdfauthor={\ProjectGroup}}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{coursemuted}\insertframenumber\hspace{.53cm}\vspace{.16cm}}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{block title}{fg=courseaccent,bg=white}
+\setbeamercolor{block body}{fg=courseink,bg=white}
+\setbeamertemplate{frametitle}{\vskip.27cm\raggedright\usebeamerfont{frametitle}\insertframetitle\par}
+\newcommand{\Top}[1]{\CourseLead{#1}\vfill}
+\newcommand{\Bottom}[1]{\vfill{\small\CourseTakeaway{#1}}}
+\newcommand{\Source}[1]{\par\vspace{2pt}{\scriptsize\color{coursemuted}#1\par}}
+\newcommand{\Chart}[2][.53\textheight]{\CourseGraphic[#1]{#2.pdf}}
+\newcommand{\Accent}[1]{{\color{courseaccent}\bfseries #1}}

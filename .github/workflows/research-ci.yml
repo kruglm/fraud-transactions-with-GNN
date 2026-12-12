@@ -64,3 +64,40 @@ jobs:
               assert report["test_status"] is None
               assert report["windows"]["development_late"]["quality"]["average_precision"] is not None
           PY
+      - name: Synthetic final stack, explicit history and common temporal blocks
+        run: make smoke
+
+  documents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install plotting tools, fonts, Poppler and pinned Tectonic
+        run: |
+          python -m pip install numpy==2.4.4 matplotlib==3.10.9
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-liberation2 poppler-utils
+          curl -fsSL --retry 4 https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz -o "$RUNNER_TEMP/tectonic.tar.gz"
+          cd "$RUNNER_TEMP"
+          echo "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7  tectonic.tar.gz" | sha256sum --check
+          tar xzf tectonic.tar.gz tectonic
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/tectonic
+          key: tectonic-0.17.0-v33-course
+      - name: Audit evidence and bibliography, regenerate plots, build and check all PDFs
+        run: |
+          make package TEX_FLAGS="--keep-logs"
+          git diff --exit-code -- results/final/numbers.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: course-materials
+          path: |
+            artifacts/final-paper.zip
+            slides/main.pdf
+            slides/m_talk.pdf
+            slides/o_slide.pdf

@@ -1,21 +1,17 @@
 \documentclass[aspectratio=169,11pt]{beamer}
-\input{course_style.tex}
-\title{\ProjectTitle}
-
+\input{final_style.tex}
 \begin{document}
-\begin{frame}[plain,noframenumbering]
-  \begingroup\Large\bfseries \ProjectTitle\par\endgroup
-  \CourseNote{\ProjectDescriptor\par
-    \ProjectGroup\enspace\textbullet\enspace\ProjectSupervisor}
-  \medskip
-  \CourseLead{Для транзакции \(v\) используем только операции \(u\) с временем \(t_u<t_v\).}
-  \CourseGraphic[.53\textheight]{causal_method.pdf}
-  \ifCourseFinal
-    \CourseTakeaway{\CourseFinalIdea}
-    \CourseNote{Этап C. 65\,536 меток, пять seed. AP — Average Precision.}
-  \else
-    \CourseTakeaway{В раннем отборе Neighbor-only достиг 0,5039 AP, MLP — 0,5078.}
-    \CourseNote{Этап B. 32\,768 меток, три seed. AP — Average Precision.}
-  \fi
+\begin{frame}[plain]
+\centering
+{\large\bfseries \ProjectTitle\par}
+\smallskip
+{\scriptsize \ProjectGroup\quad$\cdot$\quad МГУ, ВМК, ММП\quad$\cdot$\quad\ProjectSupervisor\par}
+\vfill
+{\small IEEE-CIS, три повтора. AP измеряет точность ранжирования по всей очереди.\par}
+\Chart[.45\textheight]{gain}
+{\scriptsize Обе модели стекинга используют \mBase{} базовых и \mMeta{} дополнительных меток.\par}
+\vfill
+{\small\Accent{Сообщения по составным ключам дают \mExtraDiff{} AP.\\
+При тысяче проверок точность снижается с \mRootPrec{} до \mStackPrec{}.}\par}
 \end{frame}
 \end{document}

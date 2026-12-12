@@ -60,6 +60,12 @@ def arrow(a,p,q,color=slate,style='-',bend=0):
 
 
 def diagrams():
+    ax=board(1.37)
+    for x,label,col in [(1.26,'Прошлые платежи',blue),(4.5,'Новая операция',teal),(7.74,'Очередь проверок',ink)]:
+        box(ax,x,.69,2.4,.74,label,'white',col,12,True)
+    arrow(ax,(2.50,.69),(3.25,.69))
+    arrow(ax,(5.75,.69),(6.48,.69))
+    save('intro')
     ax=board(2.53)
     labels=['Время','Сумма','Код карты','Адрес','Допуск для цели']
     for x,t in zip([.67,2.1,3.54,5.05,7.38],labels):
@@ -268,8 +274,9 @@ def operating():
             ax.plot(k,pos/(k if not j else stats['splits']['test']['positive']),label=title,marker=(markers+['d'])[i],
                     ms=4,ls=[':','--','-','-.'][i],color=(palette+[red])[i],lw=1.65)
             ax.set(xscale='log',xlabel='Число проверок',ylabel=['Точность','Полнота'][j])
-            ax.set_xticks([100,500,1000,5000,10000],['100','500','1 000','5 000','10 000'],fontsize=9)
-    axes[0].legend(ncol=4,loc='lower left',bbox_to_anchor=(-.08,1.01),fontsize=10)
+            ax.set_xticks([100,300,1000,3000,10000],['100','300','1 000','3 000','10 000'],fontsize=10)
+            ax.minorticks_off()
+    fig.legend(*axes[0].get_legend_handles_labels(),ncol=4,loc='lower center',bbox_to_anchor=(.5,1.0),fontsize=10)
     save('operating')
 
 
