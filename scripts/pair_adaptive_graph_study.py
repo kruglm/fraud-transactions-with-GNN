@@ -20,6 +20,7 @@ META = ['TransactionID', 'TransactionDT', 'isFraud']
 DEVELOPMENT = ('development_early', 'development_late')
 OUTER = ('outer_early', 'outer_middle', 'outer_late', 'test')
 HYBRID_PHASES = ('hybrids', 'crossfit', 'residual_ablation', 'ensemble_control')
+DEVELOPMENT_PHASES = ('screen', 'controls', 'selectors', 'ablation', 'similarity')
 
 
 def load(path):
@@ -205,7 +206,7 @@ def block(group, key, repeats, widths):
     contrasts = {pair: ((pair[0], 1), (pair[1], -1)) for pair in comparators}
     contrasts.update(graph_interactions(phase, set(group)))
     names = {name for terms in contrasts.values() for name, _ in terms}
-    development = phase in ('screen', 'controls', 'selectors', 'ablation', 'similarity')
+    development = phase in DEVELOPMENT_PHASES
     requested = [window for window in (DEVELOPMENT if development else OUTER)
                  if all(window in group[name][0]['cohorts'] for name in names)]
     rows = []
@@ -221,6 +222,49 @@ def block(group, key, repeats, widths):
                              'terms': contrasts[name, ref],
                              'positive': int(meta.isFraud.sum()), 'eval_ids_sha256': hash_ids,
                              'block_days': days, **values})
+    return rows
+
+
+def seed_average(grouped, seeds, comparisons, repeats, widths):
+    """Use common time blocks to form an interval for the mean of fixed-seed effects."""
+    rows = []
+    for phase, budget in dict.fromkeys((phase, budget) for phase, budget, _ in grouped):
+        groups = [grouped.get((phase, budget, seed), {}) for seed in seeds]
+        pairs = set.intersection(*(set(pair_models(phase, set(group))) for group in groups))
+        if comparisons:
+            pairs.intersection_update(comparisons)
+        if not pairs:
+            continue
+        names = {name for pair in pairs for name in pair}
+        documents = [group[name][0] for group in groups for name in names]
+        if len({doc['cohorts']['train']['sha256_ordered_ids_int64_le'] for doc in documents}) != 1 or any(
+                doc['data_sha256'] != documents[0]['data_sha256'] for doc in documents):
+            raise ValueError(f'Seed averaging requires common training IDs and data in {phase}/{budget}')
+        windows = DEVELOPMENT if phase in DEVELOPMENT_PHASES else OUTER
+        effects = {pair: [(f'{name}@{seed}', sign / len(seeds))
+                          for seed in seeds for name, sign in ((pair[0], 1), (pair[1], -1))]
+                   for pair in sorted(pairs)}
+        for window in windows:
+            if not all(window in doc['cohorts'] for doc in documents):
+                continue
+            reference, pooled, hash_ids = None, {}, None
+            for seed, group in zip(seeds, groups):
+                meta, scores, digest = score_window(group, names, window)
+                if reference is not None and (digest != hash_ids or not reference.equals(meta)):
+                    raise ValueError(f'Seed averaging requires aligned evaluation rows in {phase}/{budget}/{window}')
+                reference, hash_ids = meta, digest
+                pooled.update({f'{name}@{seed}': score for name, score in scores.items()})
+            labels = reference.isFraud.to_numpy()
+            for days in widths:
+                values = paired_ap_effects(labels, pooled, effects, reference.TransactionDT.to_numpy(),
+                                           days * 86400, repeats, 42)
+                for (name, ref), estimate in values.items():
+                    rows.append({'phase': phase, 'budget': budget, 'training_seeds': list(seeds), 'window': window,
+                                 'status': 'exploratory' if window in OUTER else 'development',
+                                 'model': name, 'reference': ref, 'targets': len(labels),
+                                 'positive': int(labels.sum()), 'eval_ids_sha256': hash_ids,
+                                 'block_days': days, **estimate})
+        print(f'Checked {phase}/{budget} across seeds {seeds}: {len(rows)} aggregate comparisons so far', flush=True)
     return rows
 
 
@@ -280,16 +324,28 @@ def main():
     parser.add_argument('--phase', nargs='+')
     parser.add_argument('--repeats', type=int, default=5000)
     parser.add_argument('--block-days', type=float, nargs='+', default=[1., 7.])
+    parser.add_argument('--average-seeds', type=int, nargs='+', help='Estimate the mean effect for these fixed seeds')
+    parser.add_argument('--comparison', nargs=2, action='append', metavar=('MODEL', 'REFERENCE'),
+                        help='Limit seed averaging to these ordered model pairs')
     args = parser.parse_args()
     if args.repeats < 1 or any(not np.isfinite(day) or day <= 0 for day in args.block_days):
         parser.error('Positive repeats and block lengths are required')
-    rows = []
+    if args.average_seeds is not None and (len(args.average_seeds) < 2 or
+                                          len(set(args.average_seeds)) != len(args.average_seeds)):
+        parser.error('Seed averaging requires at least two distinct seeds')
+    if args.comparison and args.average_seeds is None:
+        parser.error('--comparison requires --average-seeds')
     with threadpool_limits(limits=2):
         grouped = available(args.runs, args.phase)
-        for key, group in grouped.items():
-            rows.extend(block(group, key, args.repeats, args.block_days))
-            print(f'Checked {key}: {len(rows)} aggregate comparisons so far', flush=True)
-        rows.extend(scaling_growth(grouped, args.repeats, args.block_days))
+        if args.average_seeds is None:
+            rows = []
+            for key, group in grouped.items():
+                rows.extend(block(group, key, args.repeats, args.block_days))
+                print(f'Checked {key}: {len(rows)} aggregate comparisons so far', flush=True)
+            rows.extend(scaling_growth(grouped, args.repeats, args.block_days))
+        else:
+            rows = seed_average(grouped, sorted(args.average_seeds), set(map(tuple, args.comparison or ())),
+                                args.repeats, args.block_days)
     if not rows:
         parser.error('There were no paired completed predictions')
     args.out.parent.mkdir(parents=True, exist_ok=True)

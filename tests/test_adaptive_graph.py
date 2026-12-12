@@ -3,8 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -13,6 +15,7 @@ from audit_adaptive_graph import audit_relations
 from fraudgnn.adaptive_graph import AdaptiveGraphIndex, graph_diagnostics, same_edge_history
 from fraudgnn.graph import TransactionGraph
 from fraudgnn.history import HOUR
+from pair_adaptive_graph_study import seed_average
 
 
 def fixture(include_future=True, missing="drop"):
@@ -32,6 +35,28 @@ def fixture(include_future=True, missing="drop"):
 
 
 class AdaptiveGraphTest(unittest.TestCase):
+    def test_seed_average_uses_the_same_observation_blocks_for_each_model_run(self):
+        left, right = "full_gnn", "full_entity_matched"
+        train = {"sha256_ordered_ids_int64_le": "same labels"}
+        doc = {"cohorts": {"train": train, "test": {}}, "data_sha256": {"csv": "same data"}}
+        first = {left: (doc, None), right: (doc, None)}
+        second = first.copy()
+        groups = {("matched_messages", "full", 42): first, ("matched_messages", "full", 43): second}
+        meta = pd.DataFrame({"TransactionID": [1, 2, 3, 4], "TransactionDT": [0, 5, 86700, 86701],
+                             "isFraud": [0, 1, 0, 1]})
+        good, bad = np.array([0, 3, 1, 4]), np.array([4, 1, 3, 0])
+        scores = [(meta, {left: good, right: bad}, "same evaluation"),
+                  (meta, {left: bad, right: good}, "same evaluation")]
+        with patch("pair_adaptive_graph_study.score_window", side_effect=scores):
+            [row] = seed_average(groups, [42, 43], set(), 200, [1])
+        self.assertEqual(row["training_seeds"], [42, 43])
+        self.assertAlmostEqual(row["ap_delta"], 0)
+        np.testing.assert_allclose(row["interval_95"], [0, 0])
+        scores[-1] = (meta.assign(TransactionDT=[0, 6, 86700, 86701]), scores[-1][1], "same evaluation")
+        with patch("pair_adaptive_graph_study.score_window", side_effect=scores):
+            with self.assertRaisesRegex(ValueError, "aligned evaluation rows"):
+                seed_average(groups, [42, 43], set(), 200, [1])
+
     def test_strict_candidates_are_unique_and_retain_multiple_origins(self):
         data, base = fixture()
         index = AdaptiveGraphIndex(data, base, {"kind": "G0", "source_cap": 12, "candidate_cap": 40})

@@ -570,13 +570,19 @@ def variant_rows(source):
 
 
 def paired_results(paths):
-    rows = {}
+    rows, averages = {}, {}
     for path in paths:
         for row in read_json(path):
-            key = tuple(row[field] for field in ('phase', 'budget', 'seed', 'window', 'model', 'reference', 'block_days'))
-            if key not in rows or row['replicates'] > rows[key]['replicates']:
-                rows[key] = row
-    return list(rows.values())
+            key = tuple(row[field] for field in ('phase', 'budget', 'window', 'model', 'reference', 'block_days'))
+            if 'training_seeds' in row:
+                records = averages
+                key += (tuple(row['training_seeds']),)
+            else:
+                records = rows
+                key += (row['seed'],)
+            if key not in records or row['replicates'] > records[key]['replicates']:
+                records[key] = row
+    return list(rows.values()), list(averages.values())
 
 
 def seed_effects(rows):
@@ -627,9 +633,11 @@ def main():
     write_csv(args.out / 'graph_structure.csv', variants)
     (args.out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     pair_paths = sorted((args.runs / 'paired').glob('*.json'))
-    paired = paired_results(pair_paths)
+    paired, averages = paired_results(pair_paths)
     write_csv(args.out / 'paired_effects.csv', paired)
     write_csv(tables / 'paired_seed_summary.csv', list(seed_effects(paired)))
+    if averages:
+        write_csv(tables / 'paired_seed_averages.csv', averages)
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
                 'audit/cache_benchmark.json', 'diagnostics/scaling_weekly.json',
                 *(str(path.relative_to(args.runs)) for path in pair_paths),
