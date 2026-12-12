@@ -29,11 +29,11 @@
 {\small \(\mathcal H_i\) — прошлые строки без ответов. Модель \(f_\theta\) даёт логит, сигмоида \(\sigma\) — оценку риска.}
 \vfill
 \begin{columns}[T,onlytextwidth]
-\column{.51\textwidth}\centering
+\column{.475\textwidth}\centering
 \Accent{Обучение сети}
 \[\min_{\theta}\ \sum_i -w_{y_i}\log q_i\]
-{\small \(q_i=p_i\) при \(y_i=1\), иначе \(q_i=1-p_i\). \(w_{y_i}\) — вес класса, \(\theta\) — параметры.}
-\column{.47\textwidth}\centering
+{\small \(q_i=p_i\) при \(y_i=1\), иначе \(q_i=1-p_i\). Вес класса \(w_{y_i}\), параметры \(\theta\).}
+\column{.45\textwidth}\centering
 \Accent{Проверка очереди}
 \[\mathrm{AP}=\sum_k P_k(R_k-R_{k-1})\]
 {\small \(P_k\) — точность, \(R_k\) — полнота при пороге \(k\), \(R_0=0\).}
@@ -43,7 +43,7 @@
 
 \begin{frame}{На полной разметке отдельная сеть уступила CatBoost}
 \Top{IEEE-CIS, \mN{} операций, \mPct\,\% мошеннических. После \mFits{} обучений проверили разные бюджеты на общем тесте. Для каждой точки одно обучение.}
-\Chart[.46\textheight]{scale}
+\Chart[.46\textheight]{scale_talk}
 \Bottom{При \mTrain{} метках AP бустинга равна \mCatAP{}, графовой сети (GNN) — \mFullAP{}.}
 \Source{Бустинг — Liudmila Prokhorenkova, 2018.\quad Агрегация соседей — William Hamilton, 2017.}
 \end{frame}
@@ -55,9 +55,9 @@
 \Source{Отбор соседей — Yingtong Dou, 2020.\quad Обучение структуры графа — Luca Franceschi, 2019.}
 \end{frame}
 
-\begin{frame}{У мошеннических целей меняется состав соседей}
+\begin{frame}{Составные ключи повышают однородность соседей}
 \Top{Аудит \mAudit{} обучающих целей. Слева усредняем доли по мошенническим целям с историей. Справа учитываем все цели.}
-\Chart[.51\textheight]{structure}
+\Chart[.51\textheight]{structure_talk}
 \Bottom{В G2 доля выросла с \mShareZero{} до \mShareTwo\,\% при охвате \mCover\,\%. Метки в сообщения не входят.}
 \end{frame}
 
@@ -93,7 +93,7 @@
 \Source{Стекинг — David Wolpert, 1992.\quad Гибрид деревьев и графовых сетей — Sergei Ivanov, 2021.}
 \end{frame}
 
-\begin{frame}{Сообщения добавляют \mExtraDiff{} AP к корневому стекингу}
+\begin{frame}{Вклад сообщений в AP стекинга составляет \mExtraDiff{}}
 \Top{Три повтора на последних \mTest{} операциях. Первый шаг включает обучение метамодели, второй сохраняет её бюджет.}
 \Chart[.47\textheight]{gain}
 \Bottom{Суточный интервал вклада сообщений \mExtraCI{}.}
@@ -107,8 +107,8 @@
 \end{frame}
 
 \begin{frame}{Расчёт сообщений почти удваивает время стекинга}
-\Top{Обработка \mTest{} строк при готовом индексе на Tesla T4 и двух ядрах процессора. Пунктир соединяет недоминируемые варианты.}
-\Chart[.50\textheight]{pareto}
+\Top{Обработка \mTest{} строк при готовом индексе на Tesla T4 и двух ядрах процессора. Пунктир связывает варианты с растущими затратами и AP.}
+\Chart[.50\textheight]{pareto_talk}
 \Bottom{Корневой стекинг занимает \mRootSeconds{} с, графовый — \mStackSeconds{} с. Стоимость зависит от числа кандидатов.}
 \end{frame}
 

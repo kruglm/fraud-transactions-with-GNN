@@ -42,6 +42,17 @@ review = text('linkreview.md')
 paper = text('paper/main.tex') + text('paper/controls.tex')
 slides = text('slides/main.tex') + text('slides/o_slide.tex')
 title = re.search(r'\\title\{([^}]+)',paper)[1]
+assert title in text('README.md') and title in text('docs/group_links.md')
+for name in ['README.md','AGENT_HANDOFF.md','linkreview.md','results/final/README.md',
+             'slides/talk_script.md','slides/questions.md', 'docs/experimental_report.md',
+             'docs/reproducibility.md','docs/final_course_checklist.md','docs/course_materials.md',
+             'reviews/review.md','reviews/response_to_review.md','reviews/submission.md']:
+    for link in re.findall(r'\]\(([^ )]+)\)', text(name)):
+        if '://' not in link:
+            dest=((ROOT/name).parent/link.split('#')[0]).resolve()
+            assert dest.is_relative_to(ROOT) and dest.exists(), (name,link)
+checklist=text('docs/final_course_checklist.md')
+assert re.findall(r'^\| ([A-Z])\. ',checklist,re.M)==list('ALIPXBRCVOTEDMWJSF')
 for entry in [r'@\w+\{(\w+),',r'\s+doi\s*=\s*\{([^}]+)',r'\s+title\s*=\s*(.+)',r'url\s*=\s*\{([^}]+)']:
     for k,n in Counter(re.findall(entry,bib)).items():
         assert n==1, k
@@ -104,6 +115,9 @@ for key, data in checks.items():
             values=[d['results'][row['model']]['ap']-d['results'][row['reference']]['ap'] for d in data]
             assert abs(sum(values)/len(values)-row['ap_delta'])<1e-10
             assert row['interval_95'][0] <= row['interval_95'][1]
+abstract=paper.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
+assert r'\cite' not in abstract and 5<=abstract.count('.')<=7
+assert len(re.findall(r'\\begin{frame}',text('slides/main.tex').split(r'\appendix')[0]))==12
 print(f'{len(reviewed)} reviewed papers, {len(cited)} citations, {len(art)} vector graphics verified')
 if args.pdf:
     for name in ['paper/main','slides/main','slides/m_talk','slides/o_slide']:

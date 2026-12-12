@@ -101,6 +101,8 @@ def diagrams():
     box(ax,7.69,1.53,2.31,.91,'Логистическая\nрегрессия','white',ink,12,True)
     arrow(ax,(2.00,1.73),(3.06,2.22),ochre)
     arrow(ax,(2.00,1.29),(2.42,.85),teal)
+    ax.plot([2.0,5.37],[1.51,1.51],color=teal,lw=1.6)
+    arrow(ax,(5.37,1.55),(5.37,1.16),teal)
     arrow(ax,(4.32,.8),(4.62,.8),teal)
     arrow(ax,(4.93,2.23),(6.56,1.76),ochre)
     arrow(ax,(6.12,.8),(6.65,1.08),teal)
@@ -143,22 +145,24 @@ def headline():
     save('gain')
 
 
-def structure():
-    fig,axes=basic(3.2,2,width_ratios=[1.35,1])
+def structure(talk=False):
+    fig,axes=basic(2.85 if talk else 3.2,2,width_ratios=[1.35,1])
+    subset=[graphs[i] for i in [0,1,2,4]] if talk else graphs
+    labels=['G0  Поле','G1  Фильтр','G2  Ключ','G4  Редкость'] if talk else [r['graph'] for r in graphs]
     for j,ax in enumerate(axes):
-        values=[100*(float(g['fraud_root_weighted']) if not j else 1-float(g['isolated_fraction'])) for g in graphs]
-        ax.set_yticks(range(7),[r['graph'] for r in graphs])
-        ax.set_ylim(6.6,-.65)
+        values=[100*(float(g['fraud_root_weighted']) if not j else 1-float(g['isolated_fraction'])) for g in subset]
+        ax.set_yticks(range(len(labels)),labels if not j or not talk else [r['graph'] for r in subset])
+        ax.set_ylim(len(labels)-.4,-.65)
         ax.grid(axis='y',visible=False)
         ax.set_xlim(0,29 if not j else 121)
         ax.set_xticks([0,5,10,15,20,25] if not j else [0,25,50,75,100])
         ax.set_title(['Доля мошеннических соседей, %','Охват историей, %'][j],loc='left',pad=10)
         for i,v in enumerate(values):
-            color=teal if i==2 else blue if i==0 else slate
+            color=teal if i==2 else blue if i==0 else ochre if subset[i]['graph']=='G4' else slate
             ax.barh(i,v,.48,color=color)
             ax.text(v+(.45 if not j else 1.5),i,fmt(v,2 if not j else 1),va='center',
                     color=color,weight='bold' if i in (0,2) else 'normal')
-    save('structure')
+    save('structure_talk' if talk else 'structure')
 
 
 def architecture():
@@ -192,17 +196,19 @@ def architecture():
     save('learning')
 
 
-def scale():
+def scale(talk=False):
     fig,ax=basic(3.2)
     budgets=['16384','32768','65536','131072','262144','full']
     for model,name,c,mark,ls in [('catboost_raw','CatBoost',ochre,'s','-'),('lightgbm_history','LightGBM + история',red,'D',':'),
                                  ('full_gnn','Full GNN',teal,'o','-'),('neighbor_only','Neighbor-only',blue,'^','--')]:
+        if talk and model not in ('catboost_raw','full_gnn'):
+            continue
         values=[vector(model,'baseline' if b=='full' else 'scale',b)[0] for b in budgets]
         ax.plot(range(6),values,color=c,label=name,marker=mark,ls=ls)
     ax.set_xticks(range(6),[f'{int(n):,}'.replace(',',' ') for n in budgets[:-1]+[stats['splits']['train']['n']]])
     ax.set(xlabel='Обучающие метки',ylabel='AP на тесте')
     ax.legend(ncol=4,loc='lower center',bbox_to_anchor=(.5,1.01),fontsize=10)
-    save('scale')
+    save('scale_talk' if talk else 'scale')
 
 
 def forest():
@@ -243,9 +249,9 @@ def forest():
     save('ranks')
 
 
-def frontier():
+def frontier(talk=False):
     fig,ax=basic(3.2)
-    for i,(model,stage,label) in enumerate(pipeline+[
+    for i,(model,stage,label) in enumerate(pipeline if talk else pipeline+[
             ('catboost_rare_history','hybrids','CatBoost + G4'),
             ('cat_correction_rare_w05','hybrids','Поправка G4')]):
         x=mean(vector(model,stage,key='inference_s'))
@@ -256,9 +262,11 @@ def frontier():
         ax.annotate(label,(x,y),xytext=[(-4,14),(0,10),(-5,10),(6,-15),(-4,8)][i],
                     textcoords='offset points',ha=['center','center','right','left','right'][i])
     ax.set(xlabel='Оценка времени на весь тест, с',ylabel='Средняя AP',ylim=(.382,.454),xlim=(1.5,13))
+    if talk:
+        ax.set(ylim=(.429,.448),xlim=(1.5,11))
     front=[p for p in sorted(pts) if not any(x<=p[0] and y>p[1] for x,y in pts)]
     ax.plot(*zip(*front),ls='--',lw=1.45,c=slate)
-    save('pareto')
+    save('pareto_talk' if talk else 'pareto')
 
 
 def operating():
@@ -288,4 +296,7 @@ if __name__ == '__main__':
     scale()
     forest()
     frontier()
+    structure(talk=True)
+    scale(talk=True)
+    frontier(talk=True)
     operating()
