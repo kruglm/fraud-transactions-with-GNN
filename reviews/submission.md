@@ -1,24 +1,33 @@
-# Journal submission handoff
+# Подготовка к возможной публикации
 
-The course version uses the department template. The Russian manuscript includes its English title, abstract and keywords. The bibliography and vector figures are available alongside the source. A journal format can be selected once the research team approves the text, author list and venue. [Article](../paper/main.pdf) · [LaTeX source](../paper/main.tex) · [Bibliography](../paper/references.bib) · [Figure sources and exports](../figures/)
+**Построение информативных временных графов и гибридных моделей для выявления мошеннических транзакций**
 
-| Journal or conference | Relevant publication | Fit to assess |
-| --- | --- | --- |
-| IEEE Open Journal of the Computer Society | *Temporal and Relational Graph Neural Networks for Fraud Detection in Transaction Networks* incorporates timestamps and relation information in fraud scoring. [Publisher record](https://ieeexplore.ieee.org/document/11692599) | Close topical fit for temporal message passing. Assess whether a controlled single-benchmark study meets contribution and evaluation expectations. [Journal information](https://www.computer.org/digital-library/journals/oj/cfp-open-journal) |
-| Expert Systems with Applications | *Graph neural network for fraud detection via context encoding and adaptive aggregation* evaluates graph aggregation in fraud detection. [Publisher record](https://www.sciencedirect.com/science/article/pii/S0957417424023406) | The application and error analysis are relevant. Discuss expectations for benchmark diversity and an applied methodological contribution. |
-| IEEE Transactions on Neural Networks and Learning Systems | *Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy* treats time ordering and evolving decision constraints. [Indexed journal record](https://pubmed.ncbi.nlm.nih.gov/28920909/) | Relevant to rigorous fraud evaluation. A more general methodological contribution and independent evidence would strengthen a submission here. |
-| ACM CIKM, proceedings reference | *BRIGHT: Graph Neural Networks in Real-Time Fraud Detection* compares temporal graph construction and latency. [Publisher record](https://doi.org/10.1145/3511808.3557136) | A comparison point for positioning the manuscript and discussing computational evidence. |
+Автор учебной работы — Синавчиан Никита Александрович, Московский государственный университет имени М. В. Ломоносова, факультет вычислительной математики и кибернетики, кафедра математических методов прогнозирования. Научный руководитель — В. В. Китов. Английское написание имени для подачи, состав авторов и контакт для переписки требуют подтверждения. Журнал не выбран, материалы не отправлялись.
 
-## Items for author approval
+[Статья и английские метаданные в приложении](../paper/main.pdf) · [Исходник](../paper/main.tex) · [Библиография](../paper/references.bib) · [Векторная графика](../figures/final/) · [Сборка комплекта](../docs/reproducibility.md)
 
-- Select a venue and verify its current author instructions, article type, template, bibliography, page policy and required disclosures.
-- Confirm author names, order, affiliations, identifiers, contact details, supervisor role, acknowledgments and funding disclosures. Confirm the status of the GitHub version and prior dissemination for venue-specific statements.
-- Review the repository citation and availability statements in light of competition terms. The final package should include the PDF, TeX, bibliography, generated results tables and all figures cited in the source.
+Команда `make package` создаёт `artifacts/final-paper.zip` с PDF, файлами TeX, BibTeX, числовыми таблицами, используемыми рисунками, стилем, лицензией шаблона и инструкцией. В [GitHub Actions](https://github.com/kruglm/fraud-transactions-with-GNN/actions/workflows/research-ci.yml) архив включён в комплект `course-materials`.
 
-## Draft cover text
+## Площадки для обсуждения
+
+| Журнал | Близкая работа | Что обосновать перед подачей |
+|---|---|---|
+| IEEE Open Journal of the Computer Society | [Временные и реляционные модели транзакций](https://ieeexplore.ieee.org/document/11692599) | Объяснить, какую дополнительную информацию даёт сравнение моделей на одном наборе и нескольких временных окнах. |
+| Expert Systems with Applications | [Контекст и адаптивная агрегация соседей](https://www.sciencedirect.com/science/article/pii/S0957417424023406) | Обсудить применимость при ограничении числа проверок и необходимость дополнительного набора данных. |
+| IEEE Transactions on Neural Networks and Learning Systems | [Реалистичный протокол обнаружения мошенничества](https://pubmed.ncbi.nlm.nih.gov/28920909/) | Оценить достаточность методического вклада и доказательств переноса. Понадобится более полная модель задержек получения ответов. |
+
+Для сопоставления времени расчёта полезна работа [BRIGHT в материалах CIKM](https://doi.org/10.1145/3511808.3557136). Измеренное пакетное время нельзя напрямую перевести в задержку отдельного платежа.
+
+После выбора площадки проверить по её текущим правилам тип и язык статьи, требования к шаблону и объёму, рецензированию, репозиторию, предшествующему распространению, данным и раскрытиям. Согласовать авторство и порядок имён, роль руководителя, контакты, сведения о финансировании и конфликтах интересов. Добавлять в письмо только подтверждённые заявления. Отправка возможна по решению автора.
+
+## Черновик письма редактору
 
 Dear Editors,
 
-Please consider *Temporal Graph Message Passing for Fraud Detection* for review. The study examines the marginal value of causal messages from earlier transactions in fraud ranking. It varies the message channel within matched neural controls, reproduces strong tabular comparisons, and reports performance and computational cost on consecutive held-out windows. A public repository contains the protocol, configurations, aggregate results and reproduction commands.
+Please consider our manuscript *Informative Temporal Graph Construction and Hybrid Models for Fraud Detection* for review. We examine which earlier transactions provide useful information for ranking suspected fraud and how the answer depends on the number of cases a team can investigate.
 
-The corresponding author can add journal-specific fit, author and contact details, and verified disclosures after the research team approves the venue and version.
+Using IEEE-CIS data, we compare historical neighbourhoods and isolate the effect of messages within a CatBoost and neural network stack. We account for the labels used to fit the stack and compare it with direct training of the tree model on those labels. The improvement in average precision over a matched stack without messages concentrates between ranks 1,001 and 5,000. Fewer cases are found among the first thousand flags. The paper discusses the limits of inference from a previously examined test period.
+
+The accompanying [repository](https://github.com/kruglm/fraud-transactions-with-GNN) provides source code, configurations, aggregate results and reproduction instructions. Access to the underlying data is subject to the competition terms.
+
+Thank you for considering the manuscript.

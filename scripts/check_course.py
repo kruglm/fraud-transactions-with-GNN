@@ -1,17 +1,41 @@
 """Offline publication checks. Does not read data/raw or results/runs."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 from pathlib import Path
 import re
 import subprocess
 
-from paper_data import ROOT, OUT, checks, check_inputs, load, vector, cat, root, stack
+from paper_data import ROOT, OUT, checks, check_inputs, load, vector, cat, root, stack, C, trials, finalists, stats
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--pdf', action='store_true')
 args = parser.parse_args()
 check_inputs()
+# Each architecture job contains several fits. Bind all split rows to the
+# exact config, labelled training cohort and evaluation cohort of that job.
+runs = {r['run']: r for r in load(C/'manifest.json')}
+fits = defaultdict(set)
+for name, record in runs.items():
+    config = C/'configs'/name/'config.yaml'
+    assert hashlib.sha256(config.read_bytes()).hexdigest() == record['files_sha256']['config.yaml'], name
+    assert record['data_sha256'] == stats['source_sha256'] and not record['environment']['dirty']
+for metric in trials + finalists:
+    source = runs[metric['run']]
+    assert all(metric[k] == str(source[k]) for k in ('stage','seed','budget','commit','code_sha256'))
+    cohort = source['cohorts'][metric['split']]
+    assert metric['cohort_sha256'] == cohort['sha256_ordered_ids_int64_le']
+    assert metric['training_cohort_sha256'] == source['cohorts']['union']['sha256_ordered_ids_int64_le']
+    assert int(metric['targets']) == cohort['n_unique'] and int(metric['positive']) == cohort['n_positive']
+    assert 0 <= float(metric['average_precision']) <= 1
+    key = metric['run'], metric['model'], metric['configuration_sha256']
+    assert metric['split'] not in fits[key]
+    fits[key].add(metric['split'])
+assert len(fits) == 280 and len(runs) == 54
+for (name, _, _), periods in fits.items():
+    assert periods == ({'val', 'checkpoint_val', 'val_holdout_early', 'val_holdout_late', 'test'}
+                       if runs[name]['stage']=='C' else {'val'})
+print(f'{len(fits)} architecture fits across {len(runs)} versioned configurations verified')
 text = lambda f: (ROOT/f).read_text(encoding='utf8')
 bib = text('paper/references.bib')
 review = text('linkreview.md')
@@ -36,10 +60,32 @@ for name in art:
 assert not re.search(r'\b0[,.]\d{3,5}\b', paper+slides), 'Use generated macros for metrics'
 for p in OUT.rglob('*'):
     if p.is_file():
-        assert p.suffix in {'.csv','.md','.json','.tex'}, p
+        assert p.suffix in {'.csv','.md','.json','.tex','.sha256'}, p
         assert not re.search(r'"(?:isFraud|TransactionID|TransactionDT|scores_by_id|logits)"\s*:',text(p))
 for key, data in checks.items():
     for doc in data:
+        results=doc['results']
+        required={'cat','calibrated','root','G2'}
+        if key=='small':
+            required |= {'G0','G4','augmented','history'}
+        assert set(results)==required
+        assert doc['settings']['seed']==doc['seed'] and doc['full']==(key=='full')
+        assert results['calibrated']['meta']['beta'][0]>0
+        assert results['calibrated']['hits']==results['cat']['hits']
+        assert results['calibrated']['ap']==results['cat']['ap']
+        for arm, metrics in results.items():
+            assert 0<=metrics['ap']<=1 and 0<=metrics['brier']<=1
+            if 'curve' in metrics:
+                history=metrics['curve']
+                best=metrics['training']['best_epoch']
+                assert history[best-1]['epoch']==best
+                assert history[best-1]['validation']['average_precision'] == max(
+                    epoch['validation']['average_precision'] for epoch in history)
+                assert metrics['training']['objective']=='bce'
+            if arm in ('cat','augmented'):
+                config=metrics['training']
+                assert config['training_labels']==doc['cohorts']['train' if arm=='cat' else arm]['n_unique']
+                assert config['fitted_trees']==220
         if key=='small':
             for name, old, stage in [('G2',stack,'hybrids'), ('cat',cat,'hybrids'), ('root',root,'ensemble_control')]:
                 ap=vector(old,stage)[doc['seed']-42]
@@ -47,7 +93,11 @@ for key, data in checks.items():
     paired=OUT/'controls'/f'paired_{key}.json'
     if paired.exists():
         comparisons=load(paired)
+        pairs={(ref,d) for ref in required-{'G2','calibrated'} for d in (1,7)}
+        assert {(r['reference'],r['block_days']) for r in comparisons}==pairs
+        assert len(comparisons)==len(pairs)
         for row in comparisons:
+            assert row['model']=='G2' and row['block_seconds']==86400*row['block_days']
             assert row['seeds']==[d['seed'] for d in data]
             assert row['test_sha256']==data[0]['cohorts']['test']['sha256_ordered_ids_int64_le']
             assert row['replicates']==5000

@@ -143,6 +143,8 @@ def tables():
         size(name, cohorts[k]['n_unique'])
     size('Aug',cohorts['train']['n_unique']+cohorts['development_early']['n_unique'])
     size('ValFirst',cohorts['validation']['n_unique']-cohorts['development_early']['n_unique']-cohorts['development_late']['n_unique'])
+    screen = next(i for i in manifest if i['experiment']['phase']=='screen')
+    size('Screen', screen['cohorts']['development_late']['n_unique'])
     size('Audit',audit['sample_size'])
     size('AuditPos',audit['sample_positive'])
     for k in ('A','B','C'):
@@ -228,6 +230,8 @@ def tables():
     for group in ('Low','Medium','High'):
         g=[r for r in groups if r['model']=='neighbor_only' and r['split']=='test' and r['factor']=='degree' and r['level']==group]
         cmd(group,fmt(mean(samples(g,'ap_delta')),signed=True))
+    cmd('ExtraEN', format(contrast(stack, root)[0], '.4f'))
+    ordered = []
     for key, data in checks.items():
         if not data:
             continue
@@ -240,9 +244,58 @@ def tables():
               fmt(mean(arr(k,'brier')),5)] for k,desc in ARMS.items() if k in data[0]['results']])
         cmd(key.title()+'Count',len(data))
         cmd(key.title()+'Delta',fmt(mean(arr('G2','ap'))-mean(arr('cat','ap')),signed=True))
+        tag=key.title()
+        common=data[0]['cohorts']
+        size(tag+'Meta',common['development_early']['n_unique'])
+        size(tag+'Check',common['checkpoint']['n_unique'])
+        size(tag+'Used',sum(common[f]['n_unique'] for f in ('train','checkpoint','development_early')))
+        for record in data:
+            for arm,m in record['results'].items():
+                for b,found in m['hits'].items():
+                    pos=record['cohorts']['test']['n_positive']
+                    ordered.append([key,record['seed'],arm,b,found,pos,found/int(b),found/pos,m['ap'],m['brier']])
+        for stub, arm in [('Cat','cat'),('Graph','G2'),('Root','root')]:
+            cmd(tag+stub,fmt(mean(arr(arm,'ap'))))
+        paired=OUT/'controls'/f'paired_{key}.json'
+        if paired.exists():
+            diffs={(row['reference'], row['block_days']):row for row in load(paired)}
+            body=[]
+            for arm,desc in ARMS.items():
+                if (arm,1) in diffs:
+                    def interval(days):
+                        lo,hi=diffs[arm,days]['interval_95']
+                        return '['+fmt(lo,signed=True)+', '+fmt(hi,signed=True)+']'
+                    body.append([desc,fmt(diffs[arm,1]['ap_delta'],signed=True),interval(1),interval(7)])
+                    if arm=='augmented':
+                        cmd('FairCI',interval(1))
+                    if arm=='root':
+                        cmd(tag+'Messages',body[-1][1])
+            tab(tag+'Pairs',body)
         if key=='small':
+            body=[]
+            for arm in ARMS:
+                if 'curve' not in data[0]['results'][arm]:
+                    continue
+                chosen=[]
+                for m in (r['results'][arm] for r in data):
+                    epoch, = [e for e in m['curve'] if e['epoch']==m['training']['best_epoch']]
+                    chosen.append(epoch)
+                body.append([{'history':'MLP с историей', 'root':'Корневая'}.get(arm,arm),
+                             str(data[0]['results'][arm]['training']['parameters']),
+                             ', '.join(str(e['epoch']) for e in chosen),
+                             fmt(mean(e['loss'] for e in chosen),3),
+                             fmt(mean(e['validation']['average_precision'] for e in chosen)),
+                             fmt(mean(r['results'][arm]['neural']['ap'] for r in data))])
+            tab('Losses',body)
+            cmd('HistoryAP',fmt(mean(arr('history','ap'))))
+            cmd('GZeroAP',fmt(mean(arr('G0','ap'))))
+            cmd('GFourAP',fmt(mean(arr('G4','ap'))))
             cmd('Fair',fmt(mean(arr('G2','ap'))-mean(arr('augmented','ap')),signed=True))
             cmd('AugAP',fmt(mean(arr('augmented','ap'))))
+    with (OUT/'operating_points.csv').open('w',newline='',encoding='utf8') as stream:
+        writer=csv.writer(stream,lineterminator='\n')
+        writer.writerow(['protocol','seed','arm','budget','hits','positives','precision','recall','ap','brier'])
+        writer.writerows(ordered)
     (OUT/'numbers.tex').write_text('\n'.join(lines)+'\n',encoding='utf8')
 
 

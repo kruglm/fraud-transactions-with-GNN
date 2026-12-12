@@ -93,11 +93,11 @@
 \Source{Стекинг — David Wolpert, 1992.\quad Гибрид деревьев и графовых сетей — Sergei Ivanov, 2021.}
 \end{frame}
 
-\begin{frame}{Разность AP двух стекингов равна \mExtraDiff{}}
+\begin{frame}{Сообщения добавляют \mExtraDiff{} AP к корневому стекингу}
 \Top{Три повтора на последних \mTest{} операциях. Первый шаг включает обучение метамодели, второй сохраняет её бюджет.}
 \Chart[.47\textheight]{gain}
 \Bottom{Суточный интервал вклада сообщений \mExtraCI{}.}
-\Source{При прямом обучении CatBoost на \mAug{} метках получено \mAugAP{} AP.}
+\Source{CatBoost на \mAug{} метках получил \mAugAP{} AP. Интервал разности с G2 включает нуль.}
 \end{frame}
 
 \begin{frame}{Основной выигрыш приходится на места 1\,001--5\,000}
@@ -140,8 +140,8 @@
 \end{frame}
 
 \begin{frame}{Резерв. Контроли дополнительной разметки и структуры}
-\Top{Общая граница 48\,\%, тест 80--100\,\%. Метамодель и расширенный CatBoost используют один и тот же дополнительный блок.}
-\centering\footnotesize
+\Top{Три повтора, тест 80--100\,\%. У метамодели и расширенного CatBoost одни и те же \mMeta{} дополнительных меток.}
+\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{@{}lrrr@{}}\toprule
 Модель & AP & Точность в 1\,000 & Ошибка Брайера\\ \midrule
 \mSmallChecks\bottomrule

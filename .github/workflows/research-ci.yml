@@ -92,7 +92,7 @@ jobs:
       - name: Audit evidence and bibliography, regenerate plots, build and check all PDFs
         run: |
           make package TEX_FLAGS="--keep-logs"
-          git diff --exit-code -- results/final/numbers.tex
+          git diff --exit-code -- results/final/numbers.tex results/final/operating_points.csv
       - uses: actions/upload-artifact@v4
         with:
           name: course-materials

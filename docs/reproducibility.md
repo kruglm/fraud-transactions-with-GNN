@@ -1,4 +1,82 @@
-# Reproducibility
+# Воспроизведение итоговой работы
+
+[Рукопись](../paper/main.pdf) · [Численная сводка](experimental_report.md) · [Профиль](../configs/adaptive_graph/profile.yaml) · [Точка входа](../Makefile)
+
+## Что запускается одной командой
+
+| Команда из корня | Данные и результат |
+|---|---|
+| `make smoke` | Малый синтетический опыт на центральном процессоре. Генерирует данные, обучает обе версии стекинга, G0/G2/G4, перцептрон с историей, CatBoost с дополнительной разметкой и калибровкой. Проверяет ранги и парный бутстрэп. Печатает путь к приватной временной папке. |
+| `make experiment` | Финальный сценарий на Colab T4 с размеченными данными IEEE-CIS. Последовательно обучает заранее зафиксированные модели, пересчитывает ранги и интервалы. Записывает в игнорируемый `results/runs/final/`. |
+| `make tables` | По опубликованным CSV и JSON заново строит [числа и таблицы](../results/final/numbers.tex) для статьи и слайдов. |
+| `make figures` | Строит [векторные рисунки](../figures/final/) и PNG для README. |
+| `make report` | Обновляет таблицы и рисунки, сверяет когорты, версии, конфигурации, контрасты, ранги, ссылки LaTeX на рисунки и библиографию. |
+| `make paper`, `make slides` | Собирают статью и три презентации с помощью Tectonic. |
+| `make package` | Собирает и проверяет PDF, формирует `artifacts/final-paper.zip` с исходниками, рисунками, стилем, таблицами, PDF и BibTeX. В архиве сохранены относительные пути. |
+| `make architecture-experiment`, `make architecture-report` | Исторические обучение и отчёт поиска архитектуры. Подробности ниже. |
+
+### Документы без доступа к персональным данным
+
+Для рисунков и таблиц достаточно Python 3.12, NumPy 2.4.4 и Matplotlib 3.10.9. Проверенная сборка использует Tectonic 0.17.0, шрифты Liberation Serif, Sans и Mono, Poppler с утилитой `pdftotext` и GNU Make. При первом запуске Tectonic загружает пакеты. Для повторной сборки с уже заполненным кэшем задайте `TEX_FLAGS=--only-cached`. Пакет скомпилированных материалов также доступен как артефакт `course-materials` успешной задачи `documents` в [GitHub Actions](https://github.com/kruglm/fraud-transactions-with-GNN/actions/workflows/research-ci.yml).
+
+```bash
+python3.12 -m venv .venv-docs
+source .venv-docs/bin/activate
+python -m pip install numpy==2.4.4 matplotlib==3.10.9
+make package TEX_FLAGS="--keep-logs"
+```
+
+Сборка использует только публичные агрегаты. Контрольные суммы самого PDF могут различаться из-за дат создания и шрифтов. Сверяйте числа, тексты и графики. Для переносимого комплекта распакуйте архив в пустую папку и выполните `cd paper && tectonic main.tex`. Каталог `results/final` должен остаться рядом с каталогами `paper` и `figures`.
+
+### Точечные проверки на IEEE-CIS
+
+Используйте чистый клон на T4, два виртуальных ядра процессора и доступ к официальным данным. Разделы 1 и 2 ниже описывают среды по отдельности. Для Colab сохраните установленную CUDA-версию PyTorch, установите зависимости проекта, затем поместите два файла в `data/raw/ieee-cis/`. Не добавляйте авторизационные файлы в клон. Перед запуском `git status --short` должен быть пустым. Для реальных запусков код проверяет наличие коммита и отсутствие незакоммиченных изменений.
+
+```bash
+python scripts/check_configs.py
+make experiment
+```
+
+В [сценарии](../scripts/final_controls.py) используются фиксированные финалисты из [реестра](../results/architecture_search/architecture_lock.json). По умолчанию малый протокол использует состояния 42, 43 и 44. В полном протоколе границы равны 60, 72 и 100 %, при оценке выбираются те же последние 20 %. Выбор эпохи идёт по первым 25 % нового блока валидации, регрессия обучается по следующим 25 %. Тестовые метки не выбирают параметры. Модели и гиперпараметры фиксированы заранее, но прежние анализы этого теста исключают независимую проверку. Порядок экспериментов, точные размеры и интервалы приведены в [сводном отчёте](experimental_report.md).
+
+- Исходная реализация расчёта контролей зафиксирована в [58f95d5](https://github.com/kruglm/fraud-transactions-with-GNN/commit/58f95d584a7e978f67a8d279de73cd28ad378dee). Для воспроизведения всех этапов одной командой используйте актуальную ветку с [добавленным расчётом интервалов](../scripts/final_intervals.py). Хеш всего проекта зависит от коммита.
+- На каждый повтор создаются каталог с контрольными точками, идентификаторами и логитами и соседний JSON с агрегатами. [Опубликованные сводки](../results/final/controls/) содержат полный профиль, параметры ветвей, эпохи, хеши, платформу, библиотеки, попадания и метрики. У исходных серий отдельный [манифест](../results/adaptive_graph/manifest.json). Название `augmented` у когорты означает объединение базовых и дополнительных меток. На полном бюджете эта когорта вычисляется для учёта, модель для неё не подгонялась.
+- Пример повторного вычисления статистики без обучения приведён ниже. Путь к CSV берётся из настроек запуска. Параметр `--seeds` должен перечислять реально сохранённые состояния. Скрипт проверяет хеш CSV, совпадение ID, конфигурацию и точное воспроизведение AP и числа находок при всех лимитах.
+
+```bash
+python scripts/final_intervals.py --output results/runs/final --seeds 42 43 44
+python scripts/final_intervals.py --output results/runs/final --full --seeds 42
+```
+
+Результаты повторения остаются в приватной папке. Сравните ключи `cohorts`, `data_sha256`, `results.*.ap`, `results.*.hits` и `ap_delta` с опубликованными. Времена зависят от загрузки виртуальной машины. При отличиях библиотек и оборудования возможны численные различия. На прежней и новой сериях совпадение хешей теста само по себе не даёт права считать обучающие когорты равными.
+
+### Как восстановить приватные материалы
+
+Владелец данных с доступом к приватному хранилищу может использовать локальные архивы. Они не входят в Git и не скачиваются при клонировании. Контрольные суммы всех пяти архивов предыдущих серий и 15 файлов резервной копии стекинга проверены. Архивы не содержат универсального снимка всех 190 поздних запусков. Восстановление отсутствующих прогнозов требует нового расчёта по [командам серии](adaptive_graph_research_report.md) с правом использовать конкурсные данные.
+
+```bash
+cd results/runs
+for manifest in ../*/private_archive.sha256 ../message_passing/*/private_archive.sha256; do
+    sha256sum --check "$manifest" || exit 1
+done
+(cd adaptive-graph-recovery && sha256sum --check SHA256SUMS)
+tar -tzf architecture-search-artifacts.tar.gz | head
+```
+
+Перед распаковкой проверьте доступное место и структуру доверенного архива. Извлекайте в новый каталог на томе с достаточной ёмкостью. Пример для одной серии после проверки SHA-256 в `results/runs` приведён ниже.
+
+```bash
+restore=$(mktemp -d)
+tar --no-same-owner -xzf architecture-search-artifacts.tar.gz -C "$restore"
+```
+
+В резервной копии `adaptive-graph-recovery/seed_42` и аналогичных каталогах состояний 43 и 44 сохранены базовые CatBoost, сеть, оценки бустинга на валидации и индексы. Для точного восстановления парного опыта также нужны сохранённые `report.json`, `hybrid_lock.json`, конфигурация и исходные данные. Восстановите файлы в соответствующий каталог `hybrids/65536/catboost_union/seed_*` приватного дерева серии. Проверку проводит `fit_ensemble_control` в [скрипте гибридов](../scripts/run_adaptive_hybrid_study.py). Не загружайте недоверенные сериализованные модели.
+
+### Предыдущие серии
+
+[Адаптивные графы и гибриды](adaptive_graph_research_report.md) · [Поиск архитектуры](architecture_search_report.md) · [Временные сообщения](temporal_message_passing.md) · [История запусков](project_history_ru.md). В этих документах сохраняются исторические команды. Имена актуальных целей Make приведены выше.
+
+## Appendix. Environment, source data and historical architecture search
 
 The experiments and manuscript use the same IEEE-CIS transaction ordering, configuration profiles, and saved results. Run the commands from the repository root in Bash. Use the synthetic CPU run for a local check and a Tesla T4 Colab runtime for the full IEEE-CIS study. Reproducing numerical results requires the same source revision, resolved configuration, input bytes, and hardware/software environment recorded in the corresponding manifest.
 
@@ -83,7 +161,7 @@ python scripts/generate_course_figures.py --results artifacts/architecture-searc
   --out artifacts/course-figures --slides artifacts/course-slides --final
 ```
 
-The relation-sensitivity file comes from the post-fit masking audit. For a reproduction without that optional audit, omit the copy command. Use `make report` to refresh the published aggregation in place after rebuilding the private runs. The manuscript renderer and final figures require the checked five-seed C series. For results through B, pass `--screening` to the manuscript renderer and omit `--final` from the figure command. Reporting reads saved scores and metadata. The plotting stage reads aggregate CSV and JSON files. [Report script](../scripts/report_architecture_search.py) · [Published aggregates](../results/architecture_search/) · [Earlier study reproduction](temporal_message_passing.md)
+The relation-sensitivity file comes from the post-fit masking audit. For a reproduction without that optional audit, omit the copy command. Use `make architecture-report` to refresh the historical architecture aggregation in place after rebuilding the private runs. The earlier architecture tables and figures require the checked five-seed C series. For results through B, pass `--screening` to the manuscript renderer and omit `--final` from the figure command. Reporting reads saved scores and metadata. The plotting stage reads aggregate CSV and JSON files. [Report script](../scripts/report_architecture_search.py) · [Published aggregates](../results/architecture_search/) · [Earlier study reproduction](temporal_message_passing.md)
 
 ### Artifact hierarchy
 
