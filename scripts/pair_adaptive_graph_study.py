@@ -36,6 +36,7 @@ def available(runs, phase=None):
         comparison_source = phase and ((('ablation' in phase or 'similarity' in phase) and
                                         plan['phase'] in ('screen', 'similarity')) or
                                        ('matched_messages' in phase and plan['phase'] in ('baseline', 'scale')) or
+                                       ('confirm' in phase and plan['phase'] == 'baseline') or
                                        (set(phase) & {'residual_ablation', 'ensemble_control'} and plan['phase'] == 'hybrids'))
         if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and not comparison_source):
             continue
@@ -65,6 +66,11 @@ def available(runs, phase=None):
             for name in ('neighbor_only', 'full_gnn'):
                 if name in reused:
                     group.setdefault(name, reused[name])
+        if stage == 'confirm' and budget == 'full':
+            original = grouped.get(('baseline', budget, seed), {})
+            for name in ('catboost_raw', 'lightgbm_raw'):
+                if name in original:
+                    group[name] = original[name]
         if stage not in ('ablation', 'similarity'):
             continue
         for name in list(group):
@@ -94,8 +100,11 @@ def pair_models(phase, names):
         return [(name, ref) for name in ('G0_mlp', 'G2_mlp', 'G4_mlp') for ref in ('mlp_raw', 'G0_mlp')
                 if name != ref and {name, ref} <= names]
     if phase in ('screen', 'controls', 'confirm', 'similarity'):
-        return [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
-                if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]
+        topology = [(name, f'G0_{name.split("_", 1)[1]}') for name in sorted(names)
+                    if '_' in name and not name.startswith('G0_') and f'G0_{name.split("_", 1)[1]}' in names]
+        raw = {'cat': 'catboost_raw', 'lgb': 'lightgbm_raw'}
+        return topology + [(name, raw[role]) for name in sorted(names) if phase == 'confirm' and '_' in name
+                           and (role := name.split('_', 1)[1]) in raw and raw[role] in names]
     if phase == 'selectors':
         reference = next((name for name in sorted(names) if name.endswith('_recent')), None)
         controls = [(name, reference) for name in sorted(names) if reference and name != reference]
