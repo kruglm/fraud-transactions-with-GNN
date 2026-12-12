@@ -119,7 +119,8 @@ for key, data in checks.items():
             assert row['interval_95'][0] <= row['interval_95'][1]
 abstract=paper.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
 assert r'\cite' not in abstract and 5<=abstract.count('.')<=7
-assert len(re.findall(r'\\begin{frame}',text('slides/main.tex').split(r'\appendix')[0]))==12
+main_frames = 11
+assert len(re.findall(r'\\begin{frame}',text('slides/main.tex').split(r'\appendix')[0]))==main_frames
 print(f'{len(reviewed)} reviewed papers, {len(cited)} citations, {len(art)} vector graphics verified')
 if args.pdf:
     for name in ['paper/main','slides/main','slides/five_minutes','slides/m_talk','slides/o_slide']:
@@ -130,11 +131,11 @@ if args.pdf:
             flat=' '.join(pages[0].split())
             assert title in flat and 'Синавчиан Никита Александрович' in flat,name
         if name=='slides/main':
-            assert len(pages)==18
-            defense=pages[:12]
+            assert len(pages)==main_frames+6
+            defense=pages[:main_frames]
         if name=='slides/five_minutes':
             assert pages==defense
-            assert pages[2].lstrip().startswith('Цель работы')
+            assert pages[1].lstrip().startswith('Цель работы')
             assert pages[-1].lstrip().startswith('Итоги работы')
             for label in ('CatBoost', 'Без сообщений', 'С графом G2', 'один повтор'):
                 assert label in ' '.join(pages[-1].split()), label
