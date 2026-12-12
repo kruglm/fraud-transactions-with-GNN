@@ -13,12 +13,18 @@
 
 | Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G6_lgb__no_similarity | 16 384 | development_late | 1 | 0.3724 | — | — |
+| G4_lgb__normalized | 16 384 | development_late | 1 | 0.3698 | — | — |
 | G2_lgb__device | 16 384 | development_late | 1 | 0.3695 | — | — |
+| G5_lgb__distance_l2 | 16 384 | development_late | 1 | 0.3694 | — | — |
 | G1_lgb__degree_64 | 16 384 | development_late | 1 | 0.3692 | — | — |
+| G4_lgb__matches | 16 384 | development_late | 1 | 0.3675 | — | — |
 | G2_lgb__card_address | 16 384 | development_late | 1 | 0.3646 | — | — |
 | G1_lgb__min_degree_2 | 16 384 | development_late | 1 | 0.3644 | — | — |
+| G3_lgb__matches_4 | 16 384 | development_late | 1 | 0.3632 | — | — |
 | G1_lgb__degree_2048 | 16 384 | development_late | 1 | 0.3628 | — | — |
 | G3_lgb__matches_3 | 16 384 | development_late | 1 | 0.3595 | — | — |
+| G4_lgb__decay_72h | 16 384 | development_late | 1 | 0.3572 | — | — |
 
 ## Обучение на всех метках
 
@@ -76,6 +82,17 @@
 | G2_full | 65 536 | development_late | 1 | 0.2971 | — | — |
 | G0_full | 65 536 | development_late | 1 | 0.2956 | — | — |
 | G0_mlp | 65 536 | development_late | 1 | 0.2939 | — | — |
+
+## Временное cross-fitting
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| catboost_union | 65 536 | development_late | 1 | 0.4483 | — | — |
+| cat_correction_crossfit_g4 | 65 536 | development_late | 1 | 0.4449 | — | — |
+| cat_correction_crossfit_mlp | 65 536 | development_late | 1 | 0.4395 | — | — |
+| cat_correction_crossfit_mlp | 65 536 | test | 1 | 0.4326 | — | 5.08 |
+| catboost_union | 65 536 | test | 1 | 0.4262 | — | 3.71 |
+| cat_correction_crossfit_g4 | 65 536 | test | 1 | 0.4258 | — | 17.57 |
 
 ## Стекинг с согласованным корневым контролем
 
@@ -195,6 +212,19 @@
 | neighbor_root_matched | 354 324 | test | 3 | 0.3732 | 0.0215 | 1.42 |
 | neighbor_only | 354 324 | test | 2 | 0.3617 | 0.0205 | 2.72 |
 
+## Абляция стабилизации графовой поправки
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| cat_correction_rare_no_clip | 65 536 | development_late | 1 | 0.4009 | — | — |
+| cat_correction_rare_standard_initialization | 65 536 | development_late | 1 | 0.3934 | — | — |
+| cat_correction_rare_no_penalty | 65 536 | development_late | 1 | 0.3929 | — | — |
+| catboost_A | 65 536 | development_late | 1 | 0.3831 | — | — |
+| catboost_A | 65 536 | test | 1 | 0.3542 | — | 3.09 |
+| cat_correction_rare_standard_initialization | 65 536 | test | 1 | 0.3285 | — | 16.52 |
+| cat_correction_rare_no_penalty | 65 536 | test | 1 | 0.3157 | — | 16.75 |
+| cat_correction_rare_no_clip | 65 536 | test | 1 | 0.2861 | — | 16.75 |
+
 ## Масштабирование по числу меток
 
 | Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
@@ -263,8 +293,14 @@
 | G2_neighbor_recent_weighted | 16 384 | development_late | 1 | 0.2836 | — | — |
 | G2_neighbor_similarity_weighted | 16 384 | development_late | 1 | 0.2808 | — | — |
 
+## Поиск по сходству транзакций
+
+| Модель | Доступно меток | Период | Повторы | Средняя AP | SD | Скоринг, с |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| G5_lgb | 16 384 | development_late | 1 | 0.3682 | — | — |
+| G5_neighbor | 16 384 | development_late | 1 | 0.2811 | — | — |
+| G5_full | 16 384 | development_late | 1 | 0.2619 | — | — |
+
 ## Состояние очереди
 
-- `completed` — 179
-- `pending` — 5
-- `running` — 1
+- `completed` — 190
