@@ -50,7 +50,7 @@ def baseline_models(base):
 def job(phase, name, model, budget, seed, *, priority='P0', graph=None, depends=(), selector=None):
     family = {'baseline': 'H1', 'scale': 'H1', 'matched_messages': 'H1/H7', 'selectors': 'H4',
               'feature_confirm': 'H7', 'hybrids': 'H5/H6', 'crossfit': 'H5',
-              'residual_ablation': 'H5'}.get(phase, 'H2/H3/H7')
+              'residual_ablation': 'H5', 'ensemble_control': 'H6'}.get(phase, 'H2/H3/H7')
     config = {'model': model, 'graph': graph}
     if phase in ('scale', 'matched_messages'):
         config['label_sampling'] = 'proportional'
@@ -253,6 +253,16 @@ def jobs(base, phase, output):
         trial = job(phase, 'catboost_A', models['catboost_raw'], 65536, seed, priority='P1', depends=(reference,))
         trial['configuration'].update(reference_trial=reference, graph_winner='G4', graphs=plan['graph_variants'])
         return [trial]
+    if phase == 'ensemble_control':
+        chosen = screen_lock(base, output)['winner']
+        experiments = []
+        for repeat in plan['seeds']:
+            reference = f'hybrids/65536/catboost_union/seed_{repeat}'
+            trial = job(phase, 'cat_stack_root_logistic', models['catboost_raw'], 65536, repeat,
+                        priority='P1', depends=(reference,))
+            trial['configuration'].update(reference_trial=reference, graph_winner=chosen)
+            experiments.append(trial)
+        return experiments
     raise ValueError(f'Unsupported phase: {phase}')
 
 
@@ -451,7 +461,7 @@ def worker(work):
 
     payload = yaml.safe_load((work / 'trial.yaml').read_text(encoding='utf-8'))
     base, spec = payload['base'], payload['trial']
-    if spec['phase'] in ('hybrids', 'crossfit', 'residual_ablation'):
+    if spec['phase'] in ('hybrids', 'crossfit', 'residual_ablation', 'ensemble_control'):
         from run_adaptive_hybrid_study import run_hybrid_trial
 
         run_hybrid_trial(work, base, spec)
@@ -536,7 +546,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--phase', choices=('baseline', 'scale', 'matched_messages', 'screen', 'similarity', 'ablation', 'controls',
                                              'selectors', 'confirm', 'feature_confirm', 'hybrids', 'crossfit',
-                                             'residual_ablation'),
+                                             'residual_ablation', 'ensemble_control'),
                         default='baseline')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-attempts', type=int, default=2)

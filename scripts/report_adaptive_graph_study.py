@@ -160,7 +160,8 @@ def markdown(rows, statuses, relations):
               'controls': 'Сравнение на общих рёбрах', 'selectors': 'Отбор соседей',
               'confirm': 'Зафиксированные сравнения', 'hybrids': 'Гибриды CatBoost и графовых моделей',
               'feature_confirm': 'Исторические признаки для MLP', 'crossfit': 'Временное cross-fitting',
-              'residual_ablation': 'Абляция стабилизации графовой поправки'}
+              'residual_ablation': 'Абляция стабилизации графовой поправки',
+              'ensemble_control': 'Стекинг с согласованным корневым контролем'}
     for phase in dict.fromkeys(row['phase'] for row in primary_rows(rows)):
         groups = {}
         for row in primary_rows(rows):
@@ -425,7 +426,7 @@ def plots(rows, relations, variants, curves, paired, out):
     if all(comparisons):
         period_names = {'outer_early': 'Ранний', 'outer_middle': 'Средний', 'outer_late': 'Поздний', 'test': 'Тест'}
         seeds = sorted({row['seed'] for group in comparisons for row in group})
-        fig, axes = plt.subplots(1, 2, sharey=True, figsize=(9., 4.1))
+        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(9., 4.1))
         for ax, effects, choice in zip(axes, comparisons, findings):
             for i, seed in enumerate(seeds):
                 subset = sorted((row for row in effects if row['seed'] == seed and row['window'] in period_names),
@@ -600,7 +601,7 @@ def main():
             target = args.out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-    hybrid_locks = sorted(path for stage in ('hybrids', 'crossfit', 'residual_ablation')
+    hybrid_locks = sorted(path for stage in ('hybrids', 'crossfit', 'residual_ablation', 'ensemble_control')
                           for path in (args.runs/stage).glob('*/*/seed_*/hybrid_lock.json'))
     for source in hybrid_locks:
         if source.with_name('report.json').is_file():

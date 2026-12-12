@@ -19,7 +19,7 @@ from fraudgnn.metrics import paired_ap_effects, prediction_scores
 META = ['TransactionID', 'TransactionDT', 'isFraud']
 DEVELOPMENT = ('development_early', 'development_late')
 OUTER = ('outer_early', 'outer_middle', 'outer_late', 'test')
-HYBRID_PHASES = ('hybrids', 'crossfit', 'residual_ablation')
+HYBRID_PHASES = ('hybrids', 'crossfit', 'residual_ablation', 'ensemble_control')
 
 
 def load(path):
@@ -36,7 +36,7 @@ def available(runs, phase=None):
         comparison_source = phase and ((('ablation' in phase or 'similarity' in phase) and
                                         plan['phase'] in ('screen', 'similarity')) or
                                        ('matched_messages' in phase and plan['phase'] in ('baseline', 'scale')) or
-                                       ('residual_ablation' in phase and plan['phase'] == 'hybrids'))
+                                       (set(phase) & {'residual_ablation', 'ensemble_control'} and plan['phase'] == 'hybrids'))
         if plan['phase'] == 'audit' or (phase and plan['phase'] not in phase and not comparison_source):
             continue
         if path.parent.relative_to(runs).as_posix() != plan['id'] or doc['environment']['dirty']:
@@ -52,6 +52,11 @@ def available(runs, phase=None):
         if stage == 'residual_ablation':
             original = grouped.get(('hybrids', budget, seed), {})
             for name in ('catboost_union', 'cat_correction_rare'):
+                if name in original:
+                    group[name] = original[name]
+        if stage == 'ensemble_control':
+            original = grouped.get(('hybrids', budget, seed), {})
+            for name in ('cat_stack_logistic', 'cat_ensemble_gnn', 'catboost_rare_history'):
                 if name in original:
                     group[name] = original[name]
         if stage == 'matched_messages':
@@ -120,6 +125,10 @@ def pair_models(phase, names):
     if phase == 'residual_ablation':
         return [(name, ref) for name in sorted(names) if name.startswith('cat_correction_rare_')
                 for ref in ('cat_correction_rare', 'catboost_union') if ref in names]
+    if phase == 'ensemble_control':
+        controls = [('cat_stack_logistic', 'cat_stack_root_logistic'), ('cat_ensemble_gnn', 'cat_ensemble_root'),
+                    ('cat_stack_root_logistic', 'catboost_union'), ('cat_stack_root_logistic', 'catboost_rare_history')]
+        return [(name, ref) for name, ref in controls if {name, ref} <= names]
     return []
 
 
@@ -206,6 +215,55 @@ def block(group, key, repeats, widths):
     return rows
 
 
+def scaling_growth(grouped, repeats, widths):
+    """Assess how much the graph--CatBoost gap changes between the end budgets."""
+    names = ('catboost_raw', 'neighbor_only', 'full_gnn', 'lightgbm_history')
+    full_key = ('baseline', 'full', 42)
+    if full_key not in grouped:
+        return []
+    full = grouped[full_key]
+    subsets = sorted(key for key, group in grouped.items() if key[0] == 'scale' and key[2] == 42
+                     and set(names) <= group.keys())
+    if not subsets or not set(names) <= full.keys():
+        return []
+    low_key = subsets[0]
+    low = grouped[low_key]
+    # Keep sizes distinct even though both estimates use the same test cohort.
+    data = {json.dumps(arms[name][0]['data_sha256'], sort_keys=True) for arms in (full, low) for name in names}
+    if len(data) != 1:
+        raise ValueError('Scaling budgets must use the same source data')
+    preceding_ids = np.empty(0, dtype=np.int64)
+    for key in (*subsets, full_key):
+        _, directory = grouped[key]['catboost_raw']
+        with np.load(directory / 'transaction_ids.npz', allow_pickle=False) as archive:
+            ids = archive['train']
+        if not np.isin(preceding_ids, ids).all():
+            raise ValueError(f'Scaling training cohorts must be nested at {key}')
+        preceding_ids = ids
+    output = []
+    low_budget = low_key[1]
+    for window in OUTER:
+        first, first_scores, digest = score_window(low, names, window)
+        last, last_scores, last_digest = score_window(full, names, window)
+        if digest != last_digest or not first.equals(last):
+            raise ValueError(f'Scaling test targets or labels differ in {window}')
+        scores = {f'{name}@{budget}': score for budget, source in ((low_budget, first_scores), ('full', last_scores))
+                  for name, score in source.items()}
+        effects = {(f'{name} − catboost_raw@full', f'{name} − catboost_raw@{low_budget}'):
+                   ((f'{name}@full', 1), ('catboost_raw@full', -1),
+                    (f'{name}@{low_budget}', -1), (f'catboost_raw@{low_budget}', 1))
+                   for name in names if name != 'catboost_raw'}
+        for days in widths:
+            estimates = paired_ap_effects(first.isFraud.to_numpy(), scores, effects, first.TransactionDT.to_numpy(),
+                                          days * 86400, repeats, 42)
+            for (name, ref), values in estimates.items():
+                output.append({'phase': 'scale_growth', 'budget': 'full', 'seed': 42, 'window': window,
+                               'status': 'exploratory', 'model': name, 'reference': ref, 'targets': len(first),
+                               'terms': effects[name, ref], 'positive': int(first.isFraud.sum()),
+                               'eval_ids_sha256': digest, 'block_days': days, **values})
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
@@ -218,9 +276,11 @@ def main():
         parser.error('Positive repeats and block lengths are required')
     rows = []
     with threadpool_limits(limits=2):
-        for key, group in available(args.runs, args.phase).items():
+        grouped = available(args.runs, args.phase)
+        for key, group in grouped.items():
             rows.extend(block(group, key, args.repeats, args.block_days))
             print(f'Checked {key}: {len(rows)} aggregate comparisons so far', flush=True)
+        rows.extend(scaling_growth(grouped, args.repeats, args.block_days))
     if not rows:
         parser.error('There were no paired completed predictions')
     args.out.parent.mkdir(parents=True, exist_ok=True)

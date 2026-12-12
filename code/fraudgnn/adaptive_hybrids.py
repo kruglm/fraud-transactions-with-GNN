@@ -225,10 +225,11 @@ class AdaptiveHybrids:
     def _save_audit(self):
         json_write(self.study.output/"adaptive_hybrid_selection.json", self.audit)
 
-    def _cat_config(self):
-        base_params = self.config.get("experiment", {}).get("models", {}).get("catboost_raw", {}).get("model", {}).get("params", {})
+    def _cat_config(self, config=None):
+        config = self.config if config is None else config
+        base_params = config.get("experiment", {}).get("models", {}).get("catboost_raw", {}).get("model", {}).get("params", {})
         params = dict(base_params) | self.settings.get("catboost_params", {})
-        return merge(self.config, {"model": {"name": "catboost", "params": params}, "resolved_device": "cpu"})
+        return merge(config, {"model": {"name": "catboost", "params": params}, "resolved_device": "cpu"})
 
     def _fit_cat(self, name, dataset, train_rows, validation_rows, history=None, cohort=None, register=True):
         study = self.study
@@ -450,6 +451,36 @@ class AdaptiveHybrids:
                                    {**gate_cost, "cascade_policy": policy, "cascade_budget": budget},
                                    training_cohort="union")
 
+    def _fit_independent(self, name, graph, overrides):
+        study = self.study
+        model, config, cost = study.fit_neural(name, self.dataset, model_overrides=overrides, graph=graph,
+                                               train_rows=study.union_rows)
+        predictor = study.neural_predictor(model, config, lambda: self.dataset, graph=graph)
+        study.register(name, "neural", predictor, {**cost, "training_labels": len(study.union_rows)},
+                       training_cohort="union")
+
+    def _ensemble_scores(self, catboost, catboost_cost, name):
+        study = self.study
+        if name not in study.predictors or study.results[name]["training_cohort"] != "union":
+            raise ValueError("The independent neural component must use the exact union training cohort")
+        known_budget = study.results[name]["training"].get("training_labels", len(study.union_rows))
+        if known_budget != len(study.union_rows):
+            raise ValueError("The independent neural component's label count differs from the CatBoost A+B budget")
+        graph = SharedScores(study.predictors[name])
+        left, _ = catboost(self.dev)
+        right, _ = graph(self.dev)
+        pair_cost = catboost_cost["total_train_s"] + study.results[name]["training"]["total_train_s"]
+        base_cost = {"total_train_s": pair_cost, "training_labels": len(study.union_rows), "component": name}
+        self.audit["ensembles"] = {"boost": "catboost_union", "graph": name}
+
+        def together(rows, combine):
+            (p, p_profile), p_wall = _timed(catboost, rows)
+            (g, g_profile), g_wall = _timed(graph, rows)
+            scores, seconds = _timed(combine, p, g)
+            return scores, _composite_timing(p_profile, p_wall, g_profile, g_wall, seconds)
+
+        return left, right, base_cost, together
+
     def _ensembles(self, catboost, catboost_cost):
         study = self.study
         name = self.independent
@@ -461,31 +492,11 @@ class AdaptiveHybrids:
                 return
             graph, overrides = self.variants[label]
             name = "cat_ensemble_gnn"
-            model, config, cost = study.fit_neural(name, self.dataset, model_overrides=overrides, graph=graph,
-                                                   train_rows=study.union_rows)
-            own = study.neural_predictor(model, config, lambda: self.dataset, graph=graph)
-            study.register(name, "neural", own, {**cost, "training_labels": len(study.union_rows)},
-                           training_cohort="union")
-        if name not in study.predictors or study.results[name]["training_cohort"] != "union":
-            raise ValueError("The independent GNN must be registered with the exact union training cohort")
-        known_budget = study.results[name]["training"].get("training_labels", len(study.union_rows))
-        if known_budget != len(study.union_rows):
-            raise ValueError("The independent GNN label count differs from the CatBoost A+B budget")
-        graph = SharedScores(study.predictors[name])
-        left, _ = catboost(self.dev)
-        right, _ = graph(self.dev)
-        pair_cost = catboost_cost["total_train_s"] + study.results[name]["training"]["total_train_s"]
-        base_cost = {"total_train_s": pair_cost, "training_labels": len(study.union_rows), "component": name}
+            self._fit_independent(name, graph, overrides)
+        left, right, base_cost, together = self._ensemble_scores(catboost, catboost_cost, name)
         alphas = _grid(self.settings.get("blend_alphas", np.linspace(0, 1, 11)), lower=0., upper=1.)
         if not {0., 1.} <= set(alphas):
             raise ValueError("Ensemble blend grid must cover both component endpoints")
-        self.audit["ensembles"] = {"boost": "catboost_union", "graph": name}
-
-        def together(rows, combine):
-            (p, p_profile), p_wall = _timed(catboost, rows)
-            (g, g_profile), g_wall = _timed(graph, rows)
-            scores, seconds = _timed(combine, p, g)
-            return scores, _composite_timing(p_profile, p_wall, g_profile, g_wall, seconds)
 
         for space in ("probability", "logit"):
             winner, curve = _best_curve(
@@ -499,25 +510,47 @@ class AdaptiveHybrids:
                 lambda rows, a=alpha, s=space: together(rows, lambda p, g: combine_scores(p, g, a, s)),
                 {**base_cost, "alpha_catboost": alpha, "space": space}, training_cohort="union",
             )
+        self._register_stacker("cat_stack_logistic", left, right, base_cost, together)
 
+    def _register_stacker(self, name, left, right, base_cost, together):
+        study = self.study
         scores = np.column_stack((left, right))
         center = scores.mean(axis=0)
         scale = np.maximum(scores.std(axis=0), 1e-8)
         meta = LogisticRegression(max_iter=200, random_state=self.config["seed"])
         _, seconds = _timed(meta.fit, (scores - center) / scale, self.labels)
-        joblib.dump({"model": meta, "center": center, "scale": scale}, study.output/"cat_stack_logistic.pkl")
+        joblib.dump({"model": meta, "center": center, "scale": scale}, study.output/f"{name}.pkl")
 
         def stack(p, g):
             return meta.decision_function((np.column_stack((p, g)) - center) / scale)
 
-        study.register("cat_stack_logistic", "ensemble", lambda rows: together(rows, stack),
-                       {**base_cost, "meta_train_s": seconds, "total_train_s": pair_cost + seconds,
+        study.register(name, "ensemble", lambda rows: together(rows, stack),
+                       {**base_cost, "meta_train_s": seconds, "total_train_s": base_cost["total_train_s"] + seconds,
                         "meta_development_labels": len(self.dev)}, training_cohort="union")
         self.audit["ensembles"]["logistic"] = {
             "coefficients": meta.coef_.ravel().tolist(), "intercept": float(meta.intercept_[0]),
             "center": center.tolist(), "scale": scale.tolist(), "development_labels": len(self.dev),
         }
         self._save_audit()
+
+    def run_ensemble_control(self, checkpoint, reference, training, source_config, source_model, expected_logits):
+        study = self.study
+        cat = joblib.load(checkpoint)
+        config = self._cat_config(source_config)
+        baseline = SharedScores(lambda rows: _infer_boost(cat, self.dataset, None, config, rows))
+        logits, _ = baseline(study.val)
+        if not np.allclose(logits, expected_logits, rtol=1e-12, atol=1e-12):
+            raise ValueError("The reused CatBoost checkpoint must reproduce the original validation logits")
+        baseline_cost = {**training, "checkpoint_source": reference["trial"],
+                         "checkpoint_sha256": reference["catboost_checkpoint_sha256"]}
+        study.register("catboost_union", "tabular", baseline, baseline_cost, training_cohort="union")
+        self.audit.update(
+            mode="matched_root_ensemble", reference=reference, graph_model=source_model,
+            root_model={**source_model, "temporal_depth": 0, "adaptive_edges": None},
+        )
+        name = "cat_ensemble_root"
+        self._fit_independent(name, study.graph, self.audit["root_model"])
+        self._register_stacker("cat_stack_root_logistic", *self._ensemble_scores(baseline, baseline_cost, name))
 
     def _embedding_view(self, rows, encoded, mode):
         state = encoded[:, 1:]

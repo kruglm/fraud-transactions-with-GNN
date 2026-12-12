@@ -10,6 +10,7 @@ import numpy as np
 import torch
 from pandas import read_csv
 from threadpoolctl import threadpool_limits
+import yaml
 
 from fraudgnn.adaptive_graph import AdaptiveGraphIndex
 from fraudgnn.adaptive_hybrids import AdaptiveHybrids, run_adaptive_hybrids
@@ -92,6 +93,77 @@ def fit_ablation(study, trial, models, development, manifest):
     fit.run_stability_ablation(previous/'catboost_A.pkl', reference, training)
 
 
+def sha256(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def fit_ensemble_control(study, spec, development, manifest):
+    trial = spec['configuration']
+    reference = trial['reference_trial']
+    expected = f'hybrids/{spec["budget"]}/catboost_union/seed_{spec["seed"]}'
+    if reference != expected:
+        raise ValueError('The stack control requires the CatBoost A+B reference for the same budget and seed')
+    previous = study.output.parents[3] / reference
+    report_path = previous / 'report.json'
+    original = read_json(report_path)
+    if (original['experiment']['id'] != reference or original['cohorts'] != manifest
+            or original['experiment']['configuration']['graph_winner'] != trial['graph_winner']
+            or original['experiment']['configuration']['model'] != trial['model']
+            or original['data_sha256'] != study.dataset.manifest['sha256']):
+        raise ValueError('The stack control requires the same source data, settings and exact reference cohorts')
+    with np.load(previous / 'transaction_ids.npz', allow_pickle=False) as left, np.load(
+            study.output / 'transaction_ids.npz', allow_pickle=False) as right:
+        if set(left.files) != set(right.files) or any(not np.array_equal(left[name], right[name]) for name in left.files):
+            raise ValueError('The reference and control transaction ID archives differ')
+    training = original['model']['training']
+    original_stack = original['inference_replays']['cat_stack_logistic']['model']['training']
+    original_component = original['inference_replays']['cat_ensemble_gnn']['model']
+    selection_path = previous / 'hybrid_lock.json'
+    selection = read_json(selection_path)['selection']
+    development_hash = manifest['development_early']['sha256_ordered_ids_int64_le']
+    if (original['model']['training_cohort'] != 'union' or training['training_labels'] != len(study.union_rows)
+            or original_component['training_cohort'] != 'union'
+            or original_component['training']['training_labels'] != len(study.union_rows)
+            or original_stack['component'] != 'cat_ensemble_gnn'
+            or original_stack['meta_development_labels'] != len(development)
+            or selection['development_ids_sha256'] != development_hash
+            or selection['checkpoint_ids_sha256'] != manifest['checkpoint']['sha256_ordered_ids_int64_le']
+            or selection['ensembles']['graph'] != 'cat_ensemble_gnn'):
+        raise ValueError('The reference stack must use the exact A+B budget and development window')
+    config_path = previous / 'config.yaml'
+    config_hash = sha256(config_path)
+    if config_hash != original['configuration_sha256']:
+        raise ValueError('The reference configuration no longer matches its saved hash')
+    source_config = yaml.safe_load(config_path.read_text(encoding='utf-8'))
+    neural_path = previous / 'cat_ensemble_gnn.pt'
+    neural_config = torch.load(neural_path, map_location='cpu', weights_only=True)['config']
+    source_model = neural_config['model']
+    if (neural_config['seed'] != spec['seed'] or source_config['seed'] != spec['seed']
+            or neural_config['train'] != merge(study.config['train'], {'fixed_epochs': False})
+            or neural_config['evaluation'] != study.config['evaluation']
+            or source_model.get('name') != 'gnn' or source_model.get('architecture') != 'neighborhood'
+            or source_model.get('temporal_depth', 0) < 1 or source_model.get('embeddings')):
+        raise ValueError('The source GNN must use the same training protocol and a message-only neighborhood architecture')
+    scores_path = previous / 'catboost_union_val_predictions.csv.gz'
+    scores = read_csv(scores_path, float_precision='round_trip')
+    dataset, rows = study.dataset, study.val
+    for column, values in (('TransactionID', dataset.ids), ('TransactionDT', dataset.times), ('isFraud', dataset.labels)):
+        if not np.array_equal(scores[column].to_numpy(), values[rows]):
+            raise ValueError(f'The reference CatBoost validation predictions differ on {column}')
+    checkpoint = previous / 'catboost_union.pkl'
+    provenance = {
+        'trial': reference, 'report_sha256': sha256(report_path), 'configuration_sha256': config_hash,
+        'lock_sha256': sha256(selection_path),
+        'catboost_checkpoint_sha256': sha256(checkpoint), 'neural_checkpoint_sha256': sha256(neural_path),
+        'catboost_validation_predictions_sha256': sha256(scores_path),
+        'train_ids_sha256': manifest['train']['sha256_ordered_ids_int64_le'],
+        'development_ids_sha256': development_hash,
+    }
+    fit = AdaptiveHybrids(study, {}, None, development, None, None, {})
+    fit.run_ensemble_control(checkpoint, provenance, training, source_config, source_model, scores['logit'].to_numpy())
+
+
 def fit_sequential(study, trial, models, development):
     old, dataset = study.graph, study.dataset
     # G4 aggregates match the hard rarity-selected edges precisely.
@@ -161,6 +233,8 @@ def run_hybrid_trial(work, base, spec):
             fit_crossfit(study, trial, models, development)
         elif spec['phase'] == 'residual_ablation':
             fit_ablation(study, trial, models, development, manifest)
+        elif spec['phase'] == 'ensemble_control':
+            fit_ensemble_control(study, spec, development, manifest)
         else:
             structure = fit_sequential(study, trial, models, development)
         write_json(work / 'hybrid_lock.json', {'frozen_on': 'internal development only',

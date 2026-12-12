@@ -6,18 +6,20 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+import joblib
 import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"code"), str(ROOT/"scripts")]
 
-from fraudgnn.adaptive_hybrids import _cascade_indices, _cascade_threshold, run_adaptive_hybrids
+from fraudgnn.adaptive_graph import AdaptiveGraphIndex
+from fraudgnn.adaptive_hybrids import AdaptiveHybrids, SharedScores, _cascade_indices, _cascade_threshold, run_adaptive_hybrids
 from fraudgnn.config import load_config, merge
 from fraudgnn.hybrids import HybridStudy, prepare_stages
 from fraudgnn.synthetic import generate
 from fraudgnn.training import checkpoint_validation_rows, validation_window_rows
-from run_adaptive_graph_study import assign_labels, baseline_models, job
+from run_adaptive_graph_study import assign_labels, baseline_models, graph_models, job
 from run_adaptive_hybrid_study import run_hybrid_trial
 
 
@@ -33,12 +35,14 @@ def small_trial(path, phase, reference=None):
         models[name] = merge(models[name], {"params": {"iterations": 8, "depth": 3}})
     for name in ("lightgbm_raw", "lightgbm_history"):
         models[name] = merge(models[name], {"params": {"n_estimators": 8}})
-    anchor = "catboost_A" if phase == "residual_ablation" else "catboost_union"
+    anchor = {"residual_ablation": "catboost_A", "ensemble_control": "cat_stack_root_logistic"}.get(phase, "catboost_union")
     spec = job(phase, anchor, models["catboost_raw"], 96, 42)
     spec["configuration"].update(graph_winner="G6", graphs=base["adaptive_study"]["graph_variants"],
                                  embedding_controls=False)
     if reference is not None:
-        spec["configuration"].update(reference_trial=reference, graph_winner="G4")
+        spec["configuration"]["reference_trial"] = reference
+        if phase == "residual_ablation":
+            spec["configuration"]["graph_winner"] = "G4"
     with patch("run_adaptive_hybrid_study.baseline_models", return_value=models):
         run_hybrid_trial(path, base, spec)
     return json.loads((path/"report.json").read_text())
@@ -173,6 +177,58 @@ class AdaptiveHybridTests(unittest.TestCase):
             self.assertIsNone(variants["cat_correction_rare_no_clip"]["residual_clip"])
             self.assertEqual(variants["cat_correction_rare_no_penalty"]["residual_penalty"], 0.)
             self.assertFalse(variants["cat_correction_rare_standard_initialization"]["residual_zero_init"])
+
+    def test_root_stack_replays_catboost_and_matches_cohorts_and_training(self):
+        def replay_tree(tree, dataset, history, config, rows):
+            return tree["offset"] + dataset.numeric[rows, 0].astype(np.float64), {"total_s": 0.}
+
+        def fit_reference(study, trial, models, development):
+            graph = AdaptiveGraphIndex(study.dataset, study.graph, trial["graphs"]["G6"])
+            options = merge(graph_models(models, "soft")["neighbor"]["model"], {"hidden": 8})
+            run = AdaptiveHybrids(study, {"learned": (graph, options)}, None, development, None, None, {})
+            tree = {"offset": 1.25}
+            joblib.dump(tree, study.output/"catboost_union.pkl")
+            baseline = SharedScores(lambda rows: replay_tree(tree, study.dataset, None, None, rows))
+            cost = {"total_train_s": 1., "training_labels": len(study.union_rows)}
+            study.register("catboost_union", "tabular", baseline, cost, training_cohort="union")
+            run._ensembles(baseline, cost)
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            reference = "hybrids/96/catboost_union/seed_42"
+            previous = root/reference
+            with patch("run_adaptive_hybrid_study.fit_sequential", side_effect=fit_reference):
+                original = small_trial(previous, "hybrids")
+            path = root/"ensemble_control/96/cat_stack_root_logistic/seed_42"
+            with patch("fraudgnn.adaptive_hybrids._infer_boost", side_effect=replay_tree), patch.object(
+                    AdaptiveHybrids, "_fit_cat", side_effect=AssertionError("The stack control must not train CatBoost")):
+                control = small_trial(path, "ensemble_control", reference)
+                self.assertEqual(control["cohorts"], original["cohorts"])
+                baseline = control["inference_replays"]["catboost_union"]["model"]
+                self.assertEqual(baseline["test"]["quality"], original["model"]["test"]["quality"])
+                self.assertEqual(baseline["training"]["checkpoint_source"], reference)
+                selection = json.loads((path/"hybrid_lock.json").read_text())["selection"]
+                self.assertEqual(selection["root_model"],
+                                 {**selection["graph_model"], "temporal_depth": 0, "adaptive_edges": None})
+                self.assertEqual(selection["development_ids_sha256"], selection["reference"]["development_ids_sha256"])
+                self.assertEqual(control["model"]["training"]["component"], "cat_ensemble_root")
+                self.assertEqual(control["model"]["training"]["meta_development_labels"],
+                                 original["inference_replays"]["cat_stack_logistic"]["model"]["training"]["meta_development_labels"])
+                self.assertTrue((path/"cat_stack_root_logistic_test_predictions.csv.gz").is_file())
+                self.assertFalse((path/"catboost_union.pkl").exists())
+                checkpoint = previous/"catboost_union.pkl"
+                original_checkpoint = checkpoint.read_bytes()
+                joblib.dump({"offset": 2.25}, checkpoint)
+                with self.assertRaisesRegex(ValueError, "must reproduce the original validation logits"):
+                    small_trial(root/"ensemble_control/96/invalid/seed_42", "ensemble_control", reference)
+                checkpoint.write_bytes(original_checkpoint)
+                archive = previous/"transaction_ids.npz"
+                with np.load(archive, allow_pickle=False) as saved:
+                    changed = dict(saved)
+                changed["train"][0] += 1
+                np.savez_compressed(archive, **changed)
+                with self.assertRaisesRegex(ValueError, "transaction ID archives differ"):
+                    small_trial(root/"ensemble_control/96/wrong_cohort/seed_42", "ensemble_control", reference)
 
 
 if __name__ == "__main__":
