@@ -473,31 +473,33 @@ def plots(rows, relations, variants, curves, paired, out):
     )
     window_effects('confirmed_graphs', confirmations, ('65–70%', '70–75%', '75–80%', '80–100% (тест)'),
                    'Сравнение выбранных графов на 65 536 метках')
-    cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
-               and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
+    cascade = {}
+    for row in test:
+        if row['phase'] == 'hybrids' and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_'):
+            cascade.setdefault(row['model'], []).append(row)
     if cascade:
         fig, (quality, timing) = plt.subplots(2, 1, sharex=True, figsize=(7.1, 5.6), height_ratios=(1.25, 1))
-        full_gate = [row for row in cascade if row['model'] == 'cat_cascade_gate_100']
+        full_gate = cascade.get('cat_cascade_gate_100')
         for i, (policy, label) in enumerate((('gate', 'По оценке маршрутизатора'), ('random', 'Случайный вызов'))):
-            route = sorted((row for row in cascade if row['model'].startswith(f'cat_cascade_{policy}_')),
-                           key=lambda row: row['graph_fraction'])
-            if policy == 'random':
-                route += full_gate
+            route = [rows for key, rows in sorted(cascade.items()) if key.startswith(f'cat_cascade_{policy}_')]
+            if policy == 'random' and full_gate:
+                route.append(full_gate)
             if route:
-                fractions = [row['graph_fraction']*100 for row in route]
-                quality.plot(fractions, [row[AP] for row in route], marker='o', color=colors[i], label=label)
-                timing.plot(fractions, [row['inference_s'] for row in route], marker='o', color=colors[i])
+                fractions = [100*statistics.mean(row['graph_fraction'] for row in rows) for rows in route]
+                quality.plot(fractions, [statistics.mean(row[AP] for row in rows) for rows in route],
+                             marker='o', color=colors[i], label=label)
+                timing.plot(fractions, [statistics.mean(row['inference_s'] for row in rows) for rows in route],
+                            marker='o', color=colors[i])
         for i, (name, label) in enumerate((('catboost_A', 'CatBoost A'), ('catboost_union', 'CatBoost A+B')), 2):
-            anchor = next((row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
-                           and row['model'] == name), None)
-            if anchor is not None:
-                quality.axhline(anchor[AP], color=colors[i], ls='--', lw=1., label=label)
-                if anchor['inference_s'] is not None:
-                    timing.axhline(anchor['inference_s'], color=colors[i], ls='--', lw=1.)
-        quality.set(ylabel='AP на разведочном тесте', title='Каскад на 65 536 метках, seed 42')
+            anchor = [row for row in test if row['phase'] == 'hybrids' and row['model'] == name]
+            if anchor:
+                quality.axhline(statistics.mean(row[AP] for row in anchor), color=colors[i], ls='--', lw=1., label=label)
+                timing.axhline(statistics.mean(row['inference_s'] for row in anchor), color=colors[i], ls='--', lw=1.)
+        seeds = len({row['seed'] for rows in cascade.values() for row in rows})
+        quality.set(ylabel='Средняя AP на тесте', title=f'Каскад на 65 536 метках, среднее по {seeds} seed')
         timing.set(xlabel='Фактические вызовы графовой модели, %', ylabel='Оценка скоринга, с',
                    xlim=(0, 104), xticks=range(0, 101, 20))
-        quality.legend(frameon=False, fontsize=8, loc='center right', bbox_to_anchor=(.995, .67))
+        quality.legend(frameon=False, fontsize=8, loc='center right', bbox_to_anchor=(.995, .7))
         for ax in (quality, timing):
             ax.grid(alpha=.3)
         save(fig, 'cascade_budget')
