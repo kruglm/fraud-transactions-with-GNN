@@ -24,7 +24,7 @@ The main article, O-slide and F-talk share the title «Построение ин
 
 ## Presentation and submission
 
-Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The author specified a five-minute final talk. Both decks have the same twelve main slides. The extended deck includes six additional slides for questions.
+Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The author specified a five-minute final talk. Both decks have the same eleven main slides. The extended deck includes six additional slides for questions.
 
 The manuscript is prepared for reading and independent verification. External review, final author sign-off and correspondence with a chosen journal require the research team's involvement. The reviewed course material is instructional context, with the project brief determining the deliverables for this repository.
 
