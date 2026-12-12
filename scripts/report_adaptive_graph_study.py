@@ -24,7 +24,9 @@ def write_csv(path, rows):
     with path.open('w', encoding='utf-8', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=columns, lineterminator='\n')
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: json.dumps(value, ensure_ascii=False, allow_nan=False)
+                          if isinstance(value, (dict, list, tuple)) else value
+                          for key, value in row.items()} for row in rows)
 
 
 def evaluation_fields(record):
