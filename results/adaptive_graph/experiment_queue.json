@@ -4083,7 +4083,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:04:35+00:00",
-    "ended_at": "2026-12-12T00:05:53+00:00",
+    "ended_at": "2026-12-12T00:05:51+00:00",
     "result": "scale/16384/catboost_raw/seed_42/report.json"
   },
   "scale/16384/lightgbm_history/seed_42": {
@@ -4118,7 +4118,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:05:53+00:00",
-    "ended_at": "2026-12-12T00:06:22+00:00",
+    "ended_at": "2026-12-12T00:06:21+00:00",
     "result": "scale/16384/lightgbm_history/seed_42/report.json"
   },
   "scale/16384/neighbor_only/seed_42": {
@@ -4175,7 +4175,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:06:22+00:00",
-    "ended_at": "2026-12-12T00:06:55+00:00",
+    "ended_at": "2026-12-12T00:06:53+00:00",
     "result": "scale/16384/neighbor_only/seed_42/report.json"
   },
   "scale/16384/full_gnn/seed_42": {
@@ -4233,7 +4233,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:06:55+00:00",
-    "ended_at": "2026-12-12T00:07:30+00:00",
+    "ended_at": "2026-12-12T00:07:29+00:00",
     "result": "scale/16384/full_gnn/seed_42/report.json"
   },
   "scale/32768/catboost_raw/seed_42": {
@@ -4268,9 +4268,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T00:07:30+00:00"
+    "started_at": "2026-12-12T00:07:30+00:00",
+    "ended_at": "2026-12-12T00:09:10+00:00",
+    "result": "scale/32768/catboost_raw/seed_42/report.json"
   },
   "scale/32768/lightgbm_history/seed_42": {
     "plan": {
@@ -4301,8 +4303,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:09:11+00:00",
+    "ended_at": "2026-12-12T00:09:41+00:00",
+    "result": "scale/32768/lightgbm_history/seed_42/report.json"
   },
   "scale/32768/neighbor_only/seed_42": {
     "plan": {
@@ -4355,8 +4360,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:09:43+00:00",
+    "ended_at": "2026-12-12T00:10:20+00:00",
+    "result": "scale/32768/neighbor_only/seed_42/report.json"
   },
   "scale/32768/full_gnn/seed_42": {
     "plan": {
@@ -4410,8 +4418,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:10:22+00:00",
+    "ended_at": "2026-12-12T00:11:02+00:00",
+    "result": "scale/32768/full_gnn/seed_42/report.json"
   },
   "scale/65536/catboost_raw/seed_42": {
     "plan": {
@@ -4445,8 +4456,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:11:03+00:00",
+    "ended_at": "2026-12-12T00:13:46+00:00",
+    "result": "scale/65536/catboost_raw/seed_42/report.json"
   },
   "scale/65536/lightgbm_history/seed_42": {
     "plan": {
@@ -4477,8 +4491,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:13:48+00:00",
+    "ended_at": "2026-12-12T00:14:26+00:00",
+    "result": "scale/65536/lightgbm_history/seed_42/report.json"
   },
   "scale/65536/neighbor_only/seed_42": {
     "plan": {
@@ -4531,8 +4548,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:14:27+00:00",
+    "ended_at": "2026-12-12T00:15:23+00:00",
+    "result": "scale/65536/neighbor_only/seed_42/report.json"
   },
   "scale/65536/full_gnn/seed_42": {
     "plan": {
@@ -4586,8 +4606,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:15:24+00:00",
+    "ended_at": "2026-12-12T00:16:20+00:00",
+    "result": "scale/65536/full_gnn/seed_42/report.json"
   },
   "scale/131072/catboost_raw/seed_42": {
     "plan": {
@@ -4621,8 +4644,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:16:22+00:00",
+    "ended_at": "2026-12-12T00:20:59+00:00",
+    "result": "scale/131072/catboost_raw/seed_42/report.json"
   },
   "scale/131072/lightgbm_history/seed_42": {
     "plan": {
@@ -4653,8 +4679,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:21:01+00:00",
+    "ended_at": "2026-12-12T00:22:02+00:00",
+    "result": "scale/131072/lightgbm_history/seed_42/report.json"
   },
   "scale/131072/neighbor_only/seed_42": {
     "plan": {
@@ -4707,8 +4736,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:22:04+00:00",
+    "ended_at": "2026-12-12T00:24:13+00:00",
+    "result": "scale/131072/neighbor_only/seed_42/report.json"
   },
   "scale/131072/full_gnn/seed_42": {
     "plan": {
@@ -4762,8 +4794,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:24:15+00:00",
+    "ended_at": "2026-12-12T00:26:09+00:00",
+    "result": "scale/131072/full_gnn/seed_42/report.json"
   },
   "scale/262144/catboost_raw/seed_42": {
     "plan": {
@@ -4797,8 +4832,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:26:11+00:00",
+    "ended_at": "2026-12-12T00:35:05+00:00",
+    "result": "scale/262144/catboost_raw/seed_42/report.json"
   },
   "scale/262144/lightgbm_history/seed_42": {
     "plan": {
@@ -4829,8 +4867,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:35:07+00:00",
+    "ended_at": "2026-12-12T00:36:12+00:00",
+    "result": "scale/262144/lightgbm_history/seed_42/report.json"
   },
   "scale/262144/neighbor_only/seed_42": {
     "plan": {
@@ -4883,8 +4924,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:36:13+00:00",
+    "ended_at": "2026-12-12T00:39:02+00:00",
+    "result": "scale/262144/neighbor_only/seed_42/report.json"
   },
   "scale/262144/full_gnn/seed_42": {
     "plan": {
@@ -4935,6 +4979,2410 @@
         },
         "graph": null,
         "label_sampling": "proportional"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:39:03+00:00",
+    "ended_at": "2026-12-12T00:42:10+00:00",
+    "result": "scale/262144/full_gnn/seed_42/report.json"
+  },
+  "confirm/65536/G0_neighbor/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G0_neighbor/seed_42",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:42:36+00:00",
+    "ended_at": "2026-12-12T00:44:03+00:00",
+    "result": "confirm/65536/G0_neighbor/seed_42/report.json"
+  },
+  "confirm/65536/G0_full/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G0_full/seed_42",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:44:03+00:00",
+    "ended_at": "2026-12-12T00:45:43+00:00",
+    "result": "confirm/65536/G0_full/seed_42/report.json"
+  },
+  "confirm/65536/G0_lgb/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G0_lgb/seed_42",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:45:43+00:00",
+    "ended_at": "2026-12-12T00:47:23+00:00",
+    "result": "confirm/65536/G0_lgb/seed_42/report.json"
+  },
+  "confirm/65536/G0_cat/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G0_cat/seed_42",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:47:23+00:00",
+    "ended_at": "2026-12-12T00:50:33+00:00",
+    "result": "confirm/65536/G0_cat/seed_42/report.json"
+  },
+  "confirm/65536/G4_neighbor/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G4_neighbor/seed_42",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T00:50:33+00:00"
+  },
+  "confirm/65536/G4_full/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G4_full/seed_42",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_lgb/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G2_lgb/seed_42",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_cat/seed_42": {
+    "plan": {
+      "id": "confirm/65536/G2_cat/seed_42",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_neighbor/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G0_neighbor/seed_43",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_full/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G0_full/seed_43",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_lgb/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G0_lgb/seed_43",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_cat/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G0_cat/seed_43",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G4_neighbor/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G4_neighbor/seed_43",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G4_full/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G4_full/seed_43",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_lgb/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G2_lgb/seed_43",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_cat/seed_43": {
+    "plan": {
+      "id": "confirm/65536/G2_cat/seed_43",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_neighbor/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G0_neighbor/seed_44",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_full/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G0_full/seed_44",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_lgb/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G0_lgb/seed_44",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G0_cat/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G0_cat/seed_44",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G4_neighbor/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G4_neighbor/seed_44",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G4_full/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G4_full/seed_44",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_lgb/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G2_lgb/seed_44",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/65536/G2_cat/seed_44": {
+    "plan": {
+      "id": "confirm/65536/G2_cat/seed_44",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_neighbor/seed_42": {
+    "plan": {
+      "id": "confirm/full/G0_neighbor/seed_42",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_full/seed_42": {
+    "plan": {
+      "id": "confirm/full/G0_full/seed_42",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_lgb/seed_42": {
+    "plan": {
+      "id": "confirm/full/G0_lgb/seed_42",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_cat/seed_42": {
+    "plan": {
+      "id": "confirm/full/G0_cat/seed_42",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_neighbor/seed_42": {
+    "plan": {
+      "id": "confirm/full/G4_neighbor/seed_42",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_full/seed_42": {
+    "plan": {
+      "id": "confirm/full/G4_full/seed_42",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_lgb/seed_42": {
+    "plan": {
+      "id": "confirm/full/G2_lgb/seed_42",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_cat/seed_42": {
+    "plan": {
+      "id": "confirm/full/G2_cat/seed_42",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 42,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_neighbor/seed_43": {
+    "plan": {
+      "id": "confirm/full/G0_neighbor/seed_43",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_full/seed_43": {
+    "plan": {
+      "id": "confirm/full/G0_full/seed_43",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_lgb/seed_43": {
+    "plan": {
+      "id": "confirm/full/G0_lgb/seed_43",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_cat/seed_43": {
+    "plan": {
+      "id": "confirm/full/G0_cat/seed_43",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_neighbor/seed_43": {
+    "plan": {
+      "id": "confirm/full/G4_neighbor/seed_43",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_full/seed_43": {
+    "plan": {
+      "id": "confirm/full/G4_full/seed_43",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_lgb/seed_43": {
+    "plan": {
+      "id": "confirm/full/G2_lgb/seed_43",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_cat/seed_43": {
+    "plan": {
+      "id": "confirm/full/G2_cat/seed_43",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 43,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_neighbor/seed_44": {
+    "plan": {
+      "id": "confirm/full/G0_neighbor/seed_44",
+      "phase": "confirm",
+      "model": "G0_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_full/seed_44": {
+    "plan": {
+      "id": "confirm/full/G0_full/seed_44",
+      "phase": "confirm",
+      "model": "G0_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "recent",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_lgb/seed_44": {
+    "plan": {
+      "id": "confirm/full/G0_lgb/seed_44",
+      "phase": "confirm",
+      "model": "G0_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G0_cat/seed_44": {
+    "plan": {
+      "id": "confirm/full/G0_cat/seed_44",
+      "phase": "confirm",
+      "model": "G0_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G0",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_neighbor/seed_44": {
+    "plan": {
+      "id": "confirm/full/G4_neighbor/seed_44",
+      "phase": "confirm",
+      "model": "G4_neighbor",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 64,
+            "embeddings": false,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "fixed",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "neighbor",
+          "search_axis": "optimization",
+          "search_value": "weight_0",
+          "search_parent": "neighbor_weighted_mean",
+          "train": {
+            "positive_weight_power": 0.0
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G4_full/seed_44": {
+    "plan": {
+      "id": "confirm/full/G4_full/seed_44",
+      "phase": "confirm",
+      "model": "G4_full",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "neural",
+          "model": {
+            "architecture": "neighborhood",
+            "hidden": 96,
+            "embeddings": true,
+            "temporal_depth": 1,
+            "temporal_fanout": 5,
+            "temporal_deeper_fanout": 1,
+            "temporal_sampler": "recent",
+            "depth_sharing": "shared",
+            "neighbor_aggregation": "mean",
+            "relation_mix": "mean",
+            "relation_transform": "shared",
+            "relation_types": true,
+            "decay": "uniform",
+            "time_encoding": "log",
+            "root_fusion": "sum",
+            "normalization": "layer",
+            "residual": true,
+            "entity_dim": 32,
+            "entity_merge": "mean",
+            "heads": 4,
+            "dropout": 0.2,
+            "entity_frequency": true,
+            "adaptive_edges": {
+              "method": "specificity",
+              "fanout": 10,
+              "hidden": 32,
+              "cache_training_candidates": true
+            }
+          },
+          "search_role": "hybrid",
+          "search_axis": "optimization_transfer",
+          "search_value": "weight_0_5",
+          "search_parent": "hybrid_width_96",
+          "train": {
+            "positive_weight_power": 0.5
+          },
+          "features": "raw"
+        },
+        "graph": {
+          "kind": "G4",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "specificity"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_lgb/seed_44": {
+    "plan": {
+      "id": "confirm/full/G2_lgb/seed_44",
+      "phase": "confirm",
+      "model": "G2_lgb",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "features": "same_edge",
+          "model": {
+            "name": "lightgbm"
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "history",
+          "search_parent": null
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "pending",
+    "attempts": 0
+  },
+  "confirm/full/G2_cat/seed_44": {
+    "plan": {
+      "id": "confirm/full/G2_cat/seed_44",
+      "phase": "confirm",
+      "model": "G2_cat",
+      "hypothesis": "H2/H3/H7",
+      "priority": "P1",
+      "budget": "full",
+      "seed": 44,
+      "dependencies": [],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null,
+          "features": "same_edge"
+        },
+        "graph": {
+          "kind": "G2",
+          "source_cap": 10,
+          "candidate_cap": 20
+        },
+        "selector": "recent"
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
