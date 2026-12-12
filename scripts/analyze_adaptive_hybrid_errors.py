@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from sklearn.metrics import average_precision_score
 from threadpoolctl import threadpool_limits
 
 from pair_adaptive_graph_study import OUTER, available, score_window
@@ -14,6 +15,8 @@ from fraudgnn.metrics import ranked_indices
 COMPARISONS = (
     ('cat_correction_mlp', 'catboost_A'),
     ('cat_correction_history', 'catboost_A'),
+    ('cat_correction_old', 'catboost_A'),
+    ('cat_correction_compound', 'catboost_A'),
     ('cat_correction_rare', 'catboost_A'),
     ('cat_correction_rare_w05', 'catboost_A'),
     ('cat_correction_learned', 'catboost_A'),
@@ -45,10 +48,27 @@ def residual_distribution(labels, difference):
     return distributions
 
 
+def coefficient_sensitivity(labels, base, correction, selection):
+    coefficient = selection['selected']['coefficient']
+    if coefficient == 0:
+        return []
+    delta = (correction-base)/coefficient
+    result = []
+    for entry in selection['coefficient_grid']:
+        value = entry['coefficient']
+        chosen = value == coefficient
+        scores = correction if chosen else base + value*delta
+        result.append({'coefficient': value, 'average_precision': float(average_precision_score(labels, scores)),
+                       'frozen_choice': chosen})
+    return result
+
+
 def summarize(group, budget, seed):
     comparisons = [(model, reference) for model, reference in COMPARISONS if {model, reference} <= group.keys()]
     if not comparisons:
         return []
+    lock = group['catboost_union'][1] / 'hybrid_lock.json'
+    variants = json.loads(lock.read_text(encoding='utf-8'))['selection']['variants']
     names = {name for pair in comparisons for name in pair}
     output = []
     for window in ('development_late', *OUTER):
@@ -65,6 +85,9 @@ def summarize(group, budget, seed):
                              for k in (100, 500, 1000)}}
             if model.startswith('cat_correction_'):
                 row['logit_change'] = residual_distribution(labels, scores[model]-scores[reference])
+                if model in variants:
+                    row['lambda_sensitivity'] = coefficient_sensitivity(labels, scores[reference], scores[model],
+                                                                        variants[model])
             output.append(row)
     return output
 
