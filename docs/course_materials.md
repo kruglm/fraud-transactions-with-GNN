@@ -24,8 +24,8 @@ The main article, O-slide and F-talk share the title «Построение ин
 
 ## Presentation and submission
 
-Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The final script supplies an editorial estimate because no exact duration was identified in the supplied Lecture 12. The script gives timings separately from slide content to allow rehearsal and adjustment.
+Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The author specified a five-minute final talk. The [timed speech](../slides/five_minutes.md) targets 4:50 including pauses. This duration is a presentation choice, since Lecture 12 does not specify a universal limit. The script gives timings separately from slide content to allow rehearsal and adjustment.
 
-The draft is prepared for reading and independent verification. External review, final author sign-off and correspondence with a chosen journal require the research team's involvement. The reviewed course material is instructional context, with the project brief determining the deliverables for this repository.
+The manuscript is prepared for reading and independent verification. External review, final author sign-off and correspondence with a chosen journal require the research team's involvement. The reviewed course material is instructional context, with the project brief determining the deliverables for this repository.
 
 [Итоговая проверка всех этапов](final_course_checklist.md) · [Ссылки для группы](group_links.md)

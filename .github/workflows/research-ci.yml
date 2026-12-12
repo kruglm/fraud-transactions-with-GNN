@@ -99,5 +99,7 @@ jobs:
           path: |
             artifacts/final-paper.zip
             slides/main.pdf
+            slides/five_minutes.pdf
+            slides/five_minutes.md
             slides/m_talk.pdf
             slides/o_slide.pdf

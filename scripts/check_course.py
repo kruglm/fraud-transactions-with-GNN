@@ -44,7 +44,7 @@ slides = text('slides/main.tex') + text('slides/o_slide.tex')
 title = re.search(r'\\title\{([^}]+)',paper)[1]
 assert title in text('README.md') and title in text('docs/group_links.md')
 for name in ['README.md','AGENT_HANDOFF.md','linkreview.md','results/final/README.md',
-             'slides/talk_script.md','slides/questions.md', 'docs/experimental_report.md',
+             'slides/talk_script.md','slides/questions.md','slides/five_minutes.md', 'docs/experimental_report.md',
              'docs/reproducibility.md','docs/final_course_checklist.md','docs/course_materials.md',
              'reviews/review.md','reviews/response_to_review.md','reviews/submission.md']:
     for link in re.findall(r'\]\(([^ )]+)\)', text(name)):
@@ -102,6 +102,8 @@ for key, data in checks.items():
                 ap=vector(old,stage)[doc['seed']-42]
                 assert abs(doc['results'][name]['ap']-ap)<1e-10
     paired=OUT/'controls'/f'paired_{key}.json'
+    assert [r['seed'] for r in data]==([42,43,44] if key=='small' else [42])
+    assert paired.exists()
     if paired.exists():
         comparisons=load(paired)
         pairs={(ref,d) for ref in required-{'G2','calibrated'} for d in (1,7)}
@@ -120,13 +122,19 @@ assert r'\cite' not in abstract and 5<=abstract.count('.')<=7
 assert len(re.findall(r'\\begin{frame}',text('slides/main.tex').split(r'\appendix')[0]))==12
 print(f'{len(reviewed)} reviewed papers, {len(cited)} citations, {len(art)} vector graphics verified')
 if args.pdf:
-    for name in ['paper/main','slides/main','slides/m_talk','slides/o_slide']:
+    for name in ['paper/main','slides/main','slides/five_minutes','slides/m_talk','slides/o_slide']:
         path=ROOT/(name+'.pdf')
         pages=subprocess.check_output(['pdftotext','-layout',path,'-']).decode().rstrip('\f').split('\f')
         assert all(len(p.strip())>30 for p in pages),name
         if name!='slides/m_talk':
             flat=' '.join(pages[0].split())
             assert title in flat and 'Синавчиан Никита Александрович' in flat,name
+        if name=='slides/main':
+            assert len(pages)==17
+            defense=pages[:12]
+        if name=='slides/five_minutes':
+            assert pages==defense
+            assert len(re.findall(r'^## [0-4]:[0-5][0-9] · ',text('slides/five_minutes.md'),re.M))==12
         if name=='slides/o_slide':
             assert len(pages)==1
         assert '??' not in ''.join(pages)

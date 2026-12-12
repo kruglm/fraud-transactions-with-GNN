@@ -51,7 +51,7 @@
 Исследуем, когда связи с прошлыми операциями помогают ранжировать новые платежи.
 Сравниваем одиночные и составные ключи, редкость совпадений и обучаемое взвешивание соседей.
 На данных о \mN{} платежах составные ключи повысили долю мошеннических соседей у мошеннических операций с историей с \mShareZero{} до \mShareTwo\,\% при охвате \mCover\,\%.
-В трёх повторах на последнем периоде передача сообщений увеличила среднюю точность ранжирования гибрида с \mRoot{} до \mStack{} при одинаковой разметке.
+При ограниченной разметке в трёх повторах на последнем периоде передача сообщений увеличила среднюю точность ранжирования гибрида с \mRoot{} до \mStack{} при одинаковой разметке.
 При проверке первой тысячи точность снизилась с \mRootPrec{} до \mStackPrec{}.
 При прямом обучении бустинга на тех же дополнительных метках преимущество гибрида по ранжированию не подтверждается.
 \end{abstract}
@@ -350,7 +350,7 @@ BGNN~\citep{bgnn} &
 По \href{https://www.kaggle.com/competitions/ieee-fraud-detection/discussion/100304}{пояснению организатора конкурса} метка может отражать оспаривание платежа и непосредственно связанные транзакции. Этим частично объясняется возможная однородность соседей. Момент получения ответа и доступность всех анонимных признаков в реальной системе не установлены. Строгая хронология рёбер устраняет один источник утечки, но не восстанавливает процесс поступления меток~\citep{kapoorleakage}. Использован один набор. Повторный анализ поздних интервалов, малое число состояний и сравнение многих конфигураций ограничивают обобщение.
 
 \section{Заключение}
-Составные ключи и отбор по редкости совпадений меняют состав исторической окрестности. Выигрыш в однородности соседей переносится на качество ранжирования лишь для части моделей и периодов. В исходном сравнении на полной разметке CatBoost опередил все проверенные самостоятельные графовые сети. При ранней границе обучения графовый компонент улучшает AP относительно согласованного корневого стекинга, но требует больше времени и снижает точность среди первой тысячи операций. Расширенный CatBoost использует те же дополнительные ответы для прямого обучения и даёт более высокую среднюю AP. Блочные интервалы допускают оба знака этой разности.
+Составные ключи и отбор по редкости совпадений меняют состав исторической окрестности. Выигрыш в однородности соседей переносится на качество ранжирования лишь для части моделей и периодов. В исходном сравнении на полной разметке CatBoost опередил все проверенные самостоятельные графовые сети. При ранней границе обучения графовый компонент улучшает AP относительно согласованного корневого стекинга, но требует больше времени и снижает точность среди первой тысячи операций. Расширенный CatBoost использует те же дополнительные ответы для прямого обучения и даёт более высокую среднюю AP. Блочные интервалы допускают оба знака этой разности. На полном обучающем префиксе в единственном повторе оба гибрида опередили базовый CatBoost, а вклад сообщений относительно корневого стекинга по AP оказался близок к нулю.
 
 В дальнейшей работе следует заранее выбрать бюджет проверок и проверить зафиксированные правила построения на новом потоке с известными датами подтверждения мошенничества. Это позволит сопоставить стоимость обновления истории, задержку прогноза и число дополнительно выявленных операций.
 
@@ -359,6 +359,7 @@ BGNN~\citep{bgnn} &
 
 \bibliographystyle{unsrtnat}
 {\raggedright\bibliography{references}}
+\clearpage
 \appendix
 \section{English title and abstract}
 \begin{otherlanguage}{english}
@@ -370,9 +371,9 @@ Payment screening teams can investigate only a fraction of incoming transactions
 We study how the choice of historical neighbours affects fraud ranking on the IEEE-CIS Fraud Detection benchmark.
 We compare single fields, composite keys, match rarity and learned weights using strictly earlier transactions.
 Composite keys increase the mean fraction of fraudulent neighbours around fraudulent targets while retaining broad coverage.
-Across three runs on a previously examined test period, adding temporal messages to a neural component improves the average precision of a logistic stack with CatBoost by \mExtraEN{} relative to a matched stack without messages.
+Across three runs with a limited label budget on a previously examined test period, adding temporal messages to a neural component improves the average precision of a logistic stack with CatBoost by \mExtraEN{} relative to a matched stack without messages.
 The improvement comes mainly from ranks 1,001 to 5,000, while precision among the first thousand flags decreases.
-Training CatBoost directly on the additional labels yields higher mean average precision, with paired block intervals spanning zero. The practical benefit depends on the review budget and scoring cost.
+Training CatBoost directly on the additional labels yields higher mean average precision, with paired block intervals spanning zero. A single run on the full training prefix shows no gain in average precision over the stack without messages. The practical benefit depends on the review budget and scoring cost.
 
 \smallskip
 \noindent\textbf{Keywords.} Fraud detection, temporal graphs, neighbourhood selection, graph neural networks, gradient boosting, stacking.
