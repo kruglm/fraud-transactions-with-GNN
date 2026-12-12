@@ -2883,9 +2883,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "running",
+    "status": "completed",
     "attempts": 1,
-    "started_at": "2026-12-12T01:19:32+00:00"
+    "started_at": "2026-12-12T01:19:32+00:00",
+    "ended_at": "2026-12-12T01:39:18+00:00",
+    "result": "hybrids/65536/catboost_union/seed_43/report.json"
   },
   "hybrids/65536/catboost_union/seed_44": {
     "plan": {
@@ -2966,8 +2968,11 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T01:39:18+00:00",
+    "ended_at": "2026-12-12T01:57:56+00:00",
+    "result": "hybrids/65536/catboost_union/seed_44/report.json"
   },
   "matched_messages/full/neighbor_root_matched/seed_42": {
     "plan": {
@@ -3023,7 +3028,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-11T23:57:23+00:00",
-    "ended_at": "2026-12-12T00:00:07+00:00",
+    "ended_at": "2026-12-12T00:00:05+00:00",
     "result": "matched_messages/full/neighbor_root_matched/seed_42/report.json"
   },
   "matched_messages/full/full_entity_matched/seed_42": {
@@ -3081,7 +3086,7 @@
     "status": "completed",
     "attempts": 1,
     "started_at": "2026-12-12T00:00:07+00:00",
-    "ended_at": "2026-12-12T00:04:27+00:00",
+    "ended_at": "2026-12-12T00:04:26+00:00",
     "result": "matched_messages/full/full_entity_matched/seed_42/report.json"
   },
   "matched_messages/full/neighbor_only/seed_43": {
@@ -3133,8 +3138,9 @@
       },
       "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
     },
-    "status": "pending",
-    "attempts": 0
+    "status": "running",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:02:52+00:00"
   },
   "matched_messages/full/neighbor_root_matched/seed_43": {
     "plan": {
@@ -7448,5 +7454,122 @@
     },
     "status": "pending",
     "attempts": 0
+  },
+  "ensemble_control/65536/cat_stack_root_logistic/seed_42": {
+    "plan": {
+      "id": "ensemble_control/65536/cat_stack_root_logistic/seed_42",
+      "phase": "ensemble_control",
+      "model": "cat_stack_root_logistic",
+      "hypothesis": "H6",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 42,
+      "dependencies": [
+        "hybrids/65536/catboost_union/seed_42"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "reference_trial": "hybrids/65536/catboost_union/seed_42",
+        "graph_winner": "G2"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T01:58:05+00:00",
+    "ended_at": "2026-12-12T01:59:41+00:00",
+    "result": "ensemble_control/65536/cat_stack_root_logistic/seed_42/report.json"
+  },
+  "ensemble_control/65536/cat_stack_root_logistic/seed_43": {
+    "plan": {
+      "id": "ensemble_control/65536/cat_stack_root_logistic/seed_43",
+      "phase": "ensemble_control",
+      "model": "cat_stack_root_logistic",
+      "hypothesis": "H6",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 43,
+      "dependencies": [
+        "hybrids/65536/catboost_union/seed_43"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "reference_trial": "hybrids/65536/catboost_union/seed_43",
+        "graph_winner": "G2"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T01:59:41+00:00",
+    "ended_at": "2026-12-12T02:01:18+00:00",
+    "result": "ensemble_control/65536/cat_stack_root_logistic/seed_43/report.json"
+  },
+  "ensemble_control/65536/cat_stack_root_logistic/seed_44": {
+    "plan": {
+      "id": "ensemble_control/65536/cat_stack_root_logistic/seed_44",
+      "phase": "ensemble_control",
+      "model": "cat_stack_root_logistic",
+      "hypothesis": "H6",
+      "priority": "P1",
+      "budget": 65536,
+      "seed": 44,
+      "dependencies": [
+        "hybrids/65536/catboost_union/seed_44"
+      ],
+      "configuration": {
+        "model": {
+          "family": "tree",
+          "model": {
+            "name": "catboost",
+            "params": {
+              "iterations": 220,
+              "depth": 6
+            }
+          },
+          "search_role": "tree",
+          "search_axis": "control",
+          "search_value": "raw",
+          "search_parent": null
+        },
+        "graph": null,
+        "reference_trial": "hybrids/65536/catboost_union/seed_44",
+        "graph_winner": "G2"
+      },
+      "profile_sha256": "7f6847d41a3164cc325bf94b643a7ab7bb86c0a7587b7f43c30db85381191d92"
+    },
+    "status": "completed",
+    "attempts": 1,
+    "started_at": "2026-12-12T02:01:18+00:00",
+    "ended_at": "2026-12-12T02:02:42+00:00",
+    "result": "ensemble_control/65536/cat_stack_root_logistic/seed_44/report.json"
   }
 }

@@ -458,6 +458,13 @@ def plots(rows, relations, variants, curves, paired, out):
          'Стекинг против CatBoost A+B\n65 536 меток'),
     )
     window_effects('main_findings', findings, ('Ранний', 'Средний', 'Поздний', 'Тест'))
+    stack_controls = (
+        ('hybrids', 65536, 'cat_stack_logistic', 'catboost_union', 'Графовый стекинг и CatBoost A+B'),
+        ('ensemble_control', 65536, 'cat_stack_logistic', 'cat_stack_root_logistic',
+         'Графовый и корневой стекинг'),
+    )
+    window_effects('stacking_controls', stack_controls, ('60–70%', '70–75%', '75–80%', '80–100% (тест)'),
+                   'Сравнения стекинга на 65 536 метках')
     confirmations = (
         ('confirm', 65536, 'G4_neighbor', 'G0_neighbor', 'Neighbor-only, G4 против G0'),
         ('confirm', 65536, 'G4_full', 'G0_full', 'Full GNN, G4 против G0'),

@@ -1,0 +1,832 @@
+{
+  "frozen_on": "internal development only",
+  "outer_first_timestamp": 8745798.0,
+  "models": [
+    "cat_blend_logit",
+    "cat_blend_probability",
+    "cat_cascade_gate_005",
+    "cat_cascade_gate_010",
+    "cat_cascade_gate_020",
+    "cat_cascade_gate_040",
+    "cat_cascade_gate_100",
+    "cat_cascade_random_005",
+    "cat_cascade_random_010",
+    "cat_cascade_random_020",
+    "cat_cascade_random_040",
+    "cat_correction_compound",
+    "cat_correction_gate",
+    "cat_correction_history",
+    "cat_correction_learned",
+    "cat_correction_mlp",
+    "cat_correction_old",
+    "cat_correction_rare",
+    "cat_correction_rare_w05",
+    "cat_ensemble_gnn",
+    "cat_stack_logistic",
+    "catboost_A",
+    "catboost_rare_history",
+    "catboost_union",
+    "lightgbm_rare_history",
+    "lightgbm_union"
+  ],
+  "graph_winner": "G2",
+  "selection": {
+    "mode": "sequential_A_B",
+    "development_targets": 17716,
+    "development_ids_sha256": "cdbedd14c8df135036272500d77af3bfb56ebe2fd3ecc4db5f36108b716d3349",
+    "checkpoint_ids_sha256": "f040a56ce34e659c8b116304829814293dd337133a3ac48131d97eaacf726b93",
+    "variants": {
+      "cat_correction_mlp": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.40186064211837885
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.4096501404700842
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.42447660586433417
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4324938457828521
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.43432960014845134
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.43198557559278766
+          }
+        ],
+        "selected": {
+          "coefficient": 1.0,
+          "average_precision": 0.43432960014845134
+        },
+        "model": {
+          "name": "mlp",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 32,
+          "dropout": 0.2,
+          "heads": 2,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "temporal_relation",
+          "temporal_depth": 1,
+          "temporal_fanout": 3
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.20875587314367294,
+          0.7487924695014954,
+          4.0
+        ]
+      },
+      "cat_correction_history": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.4010186949191634
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.4083272940892758
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.42003670956791805
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4262284596449235
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.4276581850994487
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.420963507703144
+          }
+        ],
+        "selected": {
+          "coefficient": 1.0,
+          "average_precision": 0.4276581850994487
+        },
+        "model": {
+          "name": "mlp",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 32,
+          "dropout": 0.2,
+          "heads": 2,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "temporal_relation",
+          "temporal_depth": 1,
+          "temporal_fanout": 3
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.21957487612962723,
+          0.7973772436380386,
+          4.0
+        ]
+      },
+      "cat_correction_old": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.40162854743878934
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.4095787798400842
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.423390636307493
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4342949275474076
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.440993380415859
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.4434834022295354
+          }
+        ],
+        "selected": {
+          "coefficient": 1.5,
+          "average_precision": 0.4434834022295354
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean"
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.27614204585552216,
+          0.5143144875764847,
+          3.520838975906372
+        ]
+      },
+      "cat_correction_compound": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.40100691706417185
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.4084478425051803
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.420813862952742
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.42980212963540465
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.43594854979014597
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.44026363903970145
+          }
+        ],
+        "selected": {
+          "coefficient": 1.5,
+          "average_precision": 0.44026363903970145
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean",
+          "adaptive_edges": {
+            "method": "recent",
+            "fanout": 10,
+            "hidden": 32
+          }
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.15938878804445267,
+          1.002653807401657,
+          2.4203884601593018
+        ]
+      },
+      "cat_correction_rare": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.40378965810060424
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.41387460832791406
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.4298352835384709
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4402255559926542
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.44382093706914794
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.43937921354069764
+          }
+        ],
+        "selected": {
+          "coefficient": 1.0,
+          "average_precision": 0.44382093706914794
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean",
+          "adaptive_edges": {
+            "method": "specificity",
+            "fanout": 10,
+            "hidden": 32
+          }
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.2456655353307724,
+          0.7213151752948761,
+          4.0
+        ]
+      },
+      "cat_correction_rare_w05": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.40531980254539013
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.41683910453873807
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.4348209643100946
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4466607265314155
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.4525571071669743
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.4487369932924158
+          }
+        ],
+        "selected": {
+          "coefficient": 1.0,
+          "average_precision": 0.4525571071669743
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean",
+          "adaptive_edges": {
+            "method": "specificity",
+            "fanout": 10,
+            "hidden": 32
+          }
+        },
+        "weight_power": 0.5,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.5327812731266022,
+          2.3124570846557617,
+          4.0
+        ]
+      },
+      "cat_correction_learned": {
+        "coefficient_grid": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.39426565181772444
+          },
+          {
+            "coefficient": 0.125,
+            "average_precision": 0.4018945216433972
+          },
+          {
+            "coefficient": 0.25,
+            "average_precision": 0.40998228931575587
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.42373767713034616
+          },
+          {
+            "coefficient": 0.75,
+            "average_precision": 0.4342361427757684
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.44017683895549836
+          },
+          {
+            "coefficient": 1.5,
+            "average_precision": 0.44396619025704276
+          }
+        ],
+        "selected": {
+          "coefficient": 1.5,
+          "average_precision": 0.44396619025704276
+        },
+        "model": {
+          "name": "gnn",
+          "mode": "relational",
+          "operator": "sage",
+          "aggregation": "auto",
+          "layers": 2,
+          "hidden": 64,
+          "dropout": 0.2,
+          "heads": 4,
+          "embeddings": false,
+          "embedding_dim": 16,
+          "node_init": "normal",
+          "relation_aggregation": "available",
+          "sampling": {
+            "fanout": [
+              -1,
+              3
+            ],
+            "method": "recent",
+            "subgraph": "directional"
+          },
+          "params": {},
+          "architecture": "neighborhood",
+          "temporal_depth": 1,
+          "temporal_fanout": 5,
+          "temporal_deeper_fanout": 1,
+          "temporal_sampler": "recent",
+          "depth_sharing": "shared",
+          "neighbor_aggregation": "mean",
+          "relation_mix": "mean",
+          "relation_transform": "shared",
+          "relation_types": true,
+          "decay": "fixed",
+          "time_encoding": "log",
+          "root_fusion": "sum",
+          "normalization": "layer",
+          "residual": true,
+          "entity_dim": 32,
+          "entity_merge": "mean",
+          "adaptive_edges": {
+            "method": "soft",
+            "fanout": 10,
+            "hidden": 32
+          }
+        },
+        "weight_power": 0.0,
+        "development_correction_abs_quantiles_50_95_100": [
+          0.1583544909954071,
+          0.8916994482278824,
+          2.8814213275909424
+        ]
+      }
+    },
+    "development_time_bounds": [
+      7431082.0,
+      7933634.0
+    ],
+    "checkpoint_time_bounds": [
+      6918138.0,
+      7431079.0
+    ],
+    "development_reuses_checkpoint": false,
+    "selection": "max development AP, then smallest correction coefficient or largest CatBoost blend weight",
+    "catboost_A_diagnostic": {
+      "cohort": "A",
+      "targets": 4096,
+      "latest_timestamp": 3676062
+    },
+    "offsets": {
+      "generator": "catboost_A",
+      "training_ids_sha256": "6acbc1f5ccc8daff6cb28cb69797a4f13975d4a3c81cdfe52fb4b268060341e0",
+      "snapshot_ids_sha256": "b40afbac743d310b3952bb9efd621ff8c61e0272f46696c267188f1016f1d6cc",
+      "targets": 45056,
+      "snapshot_s": 1.4773342059997958
+    },
+    "gate": {
+      "intercept": 1.3737932255588912,
+      "coefficients": [
+        -0.4562412516877583,
+        0.16901991367452612,
+        0.0,
+        0.034779713158256974,
+        -0.02591775638771904,
+        0.14600316711555394,
+        -0.2255457098676262,
+        -0.13618194333061637,
+        -0.07784359532388468
+      ],
+      "center": [
+        -4.275572197787174,
+        0.0644053155496314,
+        10.0,
+        20.86893625980519,
+        140.39521429919634,
+        143.11978046383754,
+        138.8766492982903,
+        8.067312041694139,
+        16.416097939673868
+      ],
+      "scale": [
+        1.463990215369143,
+        0.13394749918501014,
+        1e-08,
+        68.54184064551475,
+        256.4847958467633,
+        108.00121294012921,
+        167.09628817686917,
+        1.2624002296159103,
+        5.001879168664096
+      ],
+      "objective": 0.11859275298270128,
+      "iterations": 9,
+      "optimizer_converged": true,
+      "l2": 0.001,
+      "graph": "rare",
+      "feature_names": [
+        "catboost_logit",
+        "catboost_uncertainty",
+        "history_count",
+        "nearest_hours",
+        "mean_age_hours",
+        "mean_amount",
+        "std_amount",
+        "mean_matches",
+        "mean_specificity"
+      ],
+      "development_amplitude_quantiles_10_50_90": [
+        0.7225960715590887,
+        0.8062139154190875,
+        0.8511534082279022
+      ],
+      "cascade_thresholds": {
+        "0.05": {
+          "amplitude": 0.8615758946935823,
+          "tie_probability": 1.0,
+          "development_call_fraction": 0.05001128923007451
+        },
+        "0.1": {
+          "amplitude": 0.8511580534394116,
+          "tie_probability": 1.0,
+          "development_call_fraction": 0.10002257846014902
+        },
+        "0.2": {
+          "amplitude": 0.8384450764078534,
+          "tie_probability": 1.0,
+          "development_call_fraction": 0.20004515692029803
+        },
+        "0.4": {
+          "amplitude": 0.817402726754266,
+          "tie_probability": 1.0,
+          "development_call_fraction": 0.40003386769022353
+        }
+      }
+    },
+    "ensembles": {
+      "boost": "catboost_union",
+      "graph": "cat_ensemble_gnn",
+      "probability": {
+        "selected": {
+          "coefficient": 0.9,
+          "average_precision": 0.5340567128540712
+        },
+        "curve": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.4373318366062429
+          },
+          {
+            "coefficient": 0.1,
+            "average_precision": 0.4613355355737229
+          },
+          {
+            "coefficient": 0.2,
+            "average_precision": 0.4756620194218192
+          },
+          {
+            "coefficient": 0.30000000000000004,
+            "average_precision": 0.4901183470623619
+          },
+          {
+            "coefficient": 0.4,
+            "average_precision": 0.5006154823272664
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.5088577126742162
+          },
+          {
+            "coefficient": 0.6000000000000001,
+            "average_precision": 0.5158962654845364
+          },
+          {
+            "coefficient": 0.7000000000000001,
+            "average_precision": 0.5203025937783203
+          },
+          {
+            "coefficient": 0.8,
+            "average_precision": 0.5268857262883976
+          },
+          {
+            "coefficient": 0.9,
+            "average_precision": 0.5340567128540712
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.5298755501005871
+          }
+        ]
+      },
+      "logit": {
+        "selected": {
+          "coefficient": 0.8,
+          "average_precision": 0.5405746379656627
+        },
+        "curve": [
+          {
+            "coefficient": 0.0,
+            "average_precision": 0.4373318366062429
+          },
+          {
+            "coefficient": 0.1,
+            "average_precision": 0.4598061485029682
+          },
+          {
+            "coefficient": 0.2,
+            "average_precision": 0.48107580488401047
+          },
+          {
+            "coefficient": 0.30000000000000004,
+            "average_precision": 0.5009880724071182
+          },
+          {
+            "coefficient": 0.4,
+            "average_precision": 0.5163663242213002
+          },
+          {
+            "coefficient": 0.5,
+            "average_precision": 0.5281559833474978
+          },
+          {
+            "coefficient": 0.6000000000000001,
+            "average_precision": 0.5361120804623859
+          },
+          {
+            "coefficient": 0.7000000000000001,
+            "average_precision": 0.5404040145464872
+          },
+          {
+            "coefficient": 0.8,
+            "average_precision": 0.5405746379656627
+          },
+          {
+            "coefficient": 0.9,
+            "average_precision": 0.5370862949051435
+          },
+          {
+            "coefficient": 1.0,
+            "average_precision": 0.5298755501005871
+          }
+        ]
+      },
+      "logistic": {
+        "coefficients": [
+          1.0204849968720828,
+          0.37398630114081216
+        ],
+        "intercept": -4.137533682087866,
+        "center": [
+          -4.874533938355352,
+          -1.71977274543018
+        ],
+        "scale": [
+          1.3797599920447567,
+          1.391316807411856
+        ],
+        "development_labels": 17716
+      }
+    }
+  }
+}
