@@ -312,14 +312,32 @@ def plots(rows, relations, variants, curves, paired, out):
         ax.grid(axis='x', alpha=.25)
         save(fig, 'historical_features_by_window')
     if any(row['phase'] == 'scale' for row in test):
-        fig, ax = plt.subplots(figsize=(7.1, 4.1))
-        for i, name in enumerate(sorted({row['model'] for row in test if row['phase'] == 'scale'})):
-            curve = sorted((row for row in test if row['model'] == name and row['phase'] in ('scale', 'baseline')),
-                           key=lambda row: row['available_labels'])
-            ax.plot([row['available_labels'] for row in curve], [row[AP] for row in curve], marker='o', color=colors[i], label=name)
-        ax.set(xscale='log', xlabel='Размеченные обучающие транзакции', ylabel='AP на разведочном тесте')
-        ax.legend(frameon=False)
-        ax.grid(axis='y', alpha=.3)
+        names = {'catboost_raw': 'CatBoost', 'lightgbm_history': 'LightGBM с историей',
+                 'neighbor_only': 'Neighbor-only', 'full_gnn': 'Full GNN'}
+        curves = {name: {row['available_labels']: row for row in test
+                         if row['model'] == name and row['phase'] in ('scale', 'baseline')}
+                  for name in names}
+        reference = curves['catboost_raw']
+        comparisons = ('neighbor_only', 'full_gnn')
+        fig, (upper, lower) = plt.subplots(2, 1, figsize=(7.1, 5.4), sharex=True, height_ratios=(1.35, 1))
+        for i, (name, label) in enumerate(names.items()):
+            curve = curves[name]
+            sizes = sorted(curve)
+            upper.plot(sizes, [curve[size][AP] for size in sizes], marker='o', color=colors[i], label=label)
+            if name in comparisons:
+                sizes = [size for size in sizes if size in reference and
+                         curve[size]['eval_ids_sha256'] == reference[size]['eval_ids_sha256'] and
+                         curve[size]['train_ids_sha256'] == reference[size]['train_ids_sha256']]
+                lower.plot(sizes, [curve[size][AP]-reference[size][AP] for size in sizes], marker='o', color=colors[i])
+        labels = sorted({size for curve in curves.values() for size in curve})
+        lower.set(xscale='log', xticks=labels, xticklabels=[f'{size:,}'.replace(',', '\u202f') for size in labels],
+                  xlabel='Размеченные обучающие транзакции', ylabel='AP GNN − AP CatBoost')
+        lower.tick_params(axis='x', labelrotation=15)
+        lower.xaxis.set_minor_formatter(NullFormatter())
+        upper.set(ylabel='AP на разведочном тесте')
+        upper.legend(frameon=False, loc='best', fontsize=9, ncol=2)
+        for ax in (upper, lower):
+            ax.grid(axis='y', alpha=.3)
         save(fig, 'label_scaling')
     for phase, filename, title in (('screen', 'graph_screen', 'Скрининг структуры графа'),
                                    ('controls', 'graph_controls', 'Сравнение моделей на общих рёбрах')):
@@ -363,6 +381,32 @@ def plots(rows, relations, variants, curves, paired, out):
         ax.set(xlabel='Средняя точность AP', title=title)
         ax.grid(alpha=.3)
         save(fig, name)
+    hybrid_names = {
+        'catboost_rare_history': 'CatBoost с агрегатами G4',
+        'cat_blend_logit': 'Смешивание логитов',
+        'cat_stack_logistic': 'Логистический стекинг',
+        'adaptembed_rare_raw_catboost': 'Эмбеддинги GNN для CatBoost',
+        'cat_correction_mlp': 'Поправка MLP',
+        'cat_correction_history': 'Поправка по агрегатам G4',
+        'cat_correction_rare': 'Графовая поправка G4',
+        'cat_correction_learned': 'Поправка с обучаемым отбором',
+    }
+    hybrid_effects = {row['model']: row for row in paired if row['phase'] == 'hybrids' and row['seed'] == 42
+                      and row['window'] == 'test' and row['block_days'] == 1 and row['reference'] == 'catboost_union'}
+    if hybrid_effects:
+        fig, ax = plt.subplots(figsize=(7.1, 4.1))
+        labels = [label for name, label in hybrid_names.items() if name in hybrid_effects]
+        scores = [hybrid_effects[name] for name in hybrid_names if name in hybrid_effects]
+        for i, effect in enumerate(scores):
+            if effect['interval_95'] is not None:
+                ax.hlines(i, *effect['interval_95'], color=colors[0], lw=1.6)
+        ax.scatter([row['ap_delta'] for row in scores], range(len(scores)), c=colors[0], zorder=3)
+        ax.axvline(0, color='#696969', lw=1., ls='--')
+        ax.set(yticks=range(len(scores)), yticklabels=labels, xlabel='Разность AP относительно CatBoost A+B',
+               title='Гибриды на разведочном тесте, seed 42')
+        ax.invert_yaxis()
+        ax.grid(axis='x', alpha=.25)
+        save(fig, 'hybrid_effects')
     cascade = [row for row in test if row['phase'] == 'hybrids' and row['seed'] == 42
                and row['graph_fraction'] is not None and row['model'].startswith('cat_cascade_')]
     if cascade:
@@ -490,7 +534,8 @@ def main():
     write_csv(args.out / 'paired_effects.csv', paired)
     exported = ('experiment_queue.json', 'screen_lock.json', 'confirmation_lock.json', 'audit/relations.json', 'audit/variants.json',
                 'audit/cache_benchmark.json',
-                *(str(path.relative_to(args.runs)) for path in pair_paths))
+                *(str(path.relative_to(args.runs)) for path in pair_paths),
+                *(str(path.relative_to(args.runs)) for path in sorted((args.runs/'diagnostics').glob('hybrid_errors*.json'))))
     for name in exported:
         if (source := args.runs / name).is_file():
             target = args.out / name

@@ -1,0 +1,91 @@
+"""Summarize paired score changes and alert overlap without exposing transaction rows."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from threadpoolctl import threadpool_limits
+
+from pair_adaptive_graph_study import OUTER, available, score_window
+from fraudgnn.metrics import ranked_indices
+
+
+COMPARISONS = (
+    ('cat_correction_mlp', 'catboost_A'),
+    ('cat_correction_history', 'catboost_A'),
+    ('cat_correction_rare', 'catboost_A'),
+    ('cat_correction_rare_w05', 'catboost_A'),
+    ('cat_correction_learned', 'catboost_A'),
+    ('cat_ensemble_gnn', 'catboost_union'),
+    ('cat_stack_logistic', 'catboost_union'),
+    ('cat_blend_logit', 'catboost_union'),
+    ('catboost_rare_history', 'catboost_union'),
+)
+
+
+def alert_overlap(labels, left, right, cap):
+    left, right = left[:cap], right[:cap]
+    shared = np.intersect1d(left, right, assume_unique=True)
+    shared_positive = int(labels[shared].sum())
+    left_positive, right_positive = int(labels[left].sum()), int(labels[right].sum())
+    return {'alerts_per_model': len(left), 'shared_alerts': len(shared), 'shared_fraud': shared_positive,
+            'model_fraud': left_positive, 'reference_fraud': right_positive,
+            'model_only_fraud': left_positive-shared_positive, 'reference_only_fraud': right_positive-shared_positive}
+
+
+def residual_distribution(labels, difference):
+    distributions = {}
+    for value, name in ((0, 'legitimate'), (1, 'fraud')):
+        changes = difference[labels == value]
+        if len(changes):
+            distributions[name] = {'median': float(np.median(changes)), 'mean': float(changes.mean()),
+                                   'p10_p90': np.quantile(changes, [.1, .9]).tolist(),
+                                   'fraction_increased': float(np.mean(changes > 0))}
+    return distributions
+
+
+def summarize(group, budget, seed):
+    comparisons = [(model, reference) for model, reference in COMPARISONS if {model, reference} <= group.keys()]
+    if not comparisons:
+        return []
+    names = {name for pair in comparisons for name in pair}
+    output = []
+    for window in ('development_late', *OUTER):
+        if not all(window in group[name][0]['cohorts'] for name in names):
+            continue
+        meta, scores, cohort_hash = score_window(group, names, window)
+        labels = meta.isFraud.to_numpy()
+        ordered = {name: ranked_indices(values, meta.TransactionID.to_numpy()) for name, values in scores.items()}
+        for model, reference in comparisons:
+            row = {'model': model, 'reference': reference, 'budget': budget, 'seed': seed,
+                   'window': window, 'status': 'exploratory' if window in OUTER else 'development',
+                   'targets': len(meta), 'fraud': int(labels.sum()), 'eval_ids_sha256': cohort_hash,
+                   'top_k': {str(k): alert_overlap(labels, ordered[model], ordered[reference], k)
+                             for k in (100, 500, 1000)}}
+            if model.startswith('cat_correction_'):
+                row['logit_change'] = residual_distribution(labels, scores[model]-scores[reference])
+            output.append(row)
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+    rows = []
+    with threadpool_limits(limits=1):
+        for (_, budget, seed), group in available(args.runs, ('hybrids',)).items():
+            rows.extend(summarize(group, budget, seed))
+    if not rows:
+        parser.error('No completed paired hybrid predictions are available')
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    temp = args.out.with_suffix('.tmp')
+    temp.write_text(json.dumps(rows, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    temp.replace(args.out)
+    print(f'Published {len(rows)} aggregate error diagnostics', flush=True)
+
+
+if __name__ == '__main__':
+    main()
