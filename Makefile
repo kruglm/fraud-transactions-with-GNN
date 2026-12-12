@@ -28,6 +28,7 @@ paper: report
 
 slides: report
 	cd slides && "$(TECTONIC)" $(TEX_FLAGS) main.tex
+	cd slides && "$(TECTONIC)" $(TEX_FLAGS) five_minutes.tex
 	cd slides && "$(TECTONIC)" $(TEX_FLAGS) m_talk.tex
 	cd slides && "$(TECTONIC)" $(TEX_FLAGS) o_slide.tex
 

@@ -112,20 +112,22 @@
 \Bottom{Корневой стекинг занимает \mRootSeconds{} с, графовый — \mStackSeconds{} с. Стоимость зависит от числа кандидатов.}
 \end{frame}
 
-\begin{frame}{Польза истории зависит от периода и бюджета проверок}
-\Top{На повторно изученном тесте для двух стекингов показаны средние по трём состояниям. Графовая модель использует составные ключи G2.}
+\begin{frame}{Вклад сообщений зависит от объёма разметки и лимита проверок}
+\Top{Оба стекинга получают ещё \mMeta{} меток для регрессии. На полном префиксе сдвигаются и временные границы. Тест уже изучался.}
 \begin{center}
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{@{}lrr@{}}\toprule
-Критерий & Корневой & Графовый G2\\ \midrule
-Средняя точность (AP) & \mRoot{} & \Accent{\mStack}\\
-Точность среди 1\,000 & \Accent{\mRootPrec} & \mStackPrec\\
-Время на тест, с & \Accent{\mRootSeconds} & \mStackSeconds\\ \bottomrule
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llrr@{}}\toprule
+Базовые метки & Критерий & Без сообщений & С графом G2\\ \midrule
+\mBase{}, три повтора & AP & \mRoot{} & \Accent{\mStack}\\
+ & Точность в первой тысяче & \Accent{\mRootPrec} & \mStackPrec\\
+ & Время на тест, с & \Accent{\mRootSeconds} & \mStackSeconds\\ \midrule
+\mTrain{}, один повтор & AP & \mFullRoot{} & \mFullGraph{}\\ \bottomrule
 \end{tabular}
 \end{center}
-\Bottom{Для тысячи проверок предпочтителен корневой стекинг. Перенос на новый поток требует независимой проверки.}
+\Bottom{При ограниченной разметке граф улучшил AP, но при тысяче проверок вариант без соседей точнее и быстрее. На полном префиксе выигрыш по AP не повторился.}
 \end{frame}
 
+\ifdefined\FiveMinuteTalk\else
 \appendix
 \begin{frame}{Резерв. Разметка базовых моделей и стекинга}
 \Top{Порядок временных блоков в двух основных сериях. Ширина блоков условна.}
@@ -154,4 +156,14 @@
 \Chart[.55\textheight]{operating}
 \Bottom{Точность при конкретном лимите следует сравнивать отдельно от AP.}
 \end{frame}
+\begin{frame}{Резерв. Стекинг на всём обучающем префиксе}
+\Top{Первые \mTrain{} операций для базовых моделей. Затем \mFullCheck{} меток для выбора эпохи и \mFullMeta{} для регрессии. Тест общий, число повторов \mFullCount{}.}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Модель & AP & Точность в 1\,000 & Ошибка Брайера\\ \midrule
+\mFullChecks\bottomrule
+\end{tabular}
+\Bottom{Разность AP стекинга G2 с CatBoost равна \mFullDelta{}, с корневым стекингом \mFullMessages{}. Изменились и размер выборки, и границы окон.}
+\end{frame}
+\fi
 \end{document}
