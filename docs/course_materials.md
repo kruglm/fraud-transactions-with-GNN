@@ -12,7 +12,7 @@ The supplied 228-page `m1p_2026.pdf` is the primary course source for this proje
 | Whole paper and intermediate talk | Lecture 9, pp. 162–180 | [Article](../paper/main.pdf) and [M talk](../slides/m_talk.pdf) |
 | Review and a response to each point | Lecture 10, pp. 181–196 | [Technical review](../reviews/review.md) and [response](../reviews/response_to_review.md) |
 | Journal submission after agreeing on the paper and venue | Lecture 11, pp. 197–213 | [Venue research and handoff](../reviews/submission.md) |
-| Final presentation, visual clarity and rehearsal | Lecture 12, pp. 214–228 | [F talk](../slides/main.pdf) and [speaker script](../slides/talk_script.md) |
+| Final presentation, visual clarity and rehearsal | Lecture 12, pp. 214–228 | [Five-minute talk](../slides/five_minutes.pdf) and [version with backup slides](../slides/main.pdf) |
 
 ## Article template
 
@@ -24,7 +24,7 @@ The main article, O-slide and F-talk share the title «Построение ин
 
 ## Presentation and submission
 
-Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The author specified a five-minute final talk. The [timed speech](../slides/five_minutes.md) targets 4:50 including pauses. This duration is a presentation choice, since Lecture 12 does not specify a universal limit. The script gives timings separately from slide content to allow rehearsal and adjustment.
+Page 119 gives up to one minute for the one-slide talk. The lecture on the intermediate report gives a several-minute format. The author specified a five-minute final talk. Both decks have the same twelve main slides. The extended deck includes six additional slides for questions.
 
 The manuscript is prepared for reading and independent verification. External review, final author sign-off and correspondence with a chosen journal require the research team's involvement. The reviewed course material is instructional context, with the project brief determining the deliverables for this repository.
 

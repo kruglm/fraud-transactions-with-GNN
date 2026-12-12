@@ -203,6 +203,8 @@ def tables():
         cmd(key,fmt(mean(values)))
         cmd(key+'Spread',pm(values))
         cmd(key+'Prec',fmt(mean(vector(kind,stage,key='precision@1000')),3))
+        if kind in (root, stack):
+            cmd(key+'Hits',round(1000*mean(vector(kind,stage,key='precision@1000'))))
         cmd(key+'Seconds',fmt(mean(vector(kind,stage,key='inference_s')),2))
     body=[]
     for model,phase,desc in pipeline:

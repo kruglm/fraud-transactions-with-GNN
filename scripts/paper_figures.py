@@ -60,6 +60,23 @@ def arrow(a,p,q,color=slate,style='-',bend=0):
 
 
 def diagrams():
+    # Each step of the research question has a matching result on the last slide.
+    ax=board(1.15)
+    for y in (.22,.57,.92):
+        ax.scatter([.96],[y],s=117,c=blue,zorder=3)
+        arrow(ax,(1.06,y),(1.83,.57),blue)
+    ax.scatter([1.98],[.57],s=248,c=teal,zorder=3)
+    arrow(ax,(2.43,.57),(3.3,.57))
+    for y,label,c in [(.87,'CatBoost',ochre),(.27,'Сеть',teal)]:
+        box(ax,4.0,y,1.15,.42,label,'white',c,12,True)
+        arrow(ax,(4.58,y),(5.02,.57),c)
+    box(ax,5.46,.57,.86,.46,'Риск','white',ink,12,True)
+    arrow(ax,(6.14,.57),(6.92,.57))
+    for y,w,c in [(.96,1.53,teal),(.7,1.22,teal),(.44,.9,line),(.18,.48,line)]:
+        box(ax,7.06+w/2,y,w,.15,'',fill=c)
+    ax.plot([6.98,8.7],[.57,.57],color=ink,ls='--',lw=1.2)
+    save('goal')
+
     ax=board(1.37)
     for x,label,col in [(1.26,'Прошлые платежи',blue),(4.5,'Новая операция',teal),(7.74,'Очередь проверок',ink)]:
         box(ax,x,.69,2.4,.74,label,'white',col,12,True)

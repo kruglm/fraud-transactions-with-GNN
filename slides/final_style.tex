@@ -20,3 +20,11 @@
 \newcommand{\Source}[1]{\par\vspace{2pt}{\scriptsize\color{coursemuted}#1\par}}
 \newcommand{\Chart}[2][.53\textheight]{\CourseGraphic[#1]{#2.pdf}}
 \newcommand{\Accent}[1]{{\color{courseaccent}\bfseries #1}}
+
+\newcommand{\GoalStep}[3]{%
+  \raggedright
+  {\color{courseaccent}\rule{\linewidth}{1.3pt}\par}
+  \smallskip
+  {\large\bfseries\color{courseaccent}#1\quad #2\par}
+  \smallskip
+  {\small #3\par}}
