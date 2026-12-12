@@ -1,4 +1,4 @@
-"""Summarize within-week ranking at fixed label budgets on the reused test."""
+"""Summarize within-week ranking for scaling and history controls on the reused test."""
 
 import argparse
 import hashlib
@@ -15,6 +15,7 @@ from fraudgnn.metrics import ranked_indices
 
 
 MODEL_NAMES = {'catboost_raw', 'lightgbm_history', 'neighbor_only', 'full_gnn'}
+FEATURE_MODELS = {'mlp_raw', 'G0_mlp', 'G2_mlp', 'G4_mlp'}
 
 
 def key_concentration(rows):
@@ -26,7 +27,7 @@ def key_concentration(rows):
     return result
 
 
-def summarize(runs, transactions=None):
+def summarize(runs, transactions=None, feature_history=False):
     reference = None
     output = []
     cards, source_hash = None, None
@@ -35,12 +36,14 @@ def summarize(runs, transactions=None):
             source_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
         cards = pd.read_csv(transactions, usecols=['TransactionID', 'TransactionDT', 'card1', 'addr1'])
         cards = cards.set_index('TransactionID', verify_integrity=True)
-    for (phase, budget, seed), group in available(runs, ('baseline', 'scale')).items():
-        if not MODEL_NAMES <= group.keys():
+    phases = ('feature_confirm',) if feature_history else ('baseline', 'scale')
+    models = FEATURE_MODELS if feature_history else MODEL_NAMES
+    for (phase, budget, seed), group in available(runs, phases).items():
+        if not models <= group.keys():
             continue
-        meta, scores, digest = score_window(group, MODEL_NAMES, 'test')
+        meta, scores, digest = score_window(group, models, 'test')
         if reference is not None and not reference.equals(meta):
-            raise ValueError('All scaling points must score the same test cohort')
+            raise ValueError('All comparisons must score the same test cohort')
         reference = meta
         times = meta.TransactionDT.to_numpy()
         weeks = (times-times.min()) // (7 * 86400)
@@ -81,18 +84,21 @@ def summarize(runs, transactions=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--feature-history', action='store_true', help='Compare MLP on raw fields and G0, G2, G4 aggregates')
     parser.add_argument('--transactions', type=Path, help='Official IEEE-CIS transaction CSV for aggregate card-key counts')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if args.feature_history and args.transactions:
+        parser.error('Card-key concentrations apply to the Neighbor-only scaling controls')
     with threadpool_limits(limits=1):
-        rows = summarize(args.runs, args.transactions)
+        rows = summarize(args.runs, args.transactions, args.feature_history)
     if not rows:
-        parser.error('No complete scaling cohorts with aligned predictions')
+        parser.error('No complete cohorts with aligned predictions')
     args.out.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.out.with_suffix('.tmp')
     temporary.write_text(json.dumps(rows, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     temporary.replace(args.out)
-    print(f'Published {len(rows)} aggregate weekly scaling comparisons', flush=True)
+    print(f'Published {len(rows)} aggregate weekly comparisons', flush=True)
 
 
 if __name__ == '__main__':
